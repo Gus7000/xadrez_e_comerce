@@ -15,22 +15,28 @@ import jakarta.persistence.Table;
 public class CupomDesconto extends DefaultEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 40, nullable = false)
+    @Column(name = "tipo", length = 40, nullable = false)
     private TipoCupomDesconto tipo;
 
-    @Column(length = 100, unique = true)
+    @Column(name = "codigo", length = 100, unique = true)
     private String codigo;
 
+    @Column(name = "data_validade")
     private LocalDate dataValidade;
 
+    @Column(name = "ativo")
     private boolean ativo;
 
+    @Column(name = "uso_maximo")
     private Integer usoMaximo;
 
+    @Column(name = "usos_realizados")
     private Integer usosRealizados;
 
+    @Column(name = "por_usuario")
     private boolean porUsuario;
 
+    @Column(name = "valor")
     private BigDecimal valor;
 
     public TipoCupomDesconto getTipo() {

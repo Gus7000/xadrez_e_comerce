@@ -1,14 +1,25 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
+import java.util.Random;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoPixDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoDebitoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoDebito;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoPix;
+import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import io.quarkus.panache.common.Sort;
@@ -200,5 +211,173 @@ public class PagamentoServiceImpl implements PagamentoService {
             boleto.setLinhaDigitavel(dto.linhaDigitavel());
             boleto.setDataVencimento(dto.dataVencimento());
         }
+    }
+
+    @Override
+    @Transactional
+    public Pagamento processarPagamento(Long pedidoId, PagamentoDTO dto) {
+        // Busca o pedido
+        Pedido pedido = pedidoRepository.findById(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+
+        // Verifica se o pedido está em estado correto para pagamento
+        if (!PedidoStatus.AGUARDANDO_PAGAMENTO.equals(pedido.getStatus())) {
+            throw new WebApplicationException("Pedido não está em estado de aguardando pagamento", 
+                Response.Status.BAD_REQUEST);
+        }
+
+        // Verifica se já existe pagamento para este pedido
+        Pagamento existente = repository.findByPedidoId(pedidoId);
+        if (existente != null) {
+            throw new WebApplicationException("Já existe pagamento para este pedido", 
+                Response.Status.CONFLICT);
+        }
+
+        // Cria o pagamento de acordo com o tipo
+        Pagamento pagamento = criarPagamentoDoCiclo(dto);
+        
+        // Define valores comuns
+        pagamento.setPedido(pedido);
+        pagamento.setValor(pedido.getValorTotal());
+        pagamento.setStatus(PagamentoStatus.PENDENTE);
+        pagamento.setIdentificadorTransacao(UUID.randomUUID().toString());
+
+        // Popula dados específicos por tipo
+        preencherDadosPorTipo(pagamento, dto);
+
+        // Persiste e retorna
+        repository.persist(pagamento);
+        return pagamento;
+    }
+
+    @Override
+    @Transactional
+    public void simularConfirmacao(Long pedidoId) {
+        Pagamento pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+
+        Pedido pedido = pagamento.getPedido();
+        
+        // Atualiza pagamento
+        pagamento.setStatus(PagamentoStatus.AUTORIZADO);
+        pagamento.setDataConfirmacao(LocalDateTime.now());
+
+        // Atualiza pedido
+        pedido.setStatus(PedidoStatus.PAGO);
+    }
+
+    @Override
+    @Transactional
+    public void simularRecusa(Long pedidoId) {
+        Pagamento pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+
+        // Apenas altera o status do pagamento
+        // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa
+        pagamento.setStatus(PagamentoStatus.RECUSADO);
+    }
+
+    @Override
+    @Transactional
+    public void simularEstorno(Long pedidoId) {
+        Pagamento pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+
+        Pedido pedido = pagamento.getPedido();
+
+        // Altera status do pagamento para estornado
+        pagamento.setStatus(PagamentoStatus.ESTORNADO);
+
+        // Altera status do pedido para cancelado
+        pedido.setStatus(PedidoStatus.CANCELADO);
+    }
+
+    /**
+     * Cria uma instância de Pagamento com base no tipo do DTO recebido.
+     */
+    private Pagamento criarPagamentoDoCiclo(PagamentoDTO dto) {
+        if (dto instanceof PagamentoPixDTO) {
+            return new PagamentoPix();
+        } else if (dto instanceof PagamentoBoletoDTO) {
+            return new PagamentoBoleto();
+        } else if (dto instanceof PagamentoCartaoCreditoDTO) {
+            return new PagamentoCartaoCredito();
+        } else if (dto instanceof PagamentoCartaoDebitoDTO) {
+            return new PagamentoCartaoDebito();
+        } else {
+            throw new WebApplicationException("Tipo de pagamento desconhecido", Response.Status.BAD_REQUEST);
+        }
+    }
+
+    /**
+     * Preenche os dados específicos de cada tipo de pagamento.
+     */
+    private void preencherDadosPorTipo(Pagamento pagamento, PagamentoDTO dto) {
+        if (pagamento instanceof PagamentoPix pix && dto instanceof PagamentoPixDTO) {
+            // PIX: gera chavePix fictícia e QR code
+            pix.setChavePix(gerarChavePixFicticia());
+            // dataVencimento é 30 minutos no futuro (será tratado posteriormente se necessário)
+        } else if (pagamento instanceof PagamentoBoleto boleto && dto instanceof PagamentoBoletoDTO) {
+            // BOLETO: gera linha digitável e código de barras
+            boleto.setLinhaDigitavel(gerarLinhaDigitavel());
+            // dataVencimento é 3 dias no futuro
+            boleto.setDataVencimento(LocalDate.now().plusDays(3));
+        } else if (pagamento instanceof PagamentoCartaoCredito credito && dto instanceof PagamentoCartaoCreditoDTO) {
+            // CARTÃO CRÉDITO: salva dados mascarados
+            PagamentoCartaoCreditoDTO cartaoDto = (PagamentoCartaoCreditoDTO) dto;
+            credito.setBandeira(cartaoDto.getBandeira());
+            credito.setParcelas(cartaoDto.getParcelas());
+            credito.setNomeTitular(cartaoDto.getNomeTitular());
+            // Mascara o número do cartão, salva apenas últimos 4 dígitos
+            credito.setUltimosDigitos(mascararNumeroCartao(cartaoDto.getNumeroCartao()));
+            // CVV NUNCA é salvo
+        } else if (pagamento instanceof PagamentoCartaoDebito debito && dto instanceof PagamentoCartaoDebitoDTO) {
+            // CARTÃO DÉBITO: salva dados mascarados
+            PagamentoCartaoDebitoDTO cartaoDto = (PagamentoCartaoDebitoDTO) dto;
+            debito.setBanco(cartaoDto.getBanco());
+            debito.setNomeTitular(cartaoDto.getNomeTitular());
+            // Mascara o número do cartão, salva apenas últimos 4 dígitos
+            debito.setUltimosDigitos(mascararNumeroCartao(cartaoDto.getNumeroCartao()));
+            // CVV NUNCA é salvo
+        }
+    }
+
+    /**
+     * Gera uma chave PIX fictícia (UUID).
+     */
+    private String gerarChavePixFicticia() {
+        return UUID.randomUUID().toString();
+    }
+
+    /**
+     * Gera uma linha digitável fictícia para boleto (47 dígitos).
+     */
+    private String gerarLinhaDigitavel() {
+        Random random = new Random();
+        StringBuilder linha = new StringBuilder();
+        
+        for (int i = 0; i < 47; i++) {
+            linha.append(random.nextInt(10));
+        }
+        
+        return linha.toString();
+    }
+
+    /**
+     * Mascara o número do cartão, retornando apenas os últimos 4 dígitos.
+     */
+    private String mascararNumeroCartao(String numeroCartao) {
+        if (numeroCartao == null || numeroCartao.length() < 4) {
+            return numeroCartao;
+        }
+        return numeroCartao.substring(numeroCartao.length() - 4);
     }
 }

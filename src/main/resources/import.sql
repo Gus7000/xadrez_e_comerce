@@ -123,3 +123,13 @@ insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponi
 insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Premium Mármore', 899.90, 480.00, 'Jogo completo premium para coleção e torneio', 4, 2, 3, 3, '2026-04-09 09:01:00');
 insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, data_cadastro) values ('Jogo Básico', 299.90, 120.00, 'Jogo simples sem relógio incluso', 20, 1, 2, '2026-04-09 09:02:00');
 
+-- Cupons de desconto (um de cada tipo)
+insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos_realizados, por_usuario, valor, data_cadastro)
+	values ('FIXO', 'CUPOM_FIXO_10', '2026-12-31', true, 100, 0, false, 10.0, '2026-05-01 10:00:00');
+
+insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos_realizados, por_usuario, valor, data_cadastro)
+	values ('PERCENTUAL', 'CUPOM_PERCENT_15', '2026-12-31', true, 50, 0, true, 15.0, '2026-05-01 10:05:00');
+
+insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos_realizados, por_usuario, valor, data_cadastro)
+	values ('FRETEGRATIS', 'CUPOM_FRETE', '2026-12-31', true, null, 0, false, 0.0, '2026-05-01 10:10:00');
+

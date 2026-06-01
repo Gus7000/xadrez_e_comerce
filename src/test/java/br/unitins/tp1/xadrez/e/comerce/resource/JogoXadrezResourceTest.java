@@ -65,8 +65,8 @@ class JogoXadrezResourceTest {
         when(jogoXadrezService.create(any(JogoXadrezRequestDTO.class))).thenReturn(buildJogo(1L));
 
         given()
-                .contentType(ContentType.JSON)
-                .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
+            .contentType(ContentType.JSON)
+            .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"custoProducao\":50.0,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
                 .when()
             .post("/admin/jogo-xadrez")
                 .then()
@@ -77,8 +77,8 @@ class JogoXadrezResourceTest {
     @Test
     void shouldFailCreateWithInvalidData() {
         given()
-                .contentType(ContentType.JSON)
-                .body("{\"nome\":\"\",\"preco\":199.9,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
+            .contentType(ContentType.JSON)
+            .body("{\"nome\":\"\",\"preco\":199.9,\"custoProducao\":50.0,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
                 .when()
             .post("/admin/jogo-xadrez")
                 .then()
@@ -101,8 +101,8 @@ class JogoXadrezResourceTest {
             .when(jogoXadrezService).create(any(JogoXadrezRequestDTO.class));
 
         given()
-                .contentType(ContentType.JSON)
-                .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":99,\"tabuleiroId\":1}")
+            .contentType(ContentType.JSON)
+            .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"custoProducao\":50.0,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":99,\"tabuleiroId\":1}")
                 .when()
             .post("/admin/jogo-xadrez")
                 .then()
@@ -121,8 +121,8 @@ class JogoXadrezResourceTest {
         doNothing().when(jogoXadrezService).update(eq(1L), any(JogoXadrezRequestDTO.class));
 
         given()
-                .contentType(ContentType.JSON)
-                .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
+            .contentType(ContentType.JSON)
+            .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"custoProducao\":50.0,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":1}")
                 .when()
             .put("/admin/jogo-xadrez/1")
                 .then()
@@ -137,8 +137,8 @@ class JogoXadrezResourceTest {
             .when(jogoXadrezService).update(eq(1L), any(JogoXadrezRequestDTO.class));
 
         given()
-                .contentType(ContentType.JSON)
-                .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":99}")
+            .contentType(ContentType.JSON)
+            .body("{\"nome\":\"Jogo Premium\",\"preco\":199.9,\"custoProducao\":50.0,\"descricao\":\"Conjunto completo\",\"estoqueDisponivel\":10,\"kitPecaId\":1,\"tabuleiroId\":99}")
                 .when()
             .put("/admin/jogo-xadrez/1")
                 .then()

@@ -18,6 +18,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -32,16 +33,21 @@ class MePagamentoResourceTest {
     @InjectMock
     PagamentoService pagamentoService;
 
+    @InjectMock
+    PedidoRepository pedidoRepository;
+
     @BeforeEach
     void setUp() {
         reset(usuarioService);
         reset(pagamentoService);
+        reset(pedidoRepository);
     }
 
     @Test
     void shouldReturnMyPagamentoByPedido() {
         when(usuarioService.obterOuCriarUsuarioLocal()).thenReturn(buildUsuario(1L, "cliente@mail.com"));
         when(pagamentoService.findByPedidoId(1L)).thenReturn(buildPagamento(1L, 1L));
+        when(pedidoRepository.findById(1L)).thenReturn(buildPagamento(1L, 1L).getPedido());
 
         given()
                 .when()
