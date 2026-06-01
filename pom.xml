@@ -99,8 +99,15 @@
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-keycloak-admin-client</artifactId>
+            <artifactId>quarkus-keycloak-admin-resteasy-client</artifactId>
             <version>3.15.7</version>
+            <exclusions>
+                <!-- Exclude keycloak-core since Keycloak runs in Docker, avoiding split-package -->
+                <exclusion>
+                    <groupId>org.keycloak</groupId>
+                    <artifactId>keycloak-core</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

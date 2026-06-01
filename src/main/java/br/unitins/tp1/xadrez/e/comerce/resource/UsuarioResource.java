@@ -7,7 +7,6 @@ import br.unitins.tp1.xadrez.e.comerce.mapper.UsuarioMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.service.KeycloakAdminService;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
-import org.keycloak.representations.idm.UserRepresentation;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -20,9 +19,10 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.keycloak.representations.idm.UserRepresentation;
+
 @Path("/admin/usuarios")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 @RolesAllowed("ADMIN")
 public class UsuarioResource {
 
@@ -48,6 +48,7 @@ public class UsuarioResource {
     }
 
     @POST
+    @Consumes(MediaType.WILDCARD)
     @Path("/{identificador}/promover")
     public Response promote(@PathParam("identificador") String identificador) {
         service.promoteToAdmin(identificador);
@@ -55,6 +56,7 @@ public class UsuarioResource {
     }
 
     @POST
+    @Consumes(MediaType.WILDCARD)
     @Path("/{identificador}/remover")
     public Response demote(@PathParam("identificador") String identificador) {
         service.demoteFromAdmin(identificador);

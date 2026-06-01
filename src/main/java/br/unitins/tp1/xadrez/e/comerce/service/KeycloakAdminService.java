@@ -106,6 +106,26 @@ public class KeycloakAdminService {
         }
     }
 
+    public UserRepresentation obterUsuarioPorEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+
+        List<UserRepresentation> users = keycloak.realm(realm).users().searchByEmail(email, true);
+        if (users == null || users.isEmpty()) {
+            users = keycloak.realm(realm).users().search(null, null, null, email, 0, 1);
+        }
+
+        if (users == null || users.isEmpty()) {
+            return null;
+        }
+
+        return users.stream()
+                .filter(user -> user.getEmail() != null && user.getEmail().equalsIgnoreCase(email))
+                .findFirst()
+                .orElse(users.get(0));
+    }
+
     public List<UserRepresentation> listarUsuarios() {
         return keycloak.realm(realm).users().list();
     }
@@ -114,21 +134,6 @@ public class KeycloakAdminService {
         var roleResource = keycloak.realm(realm).roles().get(roleName);
         List<UserRepresentation> users = roleResource.getUserMembers();
         return users != null ? users.size() : 0;
-    }
-
-    public void updateUser(String keycloakId, String email) {
-        if (keycloakId == null || keycloakId.isBlank()) {
-            return;
-        }
-
-        UserRepresentation user = keycloak.realm(realm).users().get(keycloakId).toRepresentation();
-        if (user == null) {
-            throw new WebApplicationException("Usuário não encontrado no Keycloak", Response.Status.NOT_FOUND);
-        }
-
-        user.setEmail(email);
-        user.setUsername(email);
-        keycloak.realm(realm).users().get(keycloakId).update(user);
     }
 
     private void validatePassword(String senha) {

@@ -3,9 +3,9 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
-import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
@@ -146,7 +146,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario novoUsuario = new Usuario();
         novoUsuario.setKeycloakId(keycloakId);
         novoUsuario.setEmail((String) jwt.getClaim("email"));
-        novoUsuario.setNome((String) jwt.getClaim("preferred_username"));
+        novoUsuario.setNome(extrairNomeDoJwt());
         novoUsuario.setCadastroCompleto(false);
 
         repository.persist(novoUsuario);
@@ -235,13 +235,30 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         try {
             String kcId = usuario.getKeycloakId();
-            if (kcId == null) {
-                kcId = keycloakAdminService.createUser(usuario.getEmail());
-                usuario.setKeycloakId(kcId);
+            if (kcId == null || kcId.isBlank()) {
+                if (usuario.getEmail() != null && !usuario.getEmail().isBlank()) {
+                    UserRepresentation existingKeycloakUser = keycloakAdminService.obterUsuarioPorEmail(usuario.getEmail());
+                    if (existingKeycloakUser != null) {
+                        kcId = existingKeycloakUser.getId();
+                        usuario.setKeycloakId(kcId);
+                    }
+                }
+
+                if (kcId == null || kcId.isBlank()) {
+                    if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+                        throw new WebApplicationException("Email do usuário é obrigatório para criação no Keycloak", Response.Status.BAD_REQUEST);
+                    }
+                    kcId = keycloakAdminService.createUser(usuario.getEmail());
+                    usuario.setKeycloakId(kcId);
+                }
             }
             keycloakAdminService.promoverParaAdmin(kcId);
+        } catch (jakarta.ws.rs.NotFoundException e) {
+            throw new jakarta.ws.rs.NotFoundException("Usuário Keycloak não encontrado durante a promoção");
+        } catch (WebApplicationException e) {
+            throw e;
         } catch (Exception e) {
-            throw new WebApplicationException("Erro ao promover usuário no Keycloak", 500);
+            throw new WebApplicationException("Erro ao promover usuário no Keycloak: " + e.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -271,8 +288,10 @@ public class UsuarioServiceImpl implements UsuarioService {
                 throw new WebApplicationException("Não é possível remover o último administrador", Response.Status.BAD_REQUEST);
             }
             keycloakAdminService.removerRoleAdmin(kcId);
+        } catch (WebApplicationException e) {
+            throw e;
         } catch (Exception e) {
-            throw new WebApplicationException("Erro ao remover role do usuário no Keycloak", 500);
+            throw new WebApplicationException("Erro ao remover role do usuário no Keycloak", Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -307,5 +326,24 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         return null;
+    }
+
+    private String extrairNomeDoJwt() {
+        String nome = (String) jwt.getClaim("nome");
+        if (nome != null && !nome.isBlank()) {
+            return nome;
+        }
+
+        nome = (String) jwt.getClaim("given_name");
+        if (nome != null && !nome.isBlank()) {
+            return nome;
+        }
+
+        nome = (String) jwt.getClaim("name");
+        if (nome != null && !nome.isBlank()) {
+            return nome;
+        }
+
+        return (String) jwt.getClaim("preferred_username");
     }
 }
