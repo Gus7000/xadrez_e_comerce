@@ -1,7 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
-import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaResponseDTO;
@@ -21,6 +21,7 @@ public class JogoXadrezMapper {
         JogoXadrez jogoXadrez = new JogoXadrez();
         jogoXadrez.setNome(dto.nome());
         jogoXadrez.setPreco(dto.preco());
+        jogoXadrez.setCustoProducao(dto.custoProducao());
         jogoXadrez.setDescricao(dto.descricao());
         jogoXadrez.setEstoqueDisponivel(dto.estoqueDisponivel());
         jogoXadrez.setKitPeca(kitPeca);
@@ -43,6 +44,7 @@ public class JogoXadrezMapper {
             jogoXadrez.getId(),
             jogoXadrez.getNome(),
             jogoXadrez.getPreco(),
+            jogoXadrez.getCustoProducao(),
             jogoXadrez.getDescricao(),
             jogoXadrez.getEstoqueDisponivel(),
             kitPecaDTO,

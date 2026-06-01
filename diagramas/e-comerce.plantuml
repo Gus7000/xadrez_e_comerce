@@ -98,7 +98,6 @@ PagamentoBoleto --|> Pagamento
 
 class PedidoItem {
   - quantidade: int
-  - precoUnitario: BigDecimal
 }
 
 class JogoXadrez {

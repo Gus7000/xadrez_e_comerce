@@ -117,9 +117,7 @@ public class PedidoServiceImpl implements PedidoService {
                 throw new WebApplicationException("Quantidade deve ser maior que zero", Response.Status.BAD_REQUEST);
             }
 
-            BigDecimal precoUnitario = itemDto.precoUnitario() != null
-                    ? itemDto.precoUnitario()
-                    : BigDecimal.valueOf(jogo.getPreco());
+                BigDecimal precoUnitario = BigDecimal.valueOf(jogo.getPreco());
 
             PedidoItem item = new PedidoItem();
             item.setPedido(pedido);

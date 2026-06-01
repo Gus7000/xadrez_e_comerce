@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.DTO;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -12,6 +14,9 @@ public record JogoXadrezRequestDTO(
     @NotNull(message = "O preço é obrigatório")
     @Positive(message = "O preço deve ser positivo")
     Double preco,
+    @NotNull(message = "O custo de produção é obrigatório")
+    @Positive(message = "O custo de produção deve ser positivo")
+    BigDecimal custoProducao,
     @NotBlank(message = "A descrição não pode estar em branco")
     @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
     String descricao,

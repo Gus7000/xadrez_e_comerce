@@ -60,7 +60,7 @@ class PedidoServiceImplTest {
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-                List.of(new PedidoItemRequestDTO(1L, 1, BigDecimal.TEN)),
+            List.of(new PedidoItemRequestDTO(1L, 1)),
                 null,
                 PedidoStatus.AGUARDANDO_PAGAMENTO);
 
@@ -88,7 +88,7 @@ class PedidoServiceImplTest {
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-                List.of(new PedidoItemRequestDTO(1L, 2, null)),
+            List.of(new PedidoItemRequestDTO(1L, 2)),
                 null,
                 PedidoStatus.AGUARDANDO_PAGAMENTO);
 
@@ -113,7 +113,7 @@ class PedidoServiceImplTest {
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-                List.of(new PedidoItemRequestDTO(1L, 1, null)),
+            List.of(new PedidoItemRequestDTO(1L, 1)),
                 10L,
                 PedidoStatus.AGUARDANDO_PAGAMENTO);
 
@@ -137,7 +137,7 @@ class PedidoServiceImplTest {
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-                List.of(new PedidoItemRequestDTO(1L, 2, null)),
+            List.of(new PedidoItemRequestDTO(1L, 2)),
                 20L,
                 PedidoStatus.AGUARDANDO_PAGAMENTO);
 
@@ -161,7 +161,7 @@ class PedidoServiceImplTest {
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-                List.of(new PedidoItemRequestDTO(1L, 1, null)),
+            List.of(new PedidoItemRequestDTO(1L, 1)),
                 30L,
                 PedidoStatus.AGUARDANDO_PAGAMENTO);
 
@@ -187,6 +187,7 @@ class PedidoServiceImplTest {
         jogo.setId(1L);
         jogo.setNome("Jogo Teste");
         jogo.setPreco(preco);
+        jogo.setCustoProducao(BigDecimal.valueOf(preco / 2));
         return jogo;
     }
 

@@ -119,7 +119,7 @@ insert into relogio_analogico (id, tem_bandeira, necessita_pilha, mecanismo)
 values (4, true, true, 2); -- QUARTZ
 
 -- Jogos xadrez
-insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Clássico Madeira', 449.90, 'Jogo completo com kit clássico e tabuleiro de madeira', 12, 1, 1, 1, '2026-04-09 09:00:00');
-insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Premium Mármore', 899.90, 'Jogo completo premium para coleção e torneio', 4, 2, 3, 3, '2026-04-09 09:01:00');
-insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, data_cadastro) values ('Jogo Básico', 299.90, 'Jogo simples sem relógio incluso', 20, 1, 2, '2026-04-09 09:02:00');
+insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Clássico Madeira', 449.90, 210.00, 'Jogo completo com kit clássico e tabuleiro de madeira', 12, 1, 1, 1, '2026-04-09 09:00:00');
+insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Premium Mármore', 899.90, 480.00, 'Jogo completo premium para coleção e torneio', 4, 2, 3, 3, '2026-04-09 09:01:00');
+insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, data_cadastro) values ('Jogo Básico', 299.90, 120.00, 'Jogo simples sem relógio incluso', 20, 1, 2, '2026-04-09 09:02:00');
 

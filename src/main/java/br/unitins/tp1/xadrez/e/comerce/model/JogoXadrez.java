@@ -1,6 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
-
+import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,6 +14,8 @@ import jakarta.persistence.Table;
 public class JogoXadrez extends DefaultEntity {
     private String nome;
     private double preco;
+    @Column(name = "custo_producao")
+    private BigDecimal custoProducao;
     private String descricao;
     @Column(name = "estoque_disponivel" )
     private int estoqueDisponivel;
@@ -41,6 +43,12 @@ public class JogoXadrez extends DefaultEntity {
     }
     public void setPreco(double preco) {
         this.preco = preco;
+    }
+    public BigDecimal getCustoProducao() {
+        return custoProducao;
+    }
+    public void setCustoProducao(BigDecimal custoProducao) {
+        this.custoProducao = custoProducao;
     }
     public String getDescricao() {
         return descricao;
