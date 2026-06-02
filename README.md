@@ -23,7 +23,7 @@ docker run -d \
   -e KEYCLOAK_ADMIN=admin \
   -e KEYCLOAK_ADMIN_PASSWORD=admin \
   quay.io/keycloak/keycloak:25.0.2 \
-  start-dev --features=user-profile
+  start-dev 
 docker run -d \
   --name mailhog \
   -p 1025:1025 \
