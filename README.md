@@ -27,7 +27,7 @@ docker run -d \
   -p 1025:1025 \
   -p 8025:8025 \
   mailhog/mailhog
-
+```
 
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
