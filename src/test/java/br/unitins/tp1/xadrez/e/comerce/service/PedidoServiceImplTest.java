@@ -2,7 +2,11 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,6 +26,7 @@ import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -61,8 +66,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
             List.of(new PedidoItemRequestDTO(1L, 1)),
-                null,
-                PedidoStatus.AGUARDANDO_PAGAMENTO);
+                null);
 
         WebApplicationException exception = assertThrows(WebApplicationException.class, () -> pedidoService.create(dto));
 
@@ -89,8 +93,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
             List.of(new PedidoItemRequestDTO(1L, 2)),
-                null,
-                PedidoStatus.AGUARDANDO_PAGAMENTO);
+                null);
 
         Pedido pedido = pedidoService.create(dto);
 
@@ -106,16 +109,21 @@ class PedidoServiceImplTest {
         Usuario usuario = buildUsuarioCompleto();
         JogoXadrez jogo = buildJogo(100.0);
         CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_FIXO");
 
         when(usuarioRepository.findById(1L)).thenReturn(usuario);
         when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
-        when(cupomRepository.findById(10L)).thenReturn(cupom);
+        
+        // Mocka o PanacheQuery para o find por código
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-            List.of(new PedidoItemRequestDTO(1L, 1)),
-                10L,
-                PedidoStatus.AGUARDANDO_PAGAMENTO);
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                "CUPOM_FIXO");
 
         Pedido pedido = pedidoService.create(dto);
 
@@ -130,16 +138,21 @@ class PedidoServiceImplTest {
         Usuario usuario = buildUsuarioCompleto();
         JogoXadrez jogo = buildJogo(100.0);
         CupomDesconto cupom = buildCupom(TipoCupomDesconto.PERCENTUAL, BigDecimal.valueOf(10));
+        cupom.setCodigo("CUPOM_PERCENT");
 
         when(usuarioRepository.findById(1L)).thenReturn(usuario);
         when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
-        when(cupomRepository.findById(20L)).thenReturn(cupom);
+        
+        // Mocka o PanacheQuery
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-            List.of(new PedidoItemRequestDTO(1L, 2)),
-                20L,
-                PedidoStatus.AGUARDANDO_PAGAMENTO);
+                List.of(new PedidoItemRequestDTO(1L, 2)),
+                "CUPOM_PERCENT");
 
         Pedido pedido = pedidoService.create(dto);
 
@@ -154,16 +167,21 @@ class PedidoServiceImplTest {
         Usuario usuario = buildUsuarioCompleto();
         JogoXadrez jogo = buildJogo(100.0);
         CupomDesconto cupom = buildCupom(TipoCupomDesconto.FRETEGRATIS, BigDecimal.ZERO);
+        cupom.setCodigo("CUPOM_FRETE");
 
         when(usuarioRepository.findById(1L)).thenReturn(usuario);
         when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
-        when(cupomRepository.findById(30L)).thenReturn(cupom);
+        
+        // Mocka o PanacheQuery
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
 
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
-            List.of(new PedidoItemRequestDTO(1L, 1)),
-                30L,
-                PedidoStatus.AGUARDANDO_PAGAMENTO);
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                "CUPOM_FRETE");
 
         Pedido pedido = pedidoService.create(dto);
 

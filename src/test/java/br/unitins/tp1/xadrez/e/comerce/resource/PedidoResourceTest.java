@@ -3,9 +3,7 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -23,7 +21,7 @@ import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
-import io.restassured.http.ContentType;
+
 
 @QuarkusTest
 @TestSecurity(user = "admin", roles = { "ADMIN" })
@@ -62,21 +60,6 @@ class PedidoResourceTest {
                 .statusCode(200)
                 .body("id", equalTo(1))
                 .body("status", is("AGUARDANDO_PAGAMENTO"));
-    }
-
-    @Test
-    void shouldUpdateStatusSuccessfully() {
-        doNothing().when(pedidoService).updateStatus(1L, PedidoStatus.PAGO);
-
-        given()
-                .contentType(ContentType.JSON)
-                .body("{\"status\":\"PAGO\"}")
-                .when()
-                .patch("/admin/pedidos/1/status")
-                .then()
-                .statusCode(204);
-
-        verify(pedidoService).updateStatus(1L, PedidoStatus.PAGO);
     }
 
     private Pedido buildPedido(Long id, Long usuarioId) {

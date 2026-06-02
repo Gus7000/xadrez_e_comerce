@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MePedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.mapper.PagamentoMapper;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
@@ -81,8 +82,7 @@ public class MePedidoResource {
         PedidoRequestDTO createDto = new PedidoRequestDTO(
                 usuario.getId(),
                 dto.items(),
-                dto.cupomId(),
-                dto.status());
+                dto.cupomCodigo());
 
         Pedido created = pedidoService.create(createDto);
         return Response.status(Response.Status.CREATED).entity(PedidoMapper.toResponseDTO(created)).build();
@@ -99,6 +99,14 @@ public class MePedidoResource {
             throw new NotFoundException("Pagamento não encontrado");
         }
 
-        return Response.ok(br.unitins.tp1.xadrez.e.comerce.mapper.PagamentoMapper.toResponseDTO(pagamento)).build();
+        return Response.ok(PagamentoMapper.toResponseDTO(pagamento)).build();
+    }
+
+    @POST
+    @Path("/{id}/cancelar")
+    public Response cancelarMeuPedido(@PathParam("id") Long id) {
+        Usuario usuario = currentUsuario();
+        pedidoService.cancel(usuario.getId(), id);
+        return Response.noContent().build();
     }
 }

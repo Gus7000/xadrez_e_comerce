@@ -1,12 +1,19 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Collectors;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioAnalogicoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioDigitalRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Relogio;
 import br.unitins.tp1.xadrez.e.comerce.model.RelogioAnalogico;
 import br.unitins.tp1.xadrez.e.comerce.model.RelogioDigital;
+import br.unitins.tp1.xadrez.e.comerce.model.ModoTempo;
+import br.unitins.tp1.xadrez.e.comerce.model.Mecanismo;
+import jakarta.ws.rs.BadRequestException;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.RelogioRepository;
 import io.quarkus.panache.common.Sort;
@@ -89,13 +96,42 @@ public class RelogioServiceImpl implements RelogioService {
             throw new NotFoundException("Fabricante não encontrado");
         }
 
-        RelogioDigital relogio = new RelogioDigital();
-        relogio.setModelo(dto.modelo());
-        relogio.setDimensoes(dto.dimensoes());
-        relogio.setFabricante(fabricante);
+        if (dto instanceof RelogioAnalogicoRequestDTO analDto) {
+            RelogioAnalogico anal = new RelogioAnalogico();
+            anal.setModelo(analDto.modelo());
+            anal.setDimensoes(analDto.dimensoes());
+            anal.setFabricante(fabricante);
+            anal.setTemBandeira(analDto.temBandeira());
+            anal.setNecessitaPilha(analDto.necessitaPilha());
+            anal.setMecanismo(Mecanismo.valueOf(analDto.mecanismo().longValue()));
 
-        repository.persist(relogio);
-        return relogio; 
+            repository.persist(anal);
+            return anal;
+        }
+
+        if (dto instanceof RelogioDigitalRequestDTO digDto) {
+            RelogioDigital digital = new RelogioDigital();
+            digital.setModelo(digDto.modelo());
+            digital.setDimensoes(digDto.dimensoes());
+            digital.setFabricante(fabricante);
+            digital.setIncremenento(digDto.incremento());
+            digital.setDisplayDuplo(digDto.displayDuplo());
+            digital.setTemBuzzer(digDto.temBuzzer());
+            Set<ModoTempo> modos = new HashSet<>();
+            for (String m : digDto.modoTempo()) {
+                try {
+                    modos.add(ModoTempo.valueOf(m.toUpperCase()));
+                } catch (IllegalArgumentException ex) {
+                    throw new BadRequestException("Modo de tempo inválido: " + m);
+                }
+            }
+            digital.setModoTempo(modos);
+
+            repository.persist(digital);
+            return digital;
+        }
+
+        throw new BadRequestException("Tipo de relógio inválido ou ausente");
     }
 
     @Override
@@ -115,6 +151,37 @@ public class RelogioServiceImpl implements RelogioService {
         existente.setModelo(dto.modelo());
         existente.setDimensoes(dto.dimensoes());
         existente.setFabricante(fabricante);
+
+        if (dto instanceof RelogioDigitalRequestDTO digDto) {
+            if (!(existente instanceof RelogioDigital rd)) {
+                throw new BadRequestException("Relógio existente é analógico. Não é permitido atualizar o tipo para DIGITAL; crie um novo relógio digital em vez disso.");
+            }
+            rd.setIncremenento(digDto.incremento());
+            rd.setDisplayDuplo(digDto.displayDuplo());
+            rd.setTemBuzzer(digDto.temBuzzer());
+            Set<ModoTempo> modos = new HashSet<>();
+            for (String m : digDto.modoTempo()) {
+                try {
+                    modos.add(ModoTempo.valueOf(m.toUpperCase()));
+                } catch (IllegalArgumentException ex) {
+                    throw new BadRequestException("Modo de tempo inválido: " + m);
+                }
+            }
+            rd.setModoTempo(modos);
+            return;
+        }
+
+        if (dto instanceof RelogioAnalogicoRequestDTO analDto) {
+            if (!(existente instanceof RelogioAnalogico ra)) {
+                throw new BadRequestException("Relógio existente é digital. Não é permitido atualizar o tipo para ANALOGICO; crie um novo relógio analógico em vez disso.");
+            }
+            ra.setTemBandeira(analDto.temBandeira());
+            ra.setNecessitaPilha(analDto.necessitaPilha());
+            ra.setMecanismo(Mecanismo.valueOf(analDto.mecanismo().longValue()));
+            return;
+        }
+
+        throw new BadRequestException("Tipo de relógio inválido ou ausente");
     }
 
     @Override

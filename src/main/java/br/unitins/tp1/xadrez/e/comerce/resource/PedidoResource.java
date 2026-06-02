@@ -3,7 +3,6 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoResponseDTO;
-import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoStatusUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
@@ -40,10 +39,4 @@ public class PedidoResource {
         return Response.ok(PedidoMapper.toResponseDTO(pedido)).build();
     }
 
-    @jakarta.ws.rs.PATCH
-    @Path("/{id}/status")
-    public Response updateStatus(@PathParam("id") Long id, PedidoStatusUpdateDTO dto) {
-        service.updateStatus(id, dto.status());
-        return Response.noContent().build();
-    }
 }

@@ -5,5 +5,6 @@ public enum PedidoStatus {
     PAGO,
     ENVIADO_PARA_ENTREGA,
     ENTREGUE,
-    CANCELADO
+    CANCELADO,
+    ESTORNADO
 }

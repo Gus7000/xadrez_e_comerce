@@ -1,6 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
-import static io.restassured.RestAssured.given;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;

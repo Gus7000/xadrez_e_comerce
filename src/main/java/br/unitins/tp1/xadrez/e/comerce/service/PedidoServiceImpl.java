@@ -1,6 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,8 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
+import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
+import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
@@ -19,6 +22,7 @@ import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -44,6 +48,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     CupomDescontoRepository cupomRepository;
+
+    @Inject
+    PagamentoService pagamentoService;
 
     @Override
     public List<Pedido> findAll(int page, int size) {
@@ -89,16 +96,20 @@ public class PedidoServiceImpl implements PedidoService {
 
         Pedido pedido = new Pedido();
         pedido.setUsuario(usuario);
-        pedido.setStatus(dto.status() != null ? dto.status() : PedidoStatus.AGUARDANDO_PAGAMENTO);
+        pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
 
         CupomDesconto cupom = null;
-        if (dto.cupomId() != null) {
-            cupom = cupomRepository.findById(dto.cupomId());
-            if (cupom == null) {
-                throw new NotFoundException("Cupom não encontrado");
+        if (dto.cupomCodigo() != null && !dto.cupomCodigo().isBlank()) {
+            try {
+                cupom = cupomRepository.find("codigo", dto.cupomCodigo()).firstResult();
+                if (cupom != null) {
+                    validarCupom(cupom, usuario);
+                    pedido.setCupom(cupom);
+                }
+            } catch (Exception e) {
+                // Cupom inválido ou não encontrado - continua sem cupom (não é bloqueante)
+                System.out.println("Aviso: Cupom '" + dto.cupomCodigo() + "' não foi aplicado ao pedido.");
             }
-            validarCupom(cupom, usuario);
-            pedido.setCupom(cupom);
         }
 
         repository.persist(pedido);
@@ -141,7 +152,10 @@ public class PedidoServiceImpl implements PedidoService {
         if (cupom != null && cupom.getTipo() == TipoCupomDesconto.FRETEGRATIS) {
             frete = BigDecimal.ZERO;
         }
-        BigDecimal taxas = BigDecimal.ZERO;
+
+        BigDecimal taxas = subtotal
+            .multiply(new BigDecimal("0.05"))
+            .setScale(2, RoundingMode.HALF_UP);
 
         pedido.setFrete(frete);
         pedido.setTaxas(taxas);
@@ -152,14 +166,28 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional
-    public void updateStatus(Long id, PedidoStatus status) {
-        Pedido pedido = repository.findById(id);
+    public Pedido cancel(Long usuarioId, Long pedidoId) {
+        Pedido pedido = repository.findByUsuarioAndId(usuarioId, pedidoId);
 
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
         }
 
-        pedido.setStatus(status);
+        if (PedidoStatus.AGUARDANDO_PAGAMENTO.equals(pedido.getStatus())) {
+            pedido.setStatus(PedidoStatus.CANCELADO);
+            return pedido;
+        }
+
+        if (PedidoStatus.PAGO.equals(pedido.getStatus())) {
+            Pagamento pagamento = pagamentoService.findByPedidoId(pedidoId);
+            if (pagamento == null || pagamento.getStatus() != PagamentoStatus.AUTORIZADO) {
+                throw new WebApplicationException("Não é possível cancelar este pedido porque o pagamento ainda não foi autorizado", Response.Status.BAD_REQUEST);
+            }
+            pagamentoService.simularEstorno(pedidoId);
+            return pedido;
+        }
+
+        throw new WebApplicationException("Não é possível cancelar o pedido no status atual", Response.Status.BAD_REQUEST);
     }
 
     @Override

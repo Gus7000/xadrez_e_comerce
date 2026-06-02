@@ -3,6 +3,7 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
@@ -160,7 +161,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     public MeResponseDTO obterMeuPerfil() {
         Usuario usuario = obterOuCriarUsuarioLocal();
 
-        List<br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO> enderecos = usuario.getEnderecos()
+        List<EnderecoResponseDTO> enderecos = usuario.getEnderecos()
                 .stream()
                 .map(EnderecoMapper::toResponseDTO)
                 .collect(Collectors.toList());

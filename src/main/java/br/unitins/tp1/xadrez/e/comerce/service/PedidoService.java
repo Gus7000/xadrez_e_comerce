@@ -4,7 +4,7 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
-import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
+
 
 public interface PedidoService {
 
@@ -16,7 +16,7 @@ public interface PedidoService {
 
     Pedido create(PedidoRequestDTO dto);
 
-    void updateStatus(Long id, PedidoStatus status);
+    Pedido cancel(Long usuarioId, Long pedidoId);
 
     void delete(Long id);
 }

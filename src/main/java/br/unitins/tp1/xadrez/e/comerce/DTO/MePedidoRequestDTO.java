@@ -8,6 +8,5 @@ import jakarta.validation.constraints.NotEmpty;
 public record MePedidoRequestDTO(
         @NotEmpty(message = "items não pode ser vazio")
         List<@Valid PedidoItemRequestDTO> items,
-        Long cupomId,
-        br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus status) {
+        String cupomCodigo) {
 }

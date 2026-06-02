@@ -1,5 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.DTO;
 
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -10,6 +11,7 @@ import jakarta.validation.constraints.Positive;
  * Recolhe dados do cartão do cliente, mas o número completo
  * e CVV nunca são persistidos no banco de dados.
  */
+@JsonTypeName("CARTAO_CREDITO")
 public class PagamentoCartaoCreditoDTO extends PagamentoDTO {
 
     @NotBlank(message = "bandeira é obrigatória")

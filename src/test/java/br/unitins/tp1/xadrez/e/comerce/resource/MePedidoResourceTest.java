@@ -80,7 +80,7 @@ class MePedidoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"items\":[{\"jogoId\":1,\"quantidade\":2,\"precoUnitario\":100.00}],\"cupomId\":null,\"status\":\"AGUARDANDO_PAGAMENTO\"}")
+                .body("{\"items\":[{\"jogoId\":1,\"quantidade\":2,\"precoUnitario\":100.00}],\"cupomCodigo\":null}")
                 .when()
                 .post("/me/pedidos")
                 .then()
@@ -96,7 +96,7 @@ class MePedidoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"items\":[{\"jogoId\":1,\"quantidade\":2,\"precoUnitario\":100.00}],\"cupomId\":null,\"status\":\"AGUARDANDO_PAGAMENTO\"}")
+                .body("{\"items\":[{\"jogoId\":1,\"quantidade\":2,\"precoUnitario\":100.00}],\"cupomCodigo\":null}")
                 .when()
                 .post("/me/pedidos")
                 .then()

@@ -133,3 +133,6 @@ insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos
 insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos_realizados, por_usuario, valor, data_cadastro)
 	values ('FRETEGRATIS', 'CUPOM_FRETE', '2026-12-31', true, null, 0, false, 0.0, '2026-05-01 10:10:00');
 
+-- Ajusta sequência do id para relogio após inserts explícitos
+SELECT setval(pg_get_serial_sequence('relogio','id'), COALESCE((SELECT MAX(id) FROM relogio), 1));
+

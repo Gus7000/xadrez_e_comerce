@@ -147,7 +147,7 @@ public class PagamentoServiceImpl implements PagamentoService {
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado");
         }
-        pagamento.setStatus(br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus.ESTORNADO);
+        pagamento.setStatus(PagamentoStatus.ESTORNADO);
     }
 
     private Pagamento criarPagamento(PagamentoRequestDTO dto) {
@@ -296,8 +296,8 @@ public class PagamentoServiceImpl implements PagamentoService {
         // Altera status do pagamento para estornado
         pagamento.setStatus(PagamentoStatus.ESTORNADO);
 
-        // Altera status do pedido para cancelado
-        pedido.setStatus(PedidoStatus.CANCELADO);
+        // Altera status do pedido para estornado
+        pedido.setStatus(PedidoStatus.ESTORNADO);
     }
 
     /**

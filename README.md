@@ -4,7 +4,7 @@ Projeto Criado na Aula da Faculdade
 
 Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
-
+Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e importe o `realm-export.json` no Keycloak.
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
 ## Running the application in dev mode
@@ -104,7 +104,6 @@ Usar role `ADMIN`.
 - `/admin/usuarios`
 - `/admin/cupom`
 - `/admin/pedidos`
-- `/admin/pedidos/{id}/status`
 - `/admin/pagamentos/{id}`
 - `/admin/utilizadores/{utilizadorId}/enderecos`
 - `/admin/lista-desejos`
@@ -117,6 +116,7 @@ Usar role `CLIENTE`.
 - `/me/historico`
 - `/me/pedidos`
 - `/me/pedidos/{id}`
+- `/me/pedidos/{id}/cancelar`
 - `/me/pedidos/{idPedido}/pagamento`
 - `/me/enderecos`
 - `/me/enderecos/{id}`
