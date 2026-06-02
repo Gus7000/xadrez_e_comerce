@@ -11,6 +11,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Relogio;
 import br.unitins.tp1.xadrez.e.comerce.model.RelogioAnalogico;
 import br.unitins.tp1.xadrez.e.comerce.model.RelogioDigital;
+import org.hibernate.Hibernate;
 
 public class RelogioMapper {
     
@@ -18,14 +19,16 @@ public class RelogioMapper {
         if (relogio == null)
             return null;
 
-        Boolean isDigital = relogio instanceof RelogioDigital;
+        Relogio unproxied = (Relogio) Hibernate.unproxy(relogio);
+        Class<?> realClass = Hibernate.getClass(unproxied);
+        Boolean isDigital = realClass.equals(RelogioDigital.class);
         
         RelogioDigitalResponseDTO relogioDigitalDTO = isDigital 
-            ? RelogioDigitalMapper.toResponseDTO((RelogioDigital) relogio) 
+            ? RelogioDigitalMapper.toResponseDTO((RelogioDigital) unproxied) 
             : null;
         
         RelogioAnalogicoResponseDTO relogioAnalogicoDTO = !isDigital 
-            ? RelogioAnalogicoMapper.toResponseDTO((RelogioAnalogico) relogio) 
+            ? RelogioAnalogicoMapper.toResponseDTO((RelogioAnalogico) unproxied) 
             : null;
 
         FabricanteResponseDTO fabricanteDTO = relogio.getFabricante() != null 
@@ -47,14 +50,16 @@ public class RelogioMapper {
         if (relogio == null)
             return null;
 
-        Boolean isDigital = relogio instanceof RelogioDigital;
+        Relogio unproxied = (Relogio) Hibernate.unproxy(relogio);
+        Class<?> realClass = Hibernate.getClass(unproxied);
+        Boolean isDigital = realClass.equals(RelogioDigital.class);
 
         RelogioDigitalClienteResponseDTO relogioDigitalDTO = isDigital 
-            ? RelogioDigitalMapper.toClienteResponseDTO((RelogioDigital) relogio) 
+            ? RelogioDigitalMapper.toClienteResponseDTO((RelogioDigital) unproxied) 
             : null;
 
         RelogioAnalogicoClienteResponseDTO relogioAnalogicoDTO = !isDigital 
-            ? RelogioAnalogicoMapper.toClienteResponseDTO((RelogioAnalogico) relogio) 
+            ? RelogioAnalogicoMapper.toClienteResponseDTO((RelogioAnalogico) unproxied) 
             : null;
 
         FabricanteClienteResponseDTO fabricanteDTO = relogio.getFabricante() != null

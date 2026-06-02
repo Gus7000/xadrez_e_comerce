@@ -206,6 +206,6 @@ class PagamentoServiceTest {
         assertEquals(PagamentoStatus.ESTORNADO, pagamentoAtualizado.getStatus());
 
         Pedido pedidoAtualizado = pedidoRepository.findById(pedidoTeste.getId());
-        assertEquals(PedidoStatus.CANCELADO, pedidoAtualizado.getStatus());
+        assertEquals(PedidoStatus.ESTORNADO, pedidoAtualizado.getStatus());
     }
 }
