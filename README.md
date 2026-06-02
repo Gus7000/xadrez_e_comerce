@@ -4,7 +4,32 @@ Projeto Criado na Aula da Faculdade
 
 Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
-Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e importe o `realm-export.json` no Keycloak.
+Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.
+## 🛠️ Como Rodar a Infraestrutura (Docker)
+
+Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
+
+Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
+
+### 1. Servidor de Autenticação (Keycloak)
+Este comando sobe o Keycloak na porta `8180` (para não conflitar com a porta padrão do Quarkus), define o usuário/senha do administrador e ativa os recursos de gerenciamento de perfil que usamos no projeto.
+
+```bash
+docker run -d \
+  --name keycloak \
+  -p 8180:8080 \
+  -e KEYCLOAK_ADMIN=admin \
+  -e KEYCLOAK_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:24.0.1 \
+  start-dev --features=user-profile
+docker run -d \
+  --name mailhog \
+  -p 1025:1025 \
+  -p 8025:8025 \
+  mailhog/mailhog
+
+
+
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
 ## Running the application in dev mode
