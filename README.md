@@ -2,8 +2,10 @@
 
 Projeto Criado na Aula da Faculdade
 
-Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio
+Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio.
+
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
+
 Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
 
