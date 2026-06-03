@@ -145,6 +145,7 @@ Usar role `CLIENTE`.
 - `/me/pedidos/{id}`
 - `/me/pedidos/{id}/cancelar`
 - `/me/pedidos/{idPedido}/pagamento`
+- `/me/pagamentos`
 - `/me/enderecos`
 - `/me/enderecos/{id}`
 - `/me/lista-desejos`

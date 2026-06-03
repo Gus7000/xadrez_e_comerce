@@ -4,11 +4,11 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MePedidoRequestDTO;
-import br.unitins.tp1.xadrez.e.comerce.mapper.PagamentoMapper;
+
 import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
-import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
+
 import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
@@ -86,20 +86,6 @@ public class MePedidoResource {
 
         Pedido created = pedidoService.create(createDto);
         return Response.status(Response.Status.CREATED).entity(PedidoMapper.toResponseDTO(created)).build();
-    }
-
-    @GET
-    @Path("/{idPedido}/pagamento")
-    public Response getPagamentoDoPedido(@PathParam("idPedido") Long idPedido) {
-        Usuario usuario = currentUsuario();
-        Pagamento pagamento = pagamentoService.findByPedidoId(idPedido);
-
-        if (pagamento == null || pagamento.getPedido() == null || pagamento.getPedido().getUsuario() == null
-                || !pagamento.getPedido().getUsuario().getId().equals(usuario.getId())) {
-            throw new NotFoundException("Pagamento não encontrado");
-        }
-
-        return Response.ok(PagamentoMapper.toResponseDTO(pagamento)).build();
     }
 
     @POST

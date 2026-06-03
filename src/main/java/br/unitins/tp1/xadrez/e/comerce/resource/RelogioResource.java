@@ -2,6 +2,8 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import java.util.List;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioAnalogicoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioDigitalRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.RelogioMapper;
@@ -21,6 +23,11 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.DiscriminatorMapping;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
 @Path("/admin/relogio")
 @Produces(MediaType.APPLICATION_JSON)
@@ -44,7 +51,27 @@ public class RelogioResource {
     @POST
     @Transactional
     @RolesAllowed("ADMIN")
-    public Response create(@Valid RelogioRequestDTO dto) {
+    public Response create(
+            @RequestBody(
+                    description = "Selecione o tipo de relógio no menu abaixo.",
+                    required = true,
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON,
+                            examples = {
+                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"BLITZ\"]}"),
+                                    @ExampleObject(name = "ANALOGICO", value = "{\"tipo\": \"ANALOGICO\", \"modelo\": \"Relogio Analogico\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"temBandeira\": true, \"necessitaPilha\": false, \"mecanismo\": 2}")
+                            },
+                            schema = @Schema(
+                                    oneOf = { RelogioDigitalRequestDTO.class, RelogioAnalogicoRequestDTO.class },
+                                    discriminatorProperty = "tipo",
+                                    discriminatorMapping = {
+                                            @DiscriminatorMapping(value = "DIGITAL", schema = RelogioDigitalRequestDTO.class),
+                                            @DiscriminatorMapping(value = "ANALOGICO", schema = RelogioAnalogicoRequestDTO.class)
+                                    }
+                            )
+                    )
+            )
+            @Valid RelogioRequestDTO dto) {
         Relogio relogio = service.create(dto);
 
         return Response.status(201)
@@ -86,7 +113,28 @@ public class RelogioResource {
     @Path("/{id}")
     @Transactional
     @RolesAllowed("ADMIN")
-    public Response update(@PathParam("id") Long id, @Valid RelogioRequestDTO dto) {
+    public Response update(
+            @PathParam("id") Long id,
+            @RequestBody(
+                    description = "Selecione o tipo de relógio no menu abaixo.",
+                    required = true,
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON,
+                            examples = {
+                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"BLITZ\"]}"),
+                                    @ExampleObject(name = "ANALOGICO", value = "{\"tipo\": \"ANALOGICO\", \"modelo\": \"Relogio Analogico\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"temBandeira\": true, \"necessitaPilha\": false, \"mecanismo\": 2}")
+                            },
+                            schema = @Schema(
+                                    oneOf = { RelogioDigitalRequestDTO.class, RelogioAnalogicoRequestDTO.class },
+                                    discriminatorProperty = "tipo",
+                                    discriminatorMapping = {
+                                            @DiscriminatorMapping(value = "DIGITAL", schema = RelogioDigitalRequestDTO.class),
+                                            @DiscriminatorMapping(value = "ANALOGICO", schema = RelogioAnalogicoRequestDTO.class)
+                                    }
+                            )
+                    )
+            )
+            @Valid RelogioRequestDTO dto) {
         service.update(id, dto);
 
         return Response.noContent().build();

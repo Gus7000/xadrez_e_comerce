@@ -3,9 +3,12 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import io.restassured.http.ContentType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +61,31 @@ class MePagamentoResourceTest {
                 .body("pedidoId", equalTo(1))
             .body("tipo", is("PIX"))
             .body("chavePix", is("pix@teste.com"));
+    }
+
+    @Test
+    void shouldProcessPagamentoPix() {
+        when(usuarioService.obterOuCriarUsuarioLocal()).thenReturn(buildUsuario(1L, "cliente@mail.com"));
+
+        Usuario usuario = buildUsuario(1L, "cliente@mail.com");
+        Pedido pedido = new Pedido();
+        pedido.setId(1L);
+        pedido.setUsuario(usuario);
+        when(pedidoRepository.findById(1L)).thenReturn(pedido);
+
+        Pagamento pagamento = buildPagamento(1L, 1L);
+        when(pagamentoService.processarPagamento(anyLong(), any())).thenReturn(pagamento);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"tipo\":\"PIX\",\"chavePix\":\"pix@teste.com\"}")
+                .when()
+                .post("/me/pedidos/1/pagamento")
+                .then()
+                .statusCode(201)
+                .body("id", equalTo(1))
+                .body("tipo", is("PIX"))
+                .body("chavePix", is("pix@teste.com"));
     }
 
     private Usuario buildUsuario(Long id, String keycloakId) {
