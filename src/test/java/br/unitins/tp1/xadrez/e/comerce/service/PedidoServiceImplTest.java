@@ -30,6 +30,7 @@ import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.WebApplicationException;
 
 @QuarkusTest
@@ -124,6 +125,67 @@ class PedidoServiceImplTest {
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
                 "CUPOM_FIXO");
+
+        Pedido pedido = pedidoService.create(dto);
+
+        assertEquals(BigDecimal.valueOf(100.0), pedido.getSubtotal());
+        assertEquals(BigDecimal.valueOf(25), pedido.getDesconto());
+        assertEquals(BigDecimal.valueOf(20), pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void shouldBlockCouponReuseForSameUserWhenPorUsuarioIsTrue() {
+        Usuario usuario = buildUsuarioCompleto();
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_POR_USUARIO");
+        cupom.setPorUsuario(true);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+        when(pedidoRepository.countByUsuarioAndCupom(usuario, cupom)).thenReturn(1L);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                1L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                "CUPOM_POR_USUARIO");
+
+        BadRequestException exception = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
+        assertEquals("Você já utilizou este cupom", exception.getMessage());
+    }
+
+    @Test
+    void shouldAllowCouponUseForDifferentUserWhenPorUsuarioIsTrue() {
+        Usuario outroUsuario = new Usuario();
+        outroUsuario.setId(2L);
+        outroUsuario.setEmail("outro@mail.com");
+        outroUsuario.setKeycloakId("kc-cliente-2");
+        outroUsuario.setCadastroCompleto(true);
+
+        JogoXadrez jogo = buildJogo(100.0);
+        CupomDesconto cupom = buildCupom(TipoCupomDesconto.FIXO, BigDecimal.valueOf(25));
+        cupom.setCodigo("CUPOM_POR_USUARIO");
+        cupom.setPorUsuario(true);
+
+        when(usuarioRepository.findById(2L)).thenReturn(outroUsuario);
+        when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
+
+        @SuppressWarnings("unchecked")
+        PanacheQuery<CupomDesconto> query = mock(PanacheQuery.class);
+        when(cupomRepository.find(anyString(), any(Object[].class))).thenReturn(query);
+        when(query.firstResult()).thenReturn(cupom);
+        when(pedidoRepository.countByUsuarioAndCupom(outroUsuario, cupom)).thenReturn(0L);
+
+        PedidoRequestDTO dto = new PedidoRequestDTO(
+                2L,
+                List.of(new PedidoItemRequestDTO(1L, 1)),
+                "CUPOM_POR_USUARIO");
 
         Pedido pedido = pedidoService.create(dto);
 

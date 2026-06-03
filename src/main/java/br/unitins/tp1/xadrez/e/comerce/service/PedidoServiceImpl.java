@@ -100,15 +100,10 @@ public class PedidoServiceImpl implements PedidoService {
 
         CupomDesconto cupom = null;
         if (dto.cupomCodigo() != null && !dto.cupomCodigo().isBlank()) {
-            try {
-                cupom = cupomRepository.find("codigo", dto.cupomCodigo()).firstResult();
-                if (cupom != null) {
-                    validarCupom(cupom, usuario);
-                    pedido.setCupom(cupom);
-                }
-            } catch (Exception e) {
-                // Cupom inválido ou não encontrado - continua sem cupom (não é bloqueante)
-                System.out.println("Aviso: Cupom '" + dto.cupomCodigo() + "' não foi aplicado ao pedido.");
+            cupom = cupomRepository.find("codigo", dto.cupomCodigo()).firstResult();
+            if (cupom != null) {
+                validarCupom(cupom, usuario);
+                pedido.setCupom(cupom);
             }
         }
 

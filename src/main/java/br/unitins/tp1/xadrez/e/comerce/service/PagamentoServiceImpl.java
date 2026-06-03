@@ -20,6 +20,8 @@ import br.unitins.tp1.xadrez.e.comerce.model.PagamentoPix;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
+import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import io.quarkus.panache.common.Sort;
@@ -43,6 +45,9 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     PedidoRepository pedidoRepository;
+
+    @Inject
+    CupomDescontoRepository cupomRepository;
 
     @Override
     public List<Pagamento> findAll() {
@@ -268,6 +273,16 @@ public class PagamentoServiceImpl implements PagamentoService {
 
         // Atualiza pedido
         pedido.setStatus(PedidoStatus.PAGO);
+
+        // Atualiza uso do cupom se o pedido tiver um cupom associado
+        if (pedido.getCupom() != null) {
+            CupomDesconto cupom = pedido.getCupom();
+            
+            // Incrementa o contador de usos realizados
+            Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
+            cupom.setUsosRealizados(usosAtual + 1);
+            cupomRepository.persist(cupom);
+        }
     }
 
     @Override

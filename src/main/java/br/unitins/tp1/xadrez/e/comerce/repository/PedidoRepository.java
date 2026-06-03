@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -54,7 +55,10 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 	}
 
 	public long countByUsuarioAndCupom(Usuario usuario, CupomDesconto cupom) {
-		return count("usuario = ?1 and cupom = ?2", usuario, cupom);
+		return count("usuario = ?1 and cupom = ?2 and status in ?3",
+				usuario,
+				cupom,
+				List.of(PedidoStatus.AGUARDANDO_PAGAMENTO, PedidoStatus.PAGO, PedidoStatus.ENVIADO_PARA_ENTREGA, PedidoStatus.ENTREGUE));
 	}
 
 }
