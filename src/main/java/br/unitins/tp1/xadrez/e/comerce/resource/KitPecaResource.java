@@ -46,7 +46,6 @@ public class KitPecaResource {
 
     @POST
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response create(@Valid KitPecaRequestDTO dto) {
         KitPeca criado = service.create(dto);
         return Response.status(201).entity(KitPecaMapper.toResponseDTO(criado)).build();
@@ -55,7 +54,6 @@ public class KitPecaResource {
     @PUT
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response update(@PathParam("id") Long id, @Valid KitPecaRequestDTO dto) {
         service.update(id, dto);
         return Response.noContent().build();
@@ -64,7 +62,6 @@ public class KitPecaResource {
     @DELETE
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();

@@ -50,7 +50,6 @@ public class RelogioResource {
 
     @POST
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response create(
             @RequestBody(
                     description = "Selecione o tipo de relógio no menu abaixo.",
@@ -58,7 +57,7 @@ public class RelogioResource {
                     content = @Content(
                             mediaType = MediaType.APPLICATION_JSON,
                             examples = {
-                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"BLITZ\"]}"),
+                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"FISCHER\"]}"),
                                     @ExampleObject(name = "ANALOGICO", value = "{\"tipo\": \"ANALOGICO\", \"modelo\": \"Relogio Analogico\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"temBandeira\": true, \"necessitaPilha\": false, \"mecanismo\": 2}")
                             },
                             schema = @Schema(
@@ -112,7 +111,6 @@ public class RelogioResource {
     @PUT
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response update(
             @PathParam("id") Long id,
             @RequestBody(
@@ -121,7 +119,7 @@ public class RelogioResource {
                     content = @Content(
                             mediaType = MediaType.APPLICATION_JSON,
                             examples = {
-                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"BLITZ\"]}"),
+                                    @ExampleObject(name = "DIGITAL", value = "{\"tipo\": \"DIGITAL\", \"modelo\": \"Relogio Digital\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"incremento\": 5, \"displayDuplo\": true, \"temBuzzer\": false, \"modoTempo\": [\"FISCHER\"]}"),
                                     @ExampleObject(name = "ANALOGICO", value = "{\"tipo\": \"ANALOGICO\", \"modelo\": \"Relogio Analogico\", \"dimensoes\": \"4x4\", \"fabricanteId\": 1, \"temBandeira\": true, \"necessitaPilha\": false, \"mecanismo\": 2}")
                             },
                             schema = @Schema(
@@ -143,7 +141,6 @@ public class RelogioResource {
     @DELETE
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
 

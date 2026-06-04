@@ -65,7 +65,6 @@ public class FabricanteResource {
 
     @POST
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response create(@Valid FabricanteRequestDTO dto) {
         Fabricante fabricante = FabricanteMapper.toEntity(dto);
         Fabricante created = service.create(fabricante);
@@ -75,7 +74,6 @@ public class FabricanteResource {
     @PUT
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response update(@PathParam("id") Long id, @Valid FabricanteRequestDTO dto) {
         Fabricante fabricante = FabricanteMapper.toEntity(dto);
         service.update(id, fabricante);
@@ -85,7 +83,6 @@ public class FabricanteResource {
     @DELETE
     @Path("/{id}")
     @Transactional
-    @RolesAllowed("ADMIN")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();

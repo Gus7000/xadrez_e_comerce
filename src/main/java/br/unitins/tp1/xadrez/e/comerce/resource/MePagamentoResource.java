@@ -84,7 +84,6 @@ public class MePagamentoResource {
      * Endpoint: POST /me/pedidos/{idPedido}/pagamento
      */
     @POST
-    @Produces(MediaType.APPLICATION_JSON)
     public Response processarPagamento(
             @PathParam("idPedido") Long idPedido,
             @RequestBody(
