@@ -43,6 +43,7 @@ enum PedidoStatus {
   ENVIADO_PARA_ENTREGA
   ENTREGUE
   CANCELADO
+  ESTORNADO
 }
 
 class EnderecoPedido {
