@@ -17,7 +17,10 @@ import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
-import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
+    import br.unitins.tp1.xadrez.e.comerce.model.EnderecoPedido;
+    import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+    import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
@@ -48,6 +51,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     CupomDescontoRepository cupomRepository;
+
+    @Inject
+    EnderecoRepository enderecoRepository;
 
     @Inject
     PagamentoService pagamentoService;
@@ -97,6 +103,28 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = new Pedido();
         pedido.setUsuario(usuario);
         pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
+
+        // Carregar endereço e criar snapshot
+        if (dto.enderecoId() != null) {
+            Endereco endereco = enderecoRepository.findById(dto.enderecoId());
+            if (endereco == null) {
+                throw new NotFoundException("Endereço não encontrado");
+            }
+            // Validar que o endereço pertence ao usuário
+            if (!endereco.getUsuario().getId().equals(usuario.getId())) {
+                throw new BadRequestException("Endereço não pertence a este usuário");
+            }
+            // Criar snapshot do endereço
+            EnderecoPedido enderecoPedido = new EnderecoPedido();
+            enderecoPedido.setRua(endereco.getRua());
+            enderecoPedido.setNumero(endereco.getNumero());
+            enderecoPedido.setComplemento(endereco.getComplemento());
+            enderecoPedido.setCep(endereco.getCep());
+            enderecoPedido.setCidade(endereco.getCidade());
+            enderecoPedido.setEstado(endereco.getEstado());
+            enderecoPedido.setPais(endereco.getPais());
+            pedido.setEnderecoPedido(enderecoPedido);
+        }
 
         CupomDesconto cupom = null;
         if (dto.cupomCodigo() != null && !dto.cupomCodigo().isBlank()) {

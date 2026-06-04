@@ -67,6 +67,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
             List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
                 null);
 
         WebApplicationException exception = assertThrows(WebApplicationException.class, () -> pedidoService.create(dto));
@@ -94,6 +95,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
             List.of(new PedidoItemRequestDTO(1L, 2)),
+                null,
                 null);
 
         Pedido pedido = pedidoService.create(dto);
@@ -124,6 +126,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
                 "CUPOM_FIXO");
 
         Pedido pedido = pedidoService.create(dto);
@@ -154,6 +157,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
                 "CUPOM_POR_USUARIO");
 
         BadRequestException exception = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
@@ -185,6 +189,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 2L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
                 "CUPOM_POR_USUARIO");
 
         Pedido pedido = pedidoService.create(dto);
@@ -214,6 +219,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 2)),
+                null,
                 "CUPOM_PERCENT");
 
         Pedido pedido = pedidoService.create(dto);
@@ -243,6 +249,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
+                null,
                 "CUPOM_FRETE");
 
         Pedido pedido = pedidoService.create(dto);

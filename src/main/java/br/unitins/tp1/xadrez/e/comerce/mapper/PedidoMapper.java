@@ -3,8 +3,10 @@ package br.unitins.tp1.xadrez.e.comerce.mapper;
 import java.math.BigDecimal;
 import java.util.List;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoPedidoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.EnderecoPedido;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 
@@ -30,6 +32,7 @@ public class PedidoMapper {
                 pedido.getFrete(),
                 pedido.getTaxas(),
                 pedido.getValorTotal(),
+                toEnderecoPedidoResponseDTO(pedido.getEnderecoPedido()),
                 items,
                 pedido.getDataCadastro());
     }
@@ -50,5 +53,20 @@ public class PedidoMapper {
                 item.getQuantidade(),
                 item.getPrecoUnitario(),
                 totalItem);
+    }
+
+    public static EnderecoPedidoResponseDTO toEnderecoPedidoResponseDTO(EnderecoPedido endereco) {
+        if (endereco == null) {
+            return null;
+        }
+
+        return new EnderecoPedidoResponseDTO(
+                endereco.getRua(),
+                endereco.getNumero(),
+                endereco.getComplemento(),
+                endereco.getCep(),
+                endereco.getCidade(),
+                endereco.getEstado(),
+                endereco.getPais());
     }
 }

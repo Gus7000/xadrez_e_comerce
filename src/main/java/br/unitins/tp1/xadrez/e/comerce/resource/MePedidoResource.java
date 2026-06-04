@@ -82,6 +82,7 @@ public class MePedidoResource {
         PedidoRequestDTO createDto = new PedidoRequestDTO(
                 usuario.getId(),
                 dto.items(),
+                dto.enderecoId(),
                 dto.cupomCodigo());
 
         Pedido created = pedidoService.create(createDto);

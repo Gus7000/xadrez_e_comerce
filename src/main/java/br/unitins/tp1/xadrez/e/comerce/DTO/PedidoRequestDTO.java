@@ -12,5 +12,6 @@ public record PedidoRequestDTO(
         Long usuarioId,
         @NotEmpty(message = "items não pode ser vazio")
         List<@Valid PedidoItemRequestDTO> items,
+        Long enderecoId,
         String cupomCodigo) {
 }

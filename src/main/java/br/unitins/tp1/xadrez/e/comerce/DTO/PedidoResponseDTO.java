@@ -17,6 +17,7 @@ public record PedidoResponseDTO(
         BigDecimal frete,
         BigDecimal taxas,
         BigDecimal valorTotal,
+        EnderecoPedidoResponseDTO endereco,
         List<PedidoItemResponseDTO> items,
         LocalDateTime dataCadastro) {
 }
