@@ -1,4 +1,4 @@
-# xadrez_e_comerce
+# ♟️ Gambito Store - E-commerce de Xadrez
 
 Projeto Criado na Aula da Faculdade
 
