@@ -1,6 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -9,9 +11,7 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.keycloak.admin.client.CreatedResponseUtil;
 import org.keycloak.admin.client.Keycloak;
-import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 
@@ -25,42 +25,6 @@ public class KeycloakAdminService {
 
     @ConfigProperty(name = "quarkus.keycloak.admin-client.realm")
     String realm;
-
-    @ConfigProperty(name = "quarkus.keycloak.admin-client.default-user-password", defaultValue = "ChangeMe123!")
-    String defaultUserPassword;
-
-    public String createUser(String nome, String email, String senha) {
-        validatePassword(senha);
-
-        UserRepresentation user = new UserRepresentation();
-        user.setEnabled(true);
-        user.setUsername(email);
-        user.setEmail(email);
-        user.setEmailVerified(true);
-        if (nome != null && !nome.isBlank()) {
-            user.setFirstName(nome);
-        }
-
-        CredentialRepresentation credential = new CredentialRepresentation();
-        credential.setType(CredentialRepresentation.PASSWORD);
-        credential.setValue(senha);
-        credential.setTemporary(false);
-        user.setCredentials(List.of(credential));
-
-        try (Response response = keycloak.realm(realm).users().create(user)) {
-            if (response.getStatus() != Response.Status.CREATED.getStatusCode()) {
-                throw new WebApplicationException(
-                        "Não foi possível criar usuário no Keycloak",
-                        response.getStatus());
-            }
-
-            return CreatedResponseUtil.getCreatedId(response);
-        }
-    }
-
-    public String createUser(String email) {
-        return createUser(email, email, defaultUserPassword);
-    }
 
     public void deletarUsuario(String keycloakUserId) {
         if (keycloakUserId == null || keycloakUserId.isBlank()) {
@@ -130,15 +94,29 @@ public class KeycloakAdminService {
         return keycloak.realm(realm).users().list();
     }
 
+    public void atualizarNomeUsuario(String keycloakUserId, String nome) {
+        if (keycloakUserId == null || keycloakUserId.isBlank() || nome == null || nome.isBlank()) {
+            return;
+        }
+
+        UserRepresentation existingUser = keycloak.realm(realm).users().get(keycloakUserId).toRepresentation();
+        if (existingUser == null) {
+            return;
+        }
+
+        Map<String, List<String>> attributes = existingUser.getAttributes();
+        if (attributes == null) {
+            attributes = new HashMap<>();
+        }
+        attributes.put("nome", List.of(nome));
+        existingUser.setAttributes(attributes);
+
+        keycloak.realm(realm).users().get(keycloakUserId).update(existingUser);
+    }
+
     public int countUsersWithRealmRole(String roleName) {
         var roleResource = keycloak.realm(realm).roles().get(roleName);
         List<UserRepresentation> users = roleResource.getUserMembers();
         return users != null ? users.size() : 0;
-    }
-
-    private void validatePassword(String senha) {
-        if (senha == null || senha.isBlank()) {
-            throw new WebApplicationException("Senha do usuário é obrigatória", Response.Status.BAD_REQUEST);
-        }
     }
 }

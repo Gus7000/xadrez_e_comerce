@@ -81,6 +81,22 @@ class UsuarioServiceImplTest {
     }
 
     @Test
+    void shouldFailToPromoteWhenKeycloakUserDoesNotExist() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setEmail("missing@mail.com");
+        usuario.setKeycloakId(null);
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(keycloakAdminService.obterUsuarioPorEmail("missing@mail.com")).thenReturn(null);
+
+        jakarta.ws.rs.NotFoundException exception = assertThrows(jakarta.ws.rs.NotFoundException.class,
+                () -> usuarioService.promoteToAdmin("1"));
+
+        assertEquals("Usuário Keycloak não encontrado durante a promoção", exception.getMessage());
+    }
+
+    @Test
     void shouldUpdateProfileSuccessfully() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);

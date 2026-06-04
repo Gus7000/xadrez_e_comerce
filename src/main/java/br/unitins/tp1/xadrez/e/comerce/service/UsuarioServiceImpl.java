@@ -82,7 +82,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         String keycloakId = keycloakUser.getId();
         String email = keycloakUser.getEmail();
-        String nome = keycloakUser.getFirstName();
+        String nome = extrairNomeKeycloak(keycloakUser);
 
         Usuario usuario = null;
         if (keycloakId != null && !keycloakId.isBlank()) {
@@ -117,6 +117,21 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         return usuario;
+    }
+
+    private String extrairNomeKeycloak(UserRepresentation keycloakUser) {
+        if (keycloakUser == null) {
+            return null;
+        }
+
+        if (keycloakUser.getAttributes() != null) {
+            List<String> nomeAttr = keycloakUser.getAttributes().get("nome");
+            if (nomeAttr != null && !nomeAttr.isEmpty() && nomeAttr.get(0) != null && !nomeAttr.get(0).isBlank()) {
+                return nomeAttr.get(0);
+            }
+        }
+
+        return keycloakUser.getFirstName();
     }
 
     @Override
@@ -166,11 +181,16 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .map(EnderecoMapper::toResponseDTO)
                 .collect(Collectors.toList());
 
+        String nome = usuario.getNome();
+        if (nome == null || nome.isBlank()) {
+            nome = extrairNomeDoJwt();
+        }
+
         return new MeResponseDTO(
                 usuario.getId(),
                 usuario.getEmail(),
                 usuario.getKeycloakId(),
-                usuario.getNome(),
+                nome,
                 usuario.getTelefone(),
                 usuario.getCpf(),
                 usuario.isCadastroCompleto(),
@@ -186,6 +206,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setNome(dto.nome());
         usuario.setCpf(dto.cpf());
         usuario.setTelefone(dto.telefone());
+
+        if (usuario.getKeycloakId() != null && !usuario.getKeycloakId().isBlank()) {
+            keycloakAdminService.atualizarNomeUsuario(usuario.getKeycloakId(), dto.nome());
+        }
 
         boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
         boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
@@ -237,21 +261,17 @@ public class UsuarioServiceImpl implements UsuarioService {
         try {
             String kcId = usuario.getKeycloakId();
             if (kcId == null || kcId.isBlank()) {
-                if (usuario.getEmail() != null && !usuario.getEmail().isBlank()) {
-                    UserRepresentation existingKeycloakUser = keycloakAdminService.obterUsuarioPorEmail(usuario.getEmail());
-                    if (existingKeycloakUser != null) {
-                        kcId = existingKeycloakUser.getId();
-                        usuario.setKeycloakId(kcId);
-                    }
+                if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+                    throw new WebApplicationException("Email do usuário é obrigatório para buscar no Keycloak", Response.Status.BAD_REQUEST);
                 }
 
-                if (kcId == null || kcId.isBlank()) {
-                    if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
-                        throw new WebApplicationException("Email do usuário é obrigatório para criação no Keycloak", Response.Status.BAD_REQUEST);
-                    }
-                    kcId = keycloakAdminService.createUser(usuario.getEmail());
-                    usuario.setKeycloakId(kcId);
+                UserRepresentation existingKeycloakUser = keycloakAdminService.obterUsuarioPorEmail(usuario.getEmail());
+                if (existingKeycloakUser == null) {
+                    throw new jakarta.ws.rs.NotFoundException("Usuário Keycloak não encontrado para promoção");
                 }
+
+                kcId = existingKeycloakUser.getId();
+                usuario.setKeycloakId(kcId);
             }
             keycloakAdminService.promoverParaAdmin(kcId);
         } catch (jakarta.ws.rs.NotFoundException e) {

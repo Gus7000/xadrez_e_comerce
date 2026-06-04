@@ -19,6 +19,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+
+import java.util.Map;
+
 import org.keycloak.representations.idm.UserRepresentation;
 
 @Path("/admin/usuarios")
@@ -80,7 +83,7 @@ public class UsuarioResource {
         return new UsuarioResponseDTO(
                 usuario.getId(),
                 keycloakUser.getEmail() != null ? keycloakUser.getEmail() : usuario.getEmail(),
-                keycloakUser.getFirstName() != null ? keycloakUser.getFirstName() : usuario.getNome(),
+                extrairNomeKeycloak(keycloakUser, usuario.getNome()),
                 usuario.getKeycloakId(),
                 usuario.getDataCadastro());
     }
@@ -88,11 +91,12 @@ public class UsuarioResource {
     private UsuarioResponseDTO toAdminResponseDTO(UserRepresentation keycloakUser) {
         Usuario usuarioLocal = service.localizarOuCriarPorKeycloak(keycloakUser);
 
+        String nome = extrairNomeKeycloak(keycloakUser, usuarioLocal != null ? usuarioLocal.getNome() : null);
         if (usuarioLocal == null) {
             return new UsuarioResponseDTO(
                     null,
                     keycloakUser.getEmail(),
-                    keycloakUser.getFirstName(),
+                    nome,
                     keycloakUser.getId(),
                     null);
         }
@@ -100,8 +104,32 @@ public class UsuarioResource {
         return new UsuarioResponseDTO(
                 usuarioLocal.getId(),
                 keycloakUser.getEmail() != null ? keycloakUser.getEmail() : usuarioLocal.getEmail(),
-                keycloakUser.getFirstName() != null ? keycloakUser.getFirstName() : usuarioLocal.getNome(),
+                nome,
                 usuarioLocal.getKeycloakId(),
                 usuarioLocal.getDataCadastro());
+    }
+
+    private String extrairNomeKeycloak(UserRepresentation keycloakUser, String nomeFallback) {
+        if (keycloakUser == null) {
+            return nomeFallback;
+        }
+
+        Map<String, List<String>> attributes = keycloakUser.getAttributes();
+        if (attributes != null && attributes.containsKey("nome")) {
+            List<String> nomeAttr = attributes.get("nome");
+            if (nomeAttr != null && !nomeAttr.isEmpty() && nomeAttr.get(0) != null && !nomeAttr.get(0).isBlank()) {
+                return nomeAttr.get(0);
+            }
+        }
+
+        if (keycloakUser.getFirstName() != null && !keycloakUser.getFirstName().isBlank()) {
+            return keycloakUser.getFirstName();
+        }
+
+        if (nomeFallback != null && !nomeFallback.isBlank()) {
+            return nomeFallback;
+        }
+
+        return keycloakUser.getEmail();
     }
 }
