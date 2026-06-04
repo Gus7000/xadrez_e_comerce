@@ -165,12 +165,6 @@ Usar role `CLIENTE`.
 
 Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/auth/register` dentro da API.
 
-#### Enums e consultas rápidas
-
-- `/cor`
-- `/tipo-peca`
-- `/mecanismo`
-- `/modo-tempo`
 
 
 ### Endpoints de consulta de enums
