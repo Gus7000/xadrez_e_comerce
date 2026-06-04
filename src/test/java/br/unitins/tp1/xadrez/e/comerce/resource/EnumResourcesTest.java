@@ -14,7 +14,7 @@ class EnumResourcesTest {
     void shouldReturnAllCorPeca() {
         given()
                 .when()
-                .get("/cor")
+                .get("/cliente/cor")
                 .then()
                 .statusCode(200)
                 .body("size()", is(2))
@@ -26,7 +26,7 @@ class EnumResourcesTest {
     void shouldReturnAllMecanismo() {
         given()
                 .when()
-                .get("/mecanismo")
+                .get("/cliente/mecanismo")
                 .then()
                 .statusCode(200)
                 .body("size()", is(2))
@@ -38,7 +38,7 @@ class EnumResourcesTest {
     void shouldReturnAllTipoPeca() {
         given()
                 .when()
-                .get("/tipo-peca")
+                .get("/cliente/tipo-peca")
                 .then()
                 .statusCode(200)
                 .body("size()", is(6))
@@ -50,7 +50,7 @@ class EnumResourcesTest {
     void shouldReturnAllModoTempo() {
         given()
                 .when()
-                .get("/modo-tempo")
+                .get("/cliente/modo-tempo")
                 .then()
                 .statusCode(200)
                 .body("size()", is(4))

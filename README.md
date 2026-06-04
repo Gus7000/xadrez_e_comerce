@@ -148,18 +148,19 @@ Usar role `CLIENTE`.
 - `/me/pagamentos`
 - `/me/enderecos`
 - `/me/enderecos/{id}`
-- `/me/lista-desejos`
-- `/me/lista-desejos/{jogoId}`
-- `/usuarios/completar-cadastro`
+ - `/me/lista-desejos`
+ - `/me/lista-desejos/{jogoId}`
+ - `/me/perfil`
 
 #### Catálogo público
 
-- `/cliente/fabricante`
-- `/cliente/kit-peca`
-- `/cliente/jogo-xadrez`
-- `/cliente/tabuleiro`
-- `/cliente/relogio`
-- `/cliente/peca`
+ - `/cliente/fabricante`
+ - `/cliente/kit-peca`
+ - `/cliente/jogo-xadrez`
+ - `/cliente/tabuleiro`
+ - `/cliente/relogio`
+ - `/cliente/peca`
+ - `/cliente/material`
 
 #### Autenticação
 
@@ -169,10 +170,10 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 
 ### Endpoints de consulta de enums
 
-- `/cor`
-- `/tipo-peca`
-- `/mecanismo`
-- `/modo-tempo`
+- `/cliente/cor`
+- `/cliente/tipo-peca`
+- `/cliente/mecanismo`
+- `/cliente/modo-tempo`
 
 ### Informacoes de ambiente
 
