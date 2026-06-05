@@ -23,8 +23,10 @@ import jakarta.ws.rs.core.Response;
 import java.util.Map;
 
 import org.keycloak.representations.idm.UserRepresentation;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/admin/usuarios")
+@Tag(name = "Admin - Usuario")
 @Produces(MediaType.APPLICATION_JSON)
 @RolesAllowed("ADMIN")
 public class UsuarioResource {

@@ -715,6 +715,23 @@
           }
         },
         {
+          "id": "97ca9ba7-ff5d-45bf-a46e-79f8b3730155",
+          "name": "nome",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "user.attribute": "nome",
+            "id.token.claim": "true",
+            "lightweight.claim": "false",
+            "access.token.claim": "true",
+            "claim.name": "nome",
+            "jsonType.label": "String"
+          }
+        },
+        {
           "id": "164c312b-7aa4-4956-b85f-51ab211ce5b3",
           "name": "Client IP Address",
           "protocol": "openid-connect",

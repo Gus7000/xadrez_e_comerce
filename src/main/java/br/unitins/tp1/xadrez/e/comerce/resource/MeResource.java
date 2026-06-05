@@ -9,8 +9,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/me")
+@Tag(name = "Me - Usuário")
 @Produces(MediaType.APPLICATION_JSON)
 @RolesAllowed("CLIENTE")
 public class MeResource {
