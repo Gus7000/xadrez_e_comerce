@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
 
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -48,7 +49,7 @@ public class JogoXadrez extends DefaultEntity {
         return custoProducao;
     }
     public void setCustoProducao(BigDecimal custoProducao) {
-        this.custoProducao = custoProducao;
+        this.custoProducao = MoneyUtil.scale(custoProducao);
     }
     public String getDescricao() {
         return descricao;

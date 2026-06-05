@@ -1,5 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
+import java.math.BigDecimal;
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -8,6 +11,8 @@ import jakarta.persistence.ManyToOne;
 public class Tabuleiro extends DefaultEntity {
     
     private String tamanho;
+    @Column(name = "custo_producao")
+    private BigDecimal custoProducao;
     
     @ManyToOne
     @JoinColumn(name = "id_material")
@@ -39,5 +44,13 @@ public class Tabuleiro extends DefaultEntity {
 
     public void setFabricante(Fabricante fabricante) {
         this.fabricante = fabricante;
+    }
+
+    public BigDecimal getCustoProducao() {
+        return custoProducao;
+    }
+
+    public void setCustoProducao(BigDecimal custoProducao) {
+        this.custoProducao = MoneyUtil.scale(custoProducao);
     }
 }

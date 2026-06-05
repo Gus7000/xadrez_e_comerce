@@ -100,6 +100,7 @@ public class RelogioServiceImpl implements RelogioService {
             RelogioAnalogico anal = new RelogioAnalogico();
             anal.setModelo(analDto.modelo());
             anal.setDimensoes(analDto.dimensoes());
+            anal.setCustoProducao(analDto.custoProducao());
             anal.setFabricante(fabricante);
             anal.setTemBandeira(analDto.temBandeira());
             anal.setNecessitaPilha(analDto.necessitaPilha());
@@ -113,6 +114,7 @@ public class RelogioServiceImpl implements RelogioService {
             RelogioDigital digital = new RelogioDigital();
             digital.setModelo(digDto.modelo());
             digital.setDimensoes(digDto.dimensoes());
+            digital.setCustoProducao(digDto.custoProducao());
             digital.setFabricante(fabricante);
             digital.setIncremenento(digDto.incremento());
             digital.setDisplayDuplo(digDto.displayDuplo());
@@ -150,6 +152,7 @@ public class RelogioServiceImpl implements RelogioService {
 
         existente.setModelo(dto.modelo());
         existente.setDimensoes(dto.dimensoes());
+        existente.setCustoProducao(dto.custoProducao());
         existente.setFabricante(fabricante);
 
         if (dto instanceof RelogioDigitalRequestDTO digDto) {

@@ -104,6 +104,7 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
         entidade.setKitPeca(jogoXadrez.getKitPeca());
         entidade.setTabuleiro(jogoXadrez.getTabuleiro());
         entidade.setRelogio(jogoXadrez.getRelogio());
+        entidade.setCustoProducao(jogoXadrez.getCustoProducao());
     }
 
     @Override

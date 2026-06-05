@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import java.math.BigDecimal;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezResponseDTO;
@@ -21,12 +23,22 @@ public class JogoXadrezMapper {
         JogoXadrez jogoXadrez = new JogoXadrez();
         jogoXadrez.setNome(dto.nome());
         jogoXadrez.setPreco(dto.preco());
-        jogoXadrez.setCustoProducao(dto.custoProducao());
         jogoXadrez.setDescricao(dto.descricao());
         jogoXadrez.setEstoqueDisponivel(dto.estoqueDisponivel());
         jogoXadrez.setKitPeca(kitPeca);
         jogoXadrez.setTabuleiro(tabuleiro);
         jogoXadrez.setRelogio(relogio);
+        
+        // Calcular custoProducao como soma dos 3 componentes
+        if (kitPeca != null && tabuleiro != null) {
+            BigDecimal soma = kitPeca.getCustoProducao()
+                .add(tabuleiro.getCustoProducao());
+            if (relogio != null) {
+                soma = soma.add(relogio.getCustoProducao());
+            }
+            jogoXadrez.setCustoProducao(soma);
+        }
+        
         return jogoXadrez;
     }
 

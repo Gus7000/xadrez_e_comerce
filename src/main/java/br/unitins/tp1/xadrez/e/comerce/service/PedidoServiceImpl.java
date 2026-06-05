@@ -1,12 +1,13 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
@@ -151,7 +152,7 @@ public class PedidoServiceImpl implements PedidoService {
                 throw new WebApplicationException("Quantidade deve ser maior que zero", Response.Status.BAD_REQUEST);
             }
 
-                BigDecimal precoUnitario = BigDecimal.valueOf(jogo.getPreco());
+            BigDecimal precoUnitario = MoneyUtil.scale(BigDecimal.valueOf(jogo.getPreco()));
 
             PedidoItem item = new PedidoItem();
             item.setPedido(pedido);
@@ -166,23 +167,21 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         pedido.setItems(items);
-        pedido.setSubtotal(subtotal);
+        pedido.setSubtotal(MoneyUtil.scale(subtotal));
 
-        BigDecimal desconto = cupom == null ? BigDecimal.ZERO : cupom.calcularDesconto(subtotal);
+        BigDecimal desconto = cupom == null ? MoneyUtil.scale(BigDecimal.ZERO) : cupom.calcularDesconto(subtotal);
         pedido.setDesconto(desconto);
 
-        BigDecimal frete = BigDecimal.valueOf(20);
+        BigDecimal frete = MoneyUtil.scale(BigDecimal.valueOf(20));
         if (cupom != null && cupom.getTipo() == TipoCupomDesconto.FRETEGRATIS) {
-            frete = BigDecimal.ZERO;
+            frete = MoneyUtil.scale(BigDecimal.ZERO);
         }
 
-        BigDecimal taxas = subtotal
-            .multiply(new BigDecimal("0.05"))
-            .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal taxas = MoneyUtil.scale(subtotal.multiply(new BigDecimal("0.05")));
 
         pedido.setFrete(frete);
         pedido.setTaxas(taxas);
-        pedido.setValorTotal(subtotal.subtract(desconto).add(frete).add(taxas));
+        pedido.setValorTotal(MoneyUtil.scale(subtotal.subtract(desconto).add(frete).add(taxas)));
 
         return pedido;
     }

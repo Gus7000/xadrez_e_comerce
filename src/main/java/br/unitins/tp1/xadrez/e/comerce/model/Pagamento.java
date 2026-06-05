@@ -3,6 +3,7 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -54,7 +55,7 @@ public abstract class Pagamento extends DefaultEntity {
     }
 
     public void setValor(BigDecimal valor) {
-        this.valor = valor;
+        this.valor = MoneyUtil.scale(valor);
     }
 
     public LocalDateTime getDataConfirmacao() {

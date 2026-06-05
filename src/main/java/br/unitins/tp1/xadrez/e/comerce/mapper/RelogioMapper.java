@@ -39,6 +39,7 @@ public class RelogioMapper {
             relogio.getId(),
             relogio.getModelo(),
             relogio.getDimensoes(),
+            relogio.getCustoProducao(),
             fabricanteDTO,
             relogioDigitalDTO,
             relogioAnalogicoDTO,

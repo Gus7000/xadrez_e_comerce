@@ -51,6 +51,7 @@ public class KitPecaServiceImpl implements KitPecaService {
 
         KitPeca kitPeca = new KitPeca();
         kitPeca.setFabricante(fabricante);
+        kitPeca.setCustoProducao(dto.custoProducao());
         kitPeca.setItens(dto.itens().stream().map(itemDto -> {
             var peca = pecaRepository.findById(itemDto.pecaId());
             if (peca == null) {
@@ -83,6 +84,7 @@ public class KitPecaServiceImpl implements KitPecaService {
         }
 
         entidade.setFabricante(fabricante);
+        entidade.setCustoProducao(dto.custoProducao());
         
         entidade.getItens().clear();
         for (var itemDto : dto.itens()) {

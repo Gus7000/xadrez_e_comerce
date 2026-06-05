@@ -1,5 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
+import java.math.BigDecimal;
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
@@ -12,6 +15,8 @@ public abstract class Relogio extends DefaultEntity {
     
     private String modelo;
     private String dimensoes;
+    @Column(name = "custo_producao")
+    private BigDecimal custoProducao;
     
     @ManyToOne
     @JoinColumn(name = "id_fabricante")
@@ -39,5 +44,13 @@ public abstract class Relogio extends DefaultEntity {
 
     public void setFabricante(Fabricante fabricante) {
         this.fabricante = fabricante;
+    }
+
+    public BigDecimal getCustoProducao() {
+        return custoProducao;
+    }
+
+    public void setCustoProducao(BigDecimal custoProducao) {
+        this.custoProducao = MoneyUtil.scale(custoProducao);
     }
 }

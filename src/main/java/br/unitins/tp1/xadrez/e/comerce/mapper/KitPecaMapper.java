@@ -17,6 +17,7 @@ public class KitPecaMapper {
         if (dto == null)
             return null;
         KitPeca kitPeca = new KitPeca();
+        kitPeca.setCustoProducao(dto.custoProducao());
         kitPeca.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
         kitPeca.setItens(dto.itens().stream()
             .map(itemDto -> {
@@ -41,6 +42,7 @@ public class KitPecaMapper {
         return new KitPecaResponseDTO(
             kitPeca.getId(),
             kitPeca.getItens().stream().map(ItemKitMapper::toResponseDTO).collect(Collectors.toList()),
+            kitPeca.getCustoProducao(),
             fabricanteDTO,
             kitPeca.getDataCadastro()
         );

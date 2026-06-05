@@ -63,7 +63,7 @@ class KitPecaResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":1}")
+                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":1,\"custoProducao\":20.0}")
                 .when()
                 .post("/admin/kit-peca")
                 .then()
@@ -75,7 +75,7 @@ class KitPecaResourceTest {
     void shouldFailCreateWithInvalidData() {
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":null,\"fabricanteId\":1}")
+                .body("{\"itens\":null,\"fabricanteId\":1,\"custoProducao\":20.0}")
                 .when()
                 .post("/admin/kit-peca")
                 .then()
@@ -99,7 +99,7 @@ class KitPecaResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":99}")
+                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":99,\"custoProducao\":20.0}")
                 .when()
                 .post("/admin/kit-peca")
                 .then()
@@ -120,7 +120,7 @@ class KitPecaResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":[{\"pecaId\":99,\"quantidade\":16}],\"fabricanteId\":1}")
+                .body("{\"itens\":[{\"pecaId\":99,\"quantidade\":16}],\"fabricanteId\":1,\"custoProducao\":20.0}")
                 .when()
                 .post("/admin/kit-peca")
                 .then()
@@ -140,7 +140,7 @@ class KitPecaResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":1}")
+                .body("{\"itens\":[{\"pecaId\":1,\"quantidade\":16}],\"fabricanteId\":1,\"custoProducao\":20.0}")
                 .when()
                 .put("/admin/kit-peca/1")
                 .then()
@@ -156,7 +156,7 @@ class KitPecaResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"itens\":[{\"pecaId\":99,\"quantidade\":16}],\"fabricanteId\":1}")
+                .body("{\"itens\":[{\"pecaId\":99,\"quantidade\":16}],\"fabricanteId\":1,\"custoProducao\":20.0}")
                 .when()
                 .put("/admin/kit-peca/1")
                 .then()

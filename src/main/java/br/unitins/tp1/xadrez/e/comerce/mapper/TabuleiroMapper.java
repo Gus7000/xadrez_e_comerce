@@ -16,6 +16,7 @@ public class TabuleiroMapper {
             return null;
         Tabuleiro tabuleiro = new Tabuleiro();
         tabuleiro.setTamanho(dto.tamanho());
+        tabuleiro.setCustoProducao(dto.custoProducao());
         tabuleiro.setMaterial(material);
         tabuleiro.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
         return tabuleiro;
@@ -36,6 +37,7 @@ public class TabuleiroMapper {
         return new TabuleiroResponseDTO(
             tabuleiro.getId(),
             tabuleiro.getTamanho(),
+            tabuleiro.getCustoProducao(),
             materialDTO,
             fabricanteDTO,
             tabuleiro.getDataCadastro()

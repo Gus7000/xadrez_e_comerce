@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -69,7 +69,7 @@ public class Pedido extends DefaultEntity {
     }
 
     public void setSubtotal(BigDecimal subtotal) {
-        this.subtotal = subtotal;
+        this.subtotal = MoneyUtil.scale(subtotal);
     }
 
     public BigDecimal getDesconto() {
@@ -77,7 +77,7 @@ public class Pedido extends DefaultEntity {
     }
 
     public void setDesconto(BigDecimal desconto) {
-        this.desconto = desconto;
+        this.desconto = MoneyUtil.scale(desconto);
     }
 
     public BigDecimal getFrete() {
@@ -85,7 +85,7 @@ public class Pedido extends DefaultEntity {
     }
 
     public void setFrete(BigDecimal frete) {
-        this.frete = frete;
+        this.frete = MoneyUtil.scale(frete);
     }
 
     public BigDecimal getTaxas() {
@@ -93,7 +93,7 @@ public class Pedido extends DefaultEntity {
     }
 
     public void setTaxas(BigDecimal taxas) {
-        this.taxas = taxas;
+        this.taxas = MoneyUtil.scale(taxas);
     }
 
     public BigDecimal getValorTotal() {
@@ -101,7 +101,7 @@ public class Pedido extends DefaultEntity {
     }
 
     public void setValorTotal(BigDecimal valorTotal) {
-        this.valorTotal = valorTotal;
+        this.valorTotal = MoneyUtil.scale(valorTotal);
     }
 
     public EnderecoPedido getEnderecoPedido() {

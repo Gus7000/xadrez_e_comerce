@@ -102,8 +102,8 @@ class PedidoServiceImplTest {
 
         assertEquals(1L, pedido.getUsuario().getId());
         assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO, pedido.getStatus());
-        assertEquals(BigDecimal.valueOf(20.0), pedido.getSubtotal());
-        assertEquals(BigDecimal.valueOf(20), pedido.getFrete());
+        assertEquals(new BigDecimal("20.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("41.00"), pedido.getValorTotal());
     }
 
@@ -131,9 +131,9 @@ class PedidoServiceImplTest {
 
         Pedido pedido = pedidoService.create(dto);
 
-        assertEquals(BigDecimal.valueOf(100.0), pedido.getSubtotal());
-        assertEquals(BigDecimal.valueOf(25), pedido.getDesconto());
-        assertEquals(BigDecimal.valueOf(20), pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("25.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("100.00"), pedido.getValorTotal());
     }
 
@@ -194,9 +194,9 @@ class PedidoServiceImplTest {
 
         Pedido pedido = pedidoService.create(dto);
 
-        assertEquals(BigDecimal.valueOf(100.0), pedido.getSubtotal());
-        assertEquals(BigDecimal.valueOf(25), pedido.getDesconto());
-        assertEquals(BigDecimal.valueOf(20), pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("25.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("100.00"), pedido.getValorTotal());
     }
 
@@ -224,9 +224,9 @@ class PedidoServiceImplTest {
 
         Pedido pedido = pedidoService.create(dto);
 
-        assertEquals(BigDecimal.valueOf(200.0), pedido.getSubtotal());
-        assertEquals(BigDecimal.valueOf(20.0), pedido.getDesconto());
-        assertEquals(BigDecimal.valueOf(20), pedido.getFrete());
+        assertEquals(new BigDecimal("200.00"), pedido.getSubtotal());
+        assertEquals(new BigDecimal("20.00"), pedido.getDesconto());
+        assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("210.00"), pedido.getValorTotal());
     }
 
@@ -254,9 +254,9 @@ class PedidoServiceImplTest {
 
         Pedido pedido = pedidoService.create(dto);
 
-        assertEquals(BigDecimal.valueOf(100.0), pedido.getSubtotal());
-        assertEquals(BigDecimal.ZERO, pedido.getDesconto());
-        assertEquals(BigDecimal.ZERO, pedido.getFrete());
+        assertEquals(new BigDecimal("100.00"), pedido.getSubtotal());
+        assertEquals(BigDecimal.ZERO.setScale(2), pedido.getDesconto());
+        assertEquals(BigDecimal.ZERO.setScale(2), pedido.getFrete());
         assertEquals(new BigDecimal("105.00"), pedido.getValorTotal());
     }
 

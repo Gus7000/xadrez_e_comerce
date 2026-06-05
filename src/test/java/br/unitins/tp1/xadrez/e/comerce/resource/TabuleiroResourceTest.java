@@ -60,7 +60,7 @@ class TabuleiroResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":1}")
+                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":1,\"custoProducao\":10.0}")
                 .when()
             .post("/admin/tabuleiro")
                 .then()
@@ -72,7 +72,7 @@ class TabuleiroResourceTest {
     void shouldFailCreateWithInvalidData() {
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tamanho\":\"\",\"materialId\":1,\"fabricanteId\":1}")
+                .body("{\"tamanho\":\"\",\"materialId\":1,\"fabricanteId\":1,\"custoProducao\":10.0}")
                 .when()
             .post("/admin/tabuleiro")
                 .then()
@@ -96,7 +96,7 @@ class TabuleiroResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tamanho\":\"8x8\",\"materialId\":99,\"fabricanteId\":1}")
+                .body("{\"tamanho\":\"8x8\",\"materialId\":99,\"fabricanteId\":1,\"custoProducao\":10.0}")
                 .when()
             .post("/admin/tabuleiro")
                 .then()
@@ -116,7 +116,7 @@ class TabuleiroResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":1}")
+                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":1,\"custoProducao\":10.0}")
                 .when()
             .put("/admin/tabuleiro/1")
                 .then()
@@ -132,7 +132,7 @@ class TabuleiroResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":99}")
+                .body("{\"tamanho\":\"8x8\",\"materialId\":1,\"fabricanteId\":99,\"custoProducao\":10.0}")
                 .when()
             .put("/admin/tabuleiro/1")
                 .then()

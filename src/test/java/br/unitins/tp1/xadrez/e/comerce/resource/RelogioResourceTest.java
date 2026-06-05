@@ -61,7 +61,7 @@ class RelogioResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":1,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
+                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":1,\"custoProducao\":15.0,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
                 .when()
                 .post("/admin/relogio")
                 .then()
@@ -96,7 +96,7 @@ class RelogioResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":99,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
+                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":99,\"custoProducao\":15.0,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
                 .when()
                 .post("/admin/relogio")
                 .then()
@@ -116,7 +116,7 @@ class RelogioResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":1,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
+                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":1,\"custoProducao\":15.0,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
                 .when()
                 .put("/admin/relogio/1")
                 .then()
@@ -132,7 +132,7 @@ class RelogioResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":99,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
+                .body("{\"tipo\":\"DIGITAL\",\"modelo\":\"Clock X\",\"dimensoes\":\"20x20\",\"fabricanteId\":99,\"custoProducao\":15.0,\"incremento\":5,\"displayDuplo\":true,\"temBuzzer\":true,\"modoTempo\":[\"BLITZ\"]}")
                 .when()
                 .put("/admin/relogio/1")
                 .then()

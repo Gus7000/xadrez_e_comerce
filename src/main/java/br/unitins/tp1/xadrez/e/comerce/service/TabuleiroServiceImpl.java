@@ -64,6 +64,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
         Tabuleiro tabuleiro = new Tabuleiro();
         tabuleiro.setTamanho(dto.tamanho());
+        tabuleiro.setCustoProducao(dto.custoProducao());
         tabuleiro.setMaterial(material);
         tabuleiro.setFabricante(fabricante);
 
@@ -90,6 +91,7 @@ public class TabuleiroServiceImpl implements TabuleiroService {
         }
 
         entidade.setTamanho(dto.tamanho());
+        entidade.setCustoProducao(dto.custoProducao());
         entidade.setMaterial(material);
         entidade.setFabricante(fabricante);
     }

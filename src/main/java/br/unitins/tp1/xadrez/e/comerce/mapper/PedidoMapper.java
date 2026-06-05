@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoPedidoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.EnderecoPedido;
@@ -43,7 +44,7 @@ public class PedidoMapper {
         }
 
         BigDecimal totalItem = item.getPrecoUnitario() != null
-                ? item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade()))
+                ? MoneyUtil.scale(item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade())))
                 : null;
 
         return new PedidoItemResponseDTO(

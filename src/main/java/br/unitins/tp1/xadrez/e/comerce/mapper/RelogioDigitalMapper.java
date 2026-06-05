@@ -14,6 +14,7 @@ public class RelogioDigitalMapper {
         RelogioDigital relogio = new RelogioDigital();
         relogio.setModelo(dto.modelo());
         relogio.setDimensoes(dto.dimensoes());
+        relogio.setCustoProducao(dto.custoProducao());
         relogio.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
         return relogio;
     }

@@ -13,6 +13,7 @@ public class RelogioAnalogicoMapper {
         RelogioAnalogico relogio = new RelogioAnalogico();
         relogio.setModelo(dto.modelo());
         relogio.setDimensoes(dto.dimensoes());
+        relogio.setCustoProducao(dto.custoProducao());
         relogio.setFabricante(fabricanteRepository.findById(dto.fabricanteId()));
         return relogio;
     }

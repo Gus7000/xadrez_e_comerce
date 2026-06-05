@@ -11,9 +11,9 @@ insert into material (nome, data_cadastro) values ('vidro', '2026-04-09 08:10:00
 insert into material (nome, data_cadastro) values ('mármore', '2026-04-09 08:10:00');
 
 -- Tabuleiros
-insert into tabuleiro (tamanho, id_material, id_fabricante, data_cadastro) values ('8x8', 1, 1, '2026-04-09 08:20:00');
-insert into tabuleiro (tamanho, id_material, id_fabricante, data_cadastro) values ('10x10', 2, 2, '2026-04-09 08:20:00');
-insert into tabuleiro (tamanho, id_material, id_fabricante, data_cadastro) values ('8x8 premium', 3, 3, '2026-04-09 08:20:00');
+insert into tabuleiro (tamanho, custo_producao, id_material, id_fabricante, data_cadastro) values ('8x8', 50.00, 1, 1, '2026-04-09 08:20:00');
+insert into tabuleiro (tamanho, custo_producao, id_material, id_fabricante, data_cadastro) values ('10x10', 75.00, 2, 2, '2026-04-09 08:20:00');
+insert into tabuleiro (tamanho, custo_producao, id_material, id_fabricante, data_cadastro) values ('8x8 premium', 120.00, 3, 3, '2026-04-09 08:20:00');
 
 -- Peças: 6 tipos × 2 cores × 3 materiais = 36 peças
 insert into peca (cor, tipo, id_material, diametro_cm, altura_cm, data_cadastro) values (1, 1, 1, 3.5, 5.0, '2026-04-09 08:30:00');
@@ -59,8 +59,8 @@ insert into peca (cor, tipo, id_material, diametro_cm, altura_cm, data_cadastro)
 insert into peca (cor, tipo, id_material, diametro_cm, altura_cm, data_cadastro) values (2, 6, 3, 3.5, 4.0, '2026-04-09 08:35:00');
 
 -- Kits de peças
-insert into kit_peca (id_fabricante, data_cadastro) values (1, '2026-04-09 08:40:00');
-insert into kit_peca (id_fabricante, data_cadastro) values (2, '2026-04-09 08:41:00');
+insert into kit_peca (custo_producao, id_fabricante, data_cadastro) values (80.00, 1, '2026-04-09 08:40:00');
+insert into kit_peca (custo_producao, id_fabricante, data_cadastro) values (90.00, 2, '2026-04-09 08:41:00');
 
 -- Itens dos kits
 insert into item_kit (kit_id, peca_id, quantidade, data_cadastro) values (1, 1, 1, '2026-04-09 08:42:00');
@@ -79,8 +79,8 @@ insert into item_kit (kit_id, peca_id, quantidade, data_cadastro) values (2, 32,
 
 
 -- RELÓGIO 1 (Digital)
-insert into relogio (id, modelo, dimensoes, id_fabricante, data_cadastro)
-values (1, 'R2D2', '10x8x3', 1, '2026-04-09 08:50:00');
+insert into relogio (id, modelo, dimensoes, custo_producao, id_fabricante, data_cadastro)
+values (1, 'R2D2', '10x8x3', 80.00, 1, '2026-04-09 08:50:00');
 
 insert into relogio_digital (id, incremento, display_duplo, tem_buzzer)
 values (1, 1, true, true);
@@ -90,8 +90,8 @@ values (1, 'SIMPLES');
 
 
 -- RELÓGIO 2 (Digital)
-insert into relogio (id, modelo, dimensoes, id_fabricante, data_cadastro)
-values (2, 'R2D3', '12x9x4', 2, '2026-04-09 08:51:00');
+insert into relogio (id, modelo, dimensoes, custo_producao, id_fabricante, data_cadastro)
+values (2, 'R2D3', '12x9x4', 85.00, 2, '2026-04-09 08:51:00');
 
 insert into relogio_digital (id, incremento, display_duplo, tem_buzzer)
 values (2, 2, true, false);
@@ -104,24 +104,29 @@ values (2, 'FISCHER');
 -- Relógios Analógicos
 
 -- RELÓGIO 3 (Analógico)
-insert into relogio (id, modelo, dimensoes, id_fabricante, data_cadastro)
-values (3, 'R2D4', '8x8x2', 3, '2026-04-09 08:52:00');
+insert into relogio (id, modelo, dimensoes, custo_producao, id_fabricante, data_cadastro)
+values (3, 'R2D4', '8x8x2', 60.00, 3, '2026-04-09 08:52:00');
 
 insert into relogio_analogico (id, tem_bandeira, necessita_pilha, mecanismo)
 values (3, true, false, 1); -- CORDA
 
 
 -- RELÓGIO 4 (Analógico)
-insert into relogio (id, modelo, dimensoes, id_fabricante, data_cadastro)
-values (4, 'R2D5', '7x7x1.5', 4, '2026-04-09 08:53:00');
+insert into relogio (id, modelo, dimensoes, custo_producao, id_fabricante, data_cadastro)
+values (4, 'R2D5', '7x7x1.5', 70.00, 4, '2026-04-09 08:53:00');
 
 insert into relogio_analogico (id, tem_bandeira, necessita_pilha, mecanismo)
 values (4, true, true, 2); -- QUARTZ
 
--- Jogos xadrez
-insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Clássico Madeira', 449.90, 210.00, 'Jogo completo com kit clássico e tabuleiro de madeira', 12, 1, 1, 1, '2026-04-09 09:00:00');
-insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, data_cadastro) values ('Jogo Premium Mármore', 899.90, 480.00, 'Jogo completo premium para coleção e torneio', 4, 2, 3, 3, '2026-04-09 09:01:00');
-insert into jogo_xadrez (nome, preco, custo_producao, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, data_cadastro) values ('Jogo Básico', 299.90, 120.00, 'Jogo simples sem relógio incluso', 20, 1, 2, '2026-04-09 09:02:00');
+-- Jogos xadrez (custoProducao calculado manualmente: kitPeca + tabuleiro + relogio)
+insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, custo_producao, data_cadastro) 
+values ('Jogo Clássico Madeira', 449.90, 'Jogo completo com kit clássico e tabuleiro de madeira', 12, 1, 1, 1, 210.00, '2026-04-09 09:00:00');
+
+insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, id_relogio, custo_producao, data_cadastro) 
+values ('Jogo Premium Mármore', 899.90, 'Jogo completo premium para coleção e torneio', 4, 2, 3, 3, 270.00, '2026-04-09 09:01:00');
+
+insert into jogo_xadrez (nome, preco, descricao, estoque_disponivel, id_kit_peca, id_tabuleiro, custo_producao, data_cadastro) 
+values ('Jogo Básico', 299.90, 'Jogo simples sem relógio incluso', 20, 1, 2, 155.00, '2026-04-09 09:02:00');
 
 -- Cupons de desconto (um de cada tipo)
 insert into cupom_desconto (tipo, codigo, data_validade, ativo, uso_maximo, usos_realizados, por_usuario, valor, data_cadastro)

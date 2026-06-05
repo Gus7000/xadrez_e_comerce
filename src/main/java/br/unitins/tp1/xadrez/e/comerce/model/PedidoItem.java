@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
 
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -39,7 +40,7 @@ public class PedidoItem extends DefaultEntity {
     }
 
     public void setPrecoUnitario(BigDecimal precoUnitario) {
-        this.precoUnitario = precoUnitario;
+        this.precoUnitario = MoneyUtil.scale(precoUnitario);
     }
 
     public JogoXadrez getJogo() {

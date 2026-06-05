@@ -1,9 +1,11 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.CupomDescontoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -100,20 +102,20 @@ public class CupomDesconto extends DefaultEntity {
     }
 
     public void setValor(BigDecimal valor) {
-        this.valor = valor;
+        this.valor = MoneyUtil.scale(valor);
     }
 
     public BigDecimal calcularDesconto(BigDecimal subtotal) {
         if (subtotal == null || tipo == null) {
-            return BigDecimal.ZERO;
+            return MoneyUtil.scale(BigDecimal.ZERO);
         }
 
-        BigDecimal valorBase = valor != null ? valor : BigDecimal.ZERO;
+        BigDecimal valorBase = MoneyUtil.scale(valor != null ? valor : BigDecimal.ZERO);
 
         return switch (tipo) {
-            case FIXO -> valorBase.min(subtotal);
-            case PERCENTUAL -> subtotal.multiply(valorBase).divide(BigDecimal.valueOf(100)).min(subtotal);
-            case FRETEGRATIS -> BigDecimal.ZERO;
+            case FIXO -> MoneyUtil.scale(valorBase.min(subtotal));
+            case PERCENTUAL -> MoneyUtil.scale(subtotal.multiply(valorBase).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP).min(subtotal));
+            case FRETEGRATIS -> MoneyUtil.scale(BigDecimal.ZERO);
         };
     }
 
