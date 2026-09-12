@@ -1,9 +1,9 @@
 -- Fabricantes
-insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Gabriel', '4785983579437', '63 9999-1121', '2026-04-09 08:00:00');
-insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Xadrez Brasil', '1234567890123', '61 3333-4444', '2026-04-09 08:05:00');
-insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Chess Master', '9876543210987', '11 2222-5555', '2026-04-09 08:06:00');
-insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Royal Chess', '5555666677778', '21 9888-7777', '2026-04-09 08:07:00');
-insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Estratégia Jogos', '1111222233334', '31 8765-4321', '2026-04-09 08:08:00');
+insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Gabriel', '11.222.333/0001-81', '(63) 99999-1121', '2026-04-09 08:00:00');
+insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Xadrez Brasil', '04.252.011/0001-10', '(61) 3333-4444', '2026-04-09 08:05:00');
+insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Chess Master', '60.746.948/0001-12', '(11) 2222-5555', '2026-04-09 08:06:00');
+insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Royal Chess', '33.000.167/0001-01', '(21) 98888-7777', '2026-04-09 08:07:00');
+insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Estratégia Jogos', '11.444.777/0001-61', '(31) 8765-4321', '2026-04-09 08:08:00');
 
 -- Materiais
 insert into material (nome, data_cadastro) values ('madeira', '2026-04-09 08:10:00');
