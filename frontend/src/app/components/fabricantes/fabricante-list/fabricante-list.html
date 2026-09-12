@@ -1,0 +1,76 @@
+<mat-toolbar color="primary" class="toolbar">
+  <span>Lista de Fabricantes</span>
+  <span class="spacer"></span>
+  <button mat-fab aria-label="Novo fabricante" routerLink="/fabricantes/new">
+    <mat-icon>add</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="container">
+
+  <div class="token">
+    <mat-form-field appearance="outline" class="campo-token">
+      <mat-label>Token (Bearer) de ADMIN</mat-label>
+      <input matInput #tokenInput type="password" placeholder="Cole aqui o token obtido no Swagger UI">
+      <mat-hint>
+        @if (tokenAplicado) {
+          Token aplicado.
+        } @else {
+          Nenhum token aplicado.
+        }
+      </mat-hint>
+    </mat-form-field>
+    <button mat-flat-button (click)="aplicarToken(tokenInput.value)">Aplicar token</button>
+  </div>
+
+  <mat-form-field appearance="outline" class="campo-filtro">
+    <mat-label>Filtro</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante" #input>
+  </mat-form-field>
+
+  <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef> Nº </th>
+      <td mat-cell *matCellDef="let obj; let i = index"> {{i + 1}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="nome">
+      <th mat-header-cell *matHeaderCellDef> Nome </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.nome}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="cnpj">
+      <th mat-header-cell *matHeaderCellDef> CNPJ </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.cnpj}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="telefone">
+      <th mat-header-cell *matHeaderCellDef> Telefone </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.telefone}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acao">
+      <th mat-header-cell *matHeaderCellDef> Ação </th>
+      <td mat-cell *matCellDef="let obj">
+        <button mat-icon-button aria-label="Editar" routerLink="/fabricantes/edit/{{obj.id}}">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+        @if (input.value) {
+          Nenhum fabricante encontrado para "{{input.value}}"
+        } @else {
+          Nenhum fabricante cadastrado.
+        }
+      </td>
+    </tr>
+  </table>
+
+</div>

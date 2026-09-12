@@ -1,0 +1,25 @@
+.container {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.botao-excluir:not([disabled]) {
+  background-color: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
