@@ -18,8 +18,3 @@
 .spacer {
   flex: 1 1 auto;
 }
-
-.botao-excluir:not([disabled]) {
-  background-color: var(--mat-sys-error);
-  color: var(--mat-sys-on-error);
-}

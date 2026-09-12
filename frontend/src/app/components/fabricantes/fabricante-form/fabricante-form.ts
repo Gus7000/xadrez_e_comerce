@@ -76,21 +76,6 @@ export class FabricanteForm implements OnInit {
     }
   }
 
-  excluir(): void {
-    const fabricante: Fabricante = this.formGroup.value;
-    if (fabricante.id == null) {
-      return;
-    }
-
-    this.fabricanteService.delete(fabricante).subscribe({
-      next: () => {
-        this.exibirMensagem('Fabricante excluído com sucesso.');
-        this.router.navigateByUrl('/fabricantes');
-      },
-      error: (erro: HttpErrorResponse) => this.tratarErro(erro, 'Erro ao excluir o fabricante.')
-    });
-  }
-
   voltar(): void {
     this.location.back();
   }

@@ -56,6 +56,10 @@
         <button mat-icon-button aria-label="Editar" routerLink="/fabricantes/edit/{{obj.id}}">
           <mat-icon>edit</mat-icon>
         </button>
+        <button mat-icon-button color="warn" class="botao-excluir" aria-label="Excluir"
+                (click)="excluir(obj)">
+          <mat-icon>delete</mat-icon>
+        </button>
       </td>
     </ng-container>
 
