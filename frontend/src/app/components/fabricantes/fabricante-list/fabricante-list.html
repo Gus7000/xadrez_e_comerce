@@ -8,21 +8,6 @@
 
 <div class="container">
 
-  <div class="token">
-    <mat-form-field appearance="outline" class="campo-token">
-      <mat-label>Token (Bearer) de ADMIN</mat-label>
-      <input matInput #tokenInput type="password" placeholder="Cole aqui o token obtido no Swagger UI">
-      <mat-hint>
-        @if (tokenAplicado) {
-          Token aplicado.
-        } @else {
-          Nenhum token aplicado.
-        }
-      </mat-hint>
-    </mat-form-field>
-    <button mat-flat-button (click)="aplicarToken(tokenInput.value)">Aplicar token</button>
-  </div>
-
   <mat-form-field appearance="outline" class="campo-filtro">
     <mat-label>Filtro</mat-label>
     <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante" #input>

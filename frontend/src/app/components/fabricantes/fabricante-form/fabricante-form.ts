@@ -125,7 +125,7 @@ export class FabricanteForm implements OnInit {
       this.changeDetector.markForCheck();
       this.exibirMensagem(erro.error.detail ?? mensagemPadrao);
     } else if (erro.status === 401 || erro.status === 403) {
-      this.exibirMensagem('Acesso negado. Informe um token de ADMIN válido na tela de lista.');
+      this.exibirMensagem('Acesso negado. É necessário estar autenticado como ADMIN.');
     } else {
       this.exibirMensagem(erro.error?.detail ?? mensagemPadrao);
     }

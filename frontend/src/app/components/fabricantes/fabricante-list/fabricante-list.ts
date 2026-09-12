@@ -10,7 +10,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Fabricante } from '../../../models/fabricante.model';
-import { AuthService } from '../../../services/auth.service';
 import { FabricanteService } from '../../../services/fabricante.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../confirm-dialog/confirm-dialog';
 
@@ -25,15 +24,12 @@ export class FabricanteList implements OnInit {
 
   displayedColumns: string[] = ['numero', 'nome', 'cnpj', 'telefone', 'acao'];
   dataSource = new MatTableDataSource<Fabricante>();
-  tokenAplicado = false;
 
   constructor(private fabricanteService: FabricanteService,
-              private authService: AuthService,
               private snackBar: MatSnackBar,
               private dialog: MatDialog) {}
 
   ngOnInit(): void {
-    this.tokenAplicado = !!this.authService.getToken();
     this.carregar();
   }
 
@@ -45,7 +41,7 @@ export class FabricanteList implements OnInit {
       error: (erro: HttpErrorResponse) => {
         console.log('Erro ao carregar fabricantes', erro);
         if (erro.status === 401 || erro.status === 403) {
-          this.exibirMensagem('Acesso negado. Cole um token de ADMIN válido.');
+          this.exibirMensagem('Acesso negado. É necessário estar autenticado como ADMIN.');
         } else {
           this.exibirMensagem('Erro ao carregar os fabricantes.');
         }
@@ -82,19 +78,13 @@ export class FabricanteList implements OnInit {
             // Violação de chave estrangeira: o backend não mapeia e devolve 500.
             this.exibirMensagem('Não é possível excluir: este fabricante está vinculado a kits, tabuleiros ou relógios.');
           } else if (erro.status === 401 || erro.status === 403) {
-            this.exibirMensagem('Acesso negado. Cole um token de ADMIN válido.');
+            this.exibirMensagem('Acesso negado. É necessário estar autenticado como ADMIN.');
           } else {
             this.exibirMensagem(erro.error?.detail ?? 'Erro ao excluir o fabricante.');
           }
         }
       });
     });
-  }
-
-  aplicarToken(token: string): void {
-    this.authService.setToken(token);
-    this.tokenAplicado = !!this.authService.getToken();
-    this.carregar();
   }
 
   exibirMensagem(mensagem: string): void {

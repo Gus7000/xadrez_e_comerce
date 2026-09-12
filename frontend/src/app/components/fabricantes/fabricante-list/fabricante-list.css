@@ -10,21 +10,6 @@
   padding: 16px;
 }
 
-.token {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.token button {
-  margin-top: 10px;
-}
-
-.campo-token {
-  flex: 1 1 300px;
-}
-
 .campo-filtro {
   width: 100%;
 }
