@@ -1,0 +1,28 @@
+.toolbar {
+  display: flex;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.container {
+  padding: 16px;
+}
+
+.campo-filtro {
+  width: 100%;
+}
+
+table {
+  width: 100%;
+}
+
+/* color="warn" não tem efeito no tema Material 3; aplica a cor de erro do tema. */
+.botao-excluir {
+  color: var(--mat-sys-error);
+}
+
+.mat-cell {
+  padding: 16px;
+}

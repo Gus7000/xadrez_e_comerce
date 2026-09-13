@@ -1,0 +1,104 @@
+<mat-toolbar color="primary" class="toolbar">
+	<span>Lista de Peças</span>
+	<span class="spacer"></span>
+	<button mat-fab aria-label="Nova peça" routerLink="/pecas/new">
+		<mat-icon>add</mat-icon>
+	</button>
+</mat-toolbar>
+
+<div class="container">
+
+	<div class="filtros" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
+		<mat-form-field appearance="outline">
+			<mat-label>Filtrar por</mat-label>
+			<mat-select [(value)]="filtroCampo" (selectionChange)="filtroValor = 'todos'">
+				<mat-option value="todos">Todos</mat-option>
+				<mat-option value="cor">Cor</mat-option>
+				<mat-option value="tipo">Tipo</mat-option>
+				<mat-option value="material">Material</mat-option>
+			</mat-select>
+		</mat-form-field>
+
+		@if (filtroCampo !== 'todos') {
+			<mat-form-field appearance="outline">
+				<mat-label>Selecione</mat-label>
+				<mat-select [(value)]="filtroValor">
+					<mat-option value="todos">Todos</mat-option>
+					@for (opcao of getOpcoesFiltro(); track opcao) {
+						<mat-option [value]="opcao">{{ opcao }}</mat-option>
+					}
+				</mat-select>
+			</mat-form-field>
+		}
+
+		<button mat-stroked-button type="button" (click)="aplicarFiltro()" [disabled]="filtroCampo === 'todos' && filtroValor === 'todos'">
+			<mat-icon>filter_alt</mat-icon> Selecionar
+		</button>
+
+		@if (filtroCampo !== 'todos' || filtroValor !== 'todos') {
+			<button mat-stroked-button type="button" (click)="limparFiltro()">
+				<mat-icon>clear</mat-icon> Limpar
+			</button>
+		}
+	</div>
+
+	<table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+
+		<ng-container matColumnDef="numero">
+			<th mat-header-cell *matHeaderCellDef> Nº </th>
+			<td mat-cell *matCellDef="let obj; let i = index"> {{i + 1}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="cor">
+			<th mat-header-cell *matHeaderCellDef> Cor </th>
+			<td mat-cell *matCellDef="let obj"> {{obj.cor}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="tipo">
+			<th mat-header-cell *matHeaderCellDef> Tipo </th>
+			<td mat-cell *matCellDef="let obj"> {{obj.tipo}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="material">
+			<th mat-header-cell *matHeaderCellDef> Material </th>
+			<td mat-cell *matCellDef="let obj"> {{obj.material?.nome}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="diametroCm">
+			<th mat-header-cell *matHeaderCellDef> Diâmetro (cm) </th>
+			<td mat-cell *matCellDef="let obj"> {{obj.diametroCm}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="alturaCm">
+			<th mat-header-cell *matHeaderCellDef> Altura (cm) </th>
+			<td mat-cell *matCellDef="let obj"> {{obj.alturaCm}} </td>
+		</ng-container>
+
+		<ng-container matColumnDef="acao">
+			<th mat-header-cell *matHeaderCellDef> Ação </th>
+			<td mat-cell *matCellDef="let obj">
+				<button mat-icon-button aria-label="Editar" [routerLink]="['/pecas/edit', obj.id]">
+					<mat-icon>edit</mat-icon>
+				</button>
+				<button mat-icon-button color="warn" class="botao-excluir" aria-label="Excluir"
+								(click)="excluir(obj)">
+					<mat-icon>delete</mat-icon>
+				</button>
+			</td>
+		</ng-container>
+
+		<tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+		<tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+		<tr class="mat-row" *matNoDataRow>
+			<td class="mat-cell" [attr.colspan]="displayedColumns.length">
+				@if (filtroCampo !== 'todos' || filtroValor !== 'todos') {
+					Nenhuma peça encontrada para o filtro selecionado.
+				} @else {
+					Nenhuma peça cadastrada.
+				}
+			</td>
+		</tr>
+	</table>
+
+</div>
