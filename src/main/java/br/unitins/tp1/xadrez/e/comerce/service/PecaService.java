@@ -21,4 +21,20 @@ public interface PecaService {
     void update(Long id, PecaRequestDTO dto);
 
     void delete(Long id);
+
+    List<Peca> findAll(int page, int pageSize);
+
+    List<Peca> findByCor(Long corId, int page, int pageSize);
+
+    List<Peca> findByTipo(Long tipoId, int page, int pageSize);
+
+    List<Peca> findByMaterial(Long materialId, int page, int pageSize);
+
+    long count();
+
+    long countByCor(Long corId);
+
+    long countByTipo(Long tipoId);
+
+    long countByMaterial(Long materialId);
 }

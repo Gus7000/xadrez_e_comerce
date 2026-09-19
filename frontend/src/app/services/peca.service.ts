@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Peca } from '../models/peca';
 import { PecaRequest } from '../models/peca-request.model';
+import { PageResponse } from '../models/page-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,8 +14,16 @@ export class PecaService {
 
   constructor(private http: HttpClient) {}
 
-  findAll(): Observable<Peca[]> {
-    return this.http.get<Peca[]>(this.apiUrl);
+  findAll(page: number, pageSize: number): Observable<PageResponse<Peca>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('pageSize', pageSize);
+    return this.http.get<PageResponse<Peca>>(this.apiUrl, { params });
+  }
+
+  findByMaterial(materialId: number, page: number, pageSize: number): Observable<PageResponse<Peca>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.http.get<PageResponse<Peca>>(`${this.apiUrl}/find/material/${materialId}`, { params });
   }
 
   findById(id: string): Observable<Peca> {

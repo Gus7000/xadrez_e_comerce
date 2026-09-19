@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import java.util.List;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PecaResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PecaMapper;
@@ -13,12 +14,14 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -34,43 +37,53 @@ public class PecaResource {
     PecaService service;
 
     @GET
-    public Response findAll() {
-        List<Peca> pecas = service.findAll();
-        List<PecaResponseDTO> lista = pecas.stream().map(PecaMapper::toResponseDTO).toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
+        List<Peca> pecas = service.findAll(page, pageSize);
+
+        PageResponse<PecaResponseDTO> pageResponse = PageResponse.of(
+                pecas, page, pageSize, service.count(), PecaMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET
     @Path("/find/cor/{corId}")
-    public Response findByCor(@PathParam("corId") Long corId) {
-        List<PecaResponseDTO> lista = service.findByCor(corId)
-                .stream()
-                .map(PecaMapper::toResponseDTO)
-                .toList();
+    public Response findByCor(@PathParam("corId") Long corId,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
+        List<Peca> pecas = service.findByCor(corId, page, pageSize);
 
-        return Response.ok(lista).build();
+        PageResponse<PecaResponseDTO> pageResponse = PageResponse.of(
+                pecas, page, pageSize, service.countByCor(corId), PecaMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET
     @Path("/find/tipo/{tipoId}")
-    public Response findByTipo(@PathParam("tipoId") Long tipoId) {
-        List<PecaResponseDTO> lista = service.findByTipo(tipoId)
-                .stream()
-                .map(PecaMapper::toResponseDTO)
-                .toList();
+    public Response findByTipo(@PathParam("tipoId") Long tipoId,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
+        List<Peca> pecas = service.findByTipo(tipoId, page, pageSize);
 
-        return Response.ok(lista).build();
+        PageResponse<PecaResponseDTO> pageResponse = PageResponse.of(
+                pecas, page, pageSize, service.countByTipo(tipoId), PecaMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET
     @Path("/find/material/{materialId}")
-    public Response findByMaterial(@PathParam("materialId") Long materialId) {
-        List<PecaResponseDTO> lista = service.findByMaterial(materialId)
-                .stream()
-                .map(PecaMapper::toResponseDTO)
-                .toList();
+    public Response findByMaterial(@PathParam("materialId") Long materialId,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
+        List<Peca> pecas = service.findByMaterial(materialId, page, pageSize);
 
-        return Response.ok(lista).build();
+        PageResponse<PecaResponseDTO> pageResponse = PageResponse.of(
+                pecas, page, pageSize, service.countByMaterial(materialId), PecaMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

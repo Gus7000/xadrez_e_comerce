@@ -103,4 +103,48 @@ public class PecaServiceImpl implements PecaService {
 
         repository.delete(entidade);
     }
+
+    @Override
+    public List<Peca> findAll(int page, int pageSize) {
+        return repository.findAll().page(page, pageSize).list();
+    }
+
+    @Override
+    public List<Peca> findByCor(Long corId, int page, int pageSize) {
+        CorPeca cor = CorPeca.valueOf(corId);
+        return repository.findByCor(cor).page(page, pageSize).list();
+    }
+
+    @Override
+    public List<Peca> findByTipo(Long tipoId, int page, int pageSize) {
+        TipoPeca tipo = TipoPeca.valueOf(tipoId);
+        return repository.findByTipo(tipo).page(page, pageSize).list();
+    }
+
+    @Override
+    public List<Peca> findByMaterial(Long materialId, int page, int pageSize) {
+        return repository.findByMaterial(materialId).page(page, pageSize).list();
+    }
+
+    @Override
+    public long count() {
+        return repository.findAll().count();
+    }
+
+    @Override
+    public long countByCor(Long corId) {
+        CorPeca cor = CorPeca.valueOf(corId);
+        return repository.findByCor(cor).count();
+    }
+
+    @Override
+    public long countByTipo(Long tipoId) {
+        TipoPeca tipo = TipoPeca.valueOf(tipoId);
+        return repository.findByTipo(tipo).count();
+    }
+
+    @Override
+    public long countByMaterial(Long materialId) {
+        return repository.findByMaterial(materialId).count();
+    }
 }

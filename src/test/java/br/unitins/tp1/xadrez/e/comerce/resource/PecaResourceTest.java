@@ -44,14 +44,39 @@ class PecaResourceTest {
 
     @Test
     void shouldReturnAllPecas() {
-        when(pecaService.findAll()).thenReturn(List.of(buildPeca(1L), buildPeca(2L)));
+        when(pecaService.findAll(0, 10)).thenReturn(List.of(buildPeca(1L), buildPeca(2L)));
+        when(pecaService.count()).thenReturn(2L);
 
         given()
                 .when()
             .get("/admin/peca")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2));
+                .body("items.size()", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalItems", is(2))
+                .body("totalPages", is(1));
+    }
+
+    @Test
+    void shouldReturnPecasFilteredByMaterialWithPagination() {
+        when(pecaService.findByMaterial(1L, 1, 5)).thenReturn(List.of(buildPeca(6L)));
+        when(pecaService.countByMaterial(1L)).thenReturn(6L);
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 5)
+                .when()
+            .get("/admin/peca/find/material/1")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", is(6))
+                .body("page", is(1))
+                .body("pageSize", is(5))
+                .body("totalItems", is(6))
+                .body("totalPages", is(2));
     }
 
 

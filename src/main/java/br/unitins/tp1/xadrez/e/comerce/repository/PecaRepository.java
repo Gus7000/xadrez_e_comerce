@@ -10,6 +10,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class PecaRepository implements PanacheRepository<Peca> {
 
+    @Override
+    public PanacheQuery<Peca> findAll() {
+        return find("order by id");
+    }
+
     public PanacheQuery<Peca> findByCor(CorPeca cor) {
         return find("cor = ?1 order by id", cor);
     }

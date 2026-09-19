@@ -6,18 +6,21 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Peca } from '../../../models/peca';
+import { Material } from '../../../models/material.model';
+import { MaterialService } from '../../../services/material.service';
 import { PecaService } from '../../../services/peca.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-peca-list',
   imports: [MatTableModule, MatToolbarModule, MatIconModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, RouterLink],
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule, RouterLink],
   styleUrl: './peca-list.css',
   templateUrl: './peca-list.html',
 })
@@ -25,37 +28,39 @@ export class PecaList implements OnInit {
 
   displayedColumns: string[] = ['numero', 'cor', 'tipo', 'material', 'diametroCm', 'alturaCm', 'acao'];
   dataSource = new MatTableDataSource<Peca>();
-  filtroCampo: 'todos' | 'cor' | 'tipo' | 'material' = 'todos';
-  filtroValor = 'todos';
+  totalItems = 0;
+  pageSize = 5;
+  pageIndex = 0;
+  materiais: Material[] = [];
+  materialSelecionado: number | 'todos' = 'todos';
 
   constructor(private pecaService: PecaService,
+              private materialService: MaterialService,
               private snackBar: MatSnackBar,
               private dialog: MatDialog) {}
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (data, filter: string) => {
-      const filtro = JSON.parse(filter) as { campo: string, valor: string };
-      if (filtro.campo === 'todos' || filtro.valor === 'todos') {
-        return true;
+    this.materialService.findAll().subscribe({
+      next: (materiais) => {
+        this.materiais = materiais;
+      },
+      error: (erro: HttpErrorResponse) => {
+        console.log('Erro ao carregar materiais', erro);
+        this.exibirMensagem('Erro ao carregar os materiais.');
       }
-
-      const valor = (data[filtro.campo as keyof Peca] ?? '') as string | number | { nome?: string };
-      const texto = typeof valor === 'string'
-        ? valor.toLowerCase()
-        : typeof valor === 'number'
-          ? valor.toString().toLowerCase()
-          : (valor?.nome ?? '').toLowerCase();
-
-      return texto.includes(filtro.valor.toLowerCase());
-    };
-
+    });
     this.carregar();
   }
 
   carregar(): void {
-    this.pecaService.findAll().subscribe({
-      next: (data) => {
-        this.dataSource.data = data;
+    const req = this.materialSelecionado === 'todos'
+      ? this.pecaService.findAll(this.pageIndex, this.pageSize)
+      : this.pecaService.findByMaterial(this.materialSelecionado, this.pageIndex, this.pageSize);
+
+    req.subscribe({
+      next: (resposta) => {
+        this.dataSource.data = resposta.items;
+        this.totalItems = resposta.totalItems;
       },
       error: (erro: HttpErrorResponse) => {
         console.log('Erro ao carregar peças', erro);
@@ -68,30 +73,21 @@ export class PecaList implements OnInit {
     });
   }
 
-  getOpcoesFiltro(): string[] {
-    if (this.filtroCampo === 'cor') {
-      return Array.from(new Set(this.dataSource.data.map((item) => item.cor))).filter(Boolean);
-    }
-    if (this.filtroCampo === 'tipo') {
-      return Array.from(new Set(this.dataSource.data.map((item) => item.tipo))).filter(Boolean);
-    }
-    if (this.filtroCampo === 'material') {
-      return Array.from(new Set(this.dataSource.data.map((item) => item.material?.nome ?? '').filter(Boolean)));
-    }
-    return [];
+  paginar(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.carregar();
   }
 
   aplicarFiltro(): void {
-    this.dataSource.filter = JSON.stringify({
-      campo: this.filtroCampo,
-      valor: this.filtroValor
-    });
+    this.pageIndex = 0;
+    this.carregar();
   }
 
   limparFiltro(): void {
-    this.filtroCampo = 'todos';
-    this.filtroValor = 'todos';
-    this.dataSource.filter = JSON.stringify({ campo: 'todos', valor: 'todos' });
+    this.materialSelecionado = 'todos';
+    this.pageIndex = 0;
+    this.carregar();
   }
 
   excluir(peca: Peca): void {
