@@ -14,7 +14,7 @@ public class Cidade extends DefaultEntity {
     @Column(length = 100, nullable = false)
     private String nome;
 
-    @Column(length = 7)
+    @Column(name = "codigo_ibge", length = 7, unique = true)
     private String codigoIbge;
 
     @ManyToOne(fetch = FetchType.LAZY)

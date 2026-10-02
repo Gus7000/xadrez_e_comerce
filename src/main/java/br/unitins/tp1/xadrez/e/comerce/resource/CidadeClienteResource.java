@@ -21,11 +21,6 @@ public class CidadeClienteResource {
     CidadeService service;
 
     @GET
-    public Response findAll() {
-        return Response.ok(toResponse(service.findAll())).build();
-    }
-
-    @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
         return Response.ok(CidadeMapper.toResponseDTO(service.findById(id))).build();

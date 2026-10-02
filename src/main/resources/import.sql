@@ -1,9 +1,3 @@
--- Estados e cidades base para os endereços
-insert into estado (uf, nome, data_cadastro) values ('TO', 'Tocantins', '2026-04-09 07:50:00');
-insert into estado (uf, nome, data_cadastro) values ('SP', 'São Paulo', '2026-04-09 07:51:00');
-insert into cidade (nome, codigo_ibge, estado_id, data_cadastro) values ('Palmas', '1721000', 1, '2026-04-09 07:52:00');
-insert into cidade (nome, codigo_ibge, estado_id, data_cadastro) values ('São Paulo', '3550308', 2, '2026-04-09 07:53:00');
-
 -- Fabricantes
 insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Gabriel', '11.222.333/0001-81', '(63) 99999-1121', '2026-04-09 08:00:00');
 insert into fabricante (nome, cnpj, telefone, data_cadastro) values ('Xadrez Brasil', '04.252.011/0001-10', '(61) 3333-4444', '2026-04-09 08:05:00');

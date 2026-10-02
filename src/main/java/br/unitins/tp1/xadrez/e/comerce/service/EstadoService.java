@@ -8,10 +8,4 @@ public interface EstadoService {
     List<Estado> findAll();
 
     Estado findById(Long id);
-
-    Estado create(Estado estado);
-
-    void update(Long id, Estado estado);
-
-    void delete(Long id);
 }

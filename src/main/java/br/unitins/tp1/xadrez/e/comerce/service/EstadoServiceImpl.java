@@ -29,21 +29,4 @@ public class EstadoServiceImpl implements EstadoService {
         return estado;
     }
 
-    @Override
-    public Estado create(Estado estado) {
-        repository.persist(estado);
-        return estado;
-    }
-
-    @Override
-    public void update(Long id, Estado estado) {
-        Estado entidade = findById(id);
-        entidade.setUf(estado.getUf());
-        entidade.setNome(estado.getNome());
-    }
-
-    @Override
-    public void delete(Long id) {
-        repository.delete(findById(id));
-    }
 }
