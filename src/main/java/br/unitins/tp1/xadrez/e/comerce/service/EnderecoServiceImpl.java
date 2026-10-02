@@ -4,8 +4,10 @@ import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
+import br.unitins.tp1.xadrez.e.comerce.repository.CidadeRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,6 +23,9 @@ public class EnderecoServiceImpl implements EnderecoService {
 
     @Inject
     UsuarioService usuarioService;
+
+    @Inject
+    CidadeRepository cidadeRepository;
 
     // --- Consultas Gerais (Admin) ---
 
@@ -48,7 +53,7 @@ public class EnderecoServiceImpl implements EnderecoService {
     @Transactional
     public Endereco create(EnderecoRequestDTO dto) {
         Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
-        Endereco endereco = EnderecoMapper.toEntity(dto, usuario);
+        Endereco endereco = EnderecoMapper.toEntity(dto, usuario, obterCidade(dto));
         repository.persist(endereco);
         return endereco;
     }
@@ -66,10 +71,9 @@ public class EnderecoServiceImpl implements EnderecoService {
         endereco.setRua(dto.rua());
         endereco.setNumero(dto.numero());
         endereco.setComplemento(dto.complemento());
+        endereco.setBairro(dto.bairro());
         endereco.setCep(dto.cep());
-        endereco.setCidade(dto.cidade());
-        endereco.setEstado(dto.estado());
-        endereco.setPais(dto.pais());
+        endereco.setCidade(obterCidade(dto));
     }
 
     @Override
@@ -88,5 +92,14 @@ public class EnderecoServiceImpl implements EnderecoService {
         if (quantidadeEnderecosRestantes == 0) {
             usuario.setCadastroCompleto(false);
         }
+    }
+
+    private Cidade obterCidade(EnderecoRequestDTO dto) {
+        Cidade cidade = cidadeRepository.find("nome = ?1 and estado.uf = ?2", dto.cidade(), dto.estado())
+                .firstResult();
+        if (cidade == null) {
+            throw new NotFoundException("Cidade não encontrada");
+        }
+        return cidade;
     }
 }

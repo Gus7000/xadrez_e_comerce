@@ -13,6 +13,9 @@ public record EnderecoRequestDTO(
         String numero,
         @Size(max = 100, message = "complemento deve ter no máximo 100 caracteres")
         String complemento,
+        @NotBlank(message = "bairro não pode estar em branco")
+        @Size(max = 80, message = "bairro deve ter no máximo 80 caracteres")
+        String bairro,
         @NotBlank(message = "cep não pode estar em branco")
         @Pattern(regexp = "^\\d{5}-?\\d{3}$", message = "cep deve conter 8 dígitos, com ou sem hífen")
         @Size(max = 20, message = "cep deve ter no máximo 20 caracteres")

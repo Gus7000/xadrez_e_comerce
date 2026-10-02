@@ -15,7 +15,10 @@ public class EnderecoPedido {
     @Column(length = 100)
     private String complemento;
 
-    @Column(length = 20)
+    @Column(length = 80)
+    private String bairro;
+
+    @Column(length = 10)
     private String cep;
 
     @Column(length = 80)
@@ -24,62 +27,77 @@ public class EnderecoPedido {
     @Column(length = 80)
     private String estado;
 
+    @Column(length = 2)
+    private String uf;
+
+    @Column(length = 7)
+    private String codigoIbge;
+
     @Column(length = 80)
     private String pais;
 
-    public String getRua() {
-        return rua;
+    @Column(length = 150)
+    private String nomeDestinatario;
+
+    protected EnderecoPedido() {
     }
 
-    public void setRua(String rua) {
-        this.rua = rua;
+    public static EnderecoPedido de(Endereco endereco, String nomeDestinatario) {
+        EnderecoPedido snapshot = new EnderecoPedido();
+        snapshot.rua = endereco.getRua();
+        snapshot.numero = endereco.getNumero();
+        snapshot.complemento = endereco.getComplemento();
+        snapshot.bairro = endereco.getBairro();
+        snapshot.cep = endereco.getCep();
+        snapshot.cidade = endereco.getCidade().getNome();
+        snapshot.estado = endereco.getCidade().getEstado().getNome();
+        snapshot.uf = endereco.getCidade().getEstado().getUf();
+        snapshot.codigoIbge = endereco.getCidade().getCodigoIbge();
+        snapshot.nomeDestinatario = nomeDestinatario;
+        return snapshot;
+    }
+
+    public String getRua() {
+        return rua;
     }
 
     public String getNumero() {
         return numero;
     }
 
-    public void setNumero(String numero) {
-        this.numero = numero;
-    }
-
     public String getComplemento() {
         return complemento;
     }
 
-    public void setComplemento(String complemento) {
-        this.complemento = complemento;
+    public String getBairro() {
+        return bairro;
     }
 
     public String getCep() {
         return cep;
     }
 
-    public void setCep(String cep) {
-        this.cep = cep;
-    }
-
     public String getCidade() {
         return cidade;
-    }
-
-    public void setCidade(String cidade) {
-        this.cidade = cidade;
     }
 
     public String getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public String getUf() {
+        return uf;
+    }
+
+    public String getCodigoIbge() {
+        return codigoIbge;
     }
 
     public String getPais() {
         return pais;
     }
 
-    public void setPais(String pais) {
-        this.pais = pais;
+    public String getNomeDestinatario() {
+        return nomeDestinatario;
     }
 }

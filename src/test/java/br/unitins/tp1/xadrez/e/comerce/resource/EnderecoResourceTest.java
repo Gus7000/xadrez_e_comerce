@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 
 
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
+import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
+import br.unitins.tp1.xadrez.e.comerce.model.Estado;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.service.EnderecoService;
 import io.quarkus.test.InjectMock;
@@ -64,9 +66,13 @@ class EnderecoResourceTest {
         endereco.setNumero("10");
         endereco.setComplemento("Apto 1");
         endereco.setCep("77000000");
-        endereco.setCidade("Palmas");
-        endereco.setEstado("TO");
-        endereco.setPais("Brasil");
+        Estado estado = new Estado();
+        estado.setUf("TO");
+        estado.setNome("Tocantins");
+        Cidade cidade = new Cidade();
+        cidade.setNome("Palmas");
+        cidade.setEstado(estado);
+        endereco.setCidade(cidade);
         endereco.setUsuario(usuario);
         return endereco;
     }

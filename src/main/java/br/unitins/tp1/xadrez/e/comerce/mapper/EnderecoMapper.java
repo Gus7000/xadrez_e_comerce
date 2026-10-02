@@ -2,12 +2,13 @@ package br.unitins.tp1.xadrez.e.comerce.mapper;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 
 public class EnderecoMapper {
 
-    public static Endereco toEntity(EnderecoRequestDTO dto, Usuario usuario) {
+    public static Endereco toEntity(EnderecoRequestDTO dto, Usuario usuario, Cidade cidade) {
         if (dto == null) {
             return null;
         }
@@ -16,10 +17,9 @@ public class EnderecoMapper {
         endereco.setRua(dto.rua());
         endereco.setNumero(dto.numero());
         endereco.setComplemento(dto.complemento());
+        endereco.setBairro(dto.bairro());
         endereco.setCep(dto.cep());
-        endereco.setCidade(dto.cidade());
-        endereco.setEstado(dto.estado());
-        endereco.setPais(dto.pais());
+        endereco.setCidade(cidade);
         endereco.setUsuario(usuario);
 
         return endereco;
@@ -32,9 +32,11 @@ public class EnderecoMapper {
                 e.getNumero(),
                 e.getComplemento(),
                 e.getCep(),
-                e.getCidade(),
-                e.getEstado(),
-                e.getPais(),
+                e.getCidade() != null ? e.getCidade().getNome() : null,
+                e.getCidade() != null && e.getCidade().getEstado() != null
+                    ? e.getCidade().getEstado().getUf() : null,
+                e.getCidade() != null && e.getCidade().getEstado() != null
+                    ? e.getCidade().getEstado().getNome() : null,
                 e.getDataCadastro());
     }
 

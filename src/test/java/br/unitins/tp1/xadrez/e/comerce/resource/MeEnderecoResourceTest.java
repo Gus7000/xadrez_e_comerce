@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
+import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
+import br.unitins.tp1.xadrez.e.comerce.model.Estado;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.service.EnderecoService;
 import io.quarkus.test.InjectMock;
@@ -58,7 +60,7 @@ class MeEnderecoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"Rua A\",\"numero\":\"10\",\"complemento\":\"Apto 1\",\"cep\":\"77000000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
+                .body("{\"rua\":\"Rua A\",\"numero\":\"10\",\"complemento\":\"Apto 1\",\"bairro\":\"Centro\",\"cep\":\"77000000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
                 .when()
                 .post("/me/enderecos")
                 .then()
@@ -71,7 +73,7 @@ class MeEnderecoResourceTest {
     void shouldFailCreateWhenPayloadIsInvalid() {
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"\",\"numero\":\"\",\"cep\":\"\",\"cidade\":\"\",\"estado\":\"\",\"pais\":\"\"}")
+                .body("{\"rua\":\"\",\"numero\":\"\",\"bairro\":\"\",\"cep\":\"\",\"cidade\":\"\",\"estado\":\"\",\"pais\":\"\"}")
                 .when()
                 .post("/me/enderecos")
                 .then()
@@ -90,7 +92,7 @@ class MeEnderecoResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"rua\":\"Rua B\",\"numero\":\"20\",\"complemento\":\"Casa\",\"cep\":\"77001000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
+                .body("{\"rua\":\"Rua B\",\"numero\":\"20\",\"complemento\":\"Casa\",\"bairro\":\"Centro\",\"cep\":\"77001000\",\"cidade\":\"Palmas\",\"estado\":\"TO\",\"pais\":\"Brasil\"}")
                 .when()
                 .put("/me/enderecos/1")
                 .then()
@@ -123,9 +125,13 @@ class MeEnderecoResourceTest {
         endereco.setNumero("10");
         endereco.setComplemento("Apto 1");
         endereco.setCep("77000000");
-        endereco.setCidade("Palmas");
-        endereco.setEstado("TO");
-        endereco.setPais("Brasil");
+        Estado estado = new Estado();
+        estado.setUf("TO");
+        estado.setNome("Tocantins");
+        Cidade cidade = new Cidade();
+        cidade.setNome("Palmas");
+        cidade.setEstado(estado);
+        endereco.setCidade(cidade);
         endereco.setUsuario(usuario);
         return endereco;
     }

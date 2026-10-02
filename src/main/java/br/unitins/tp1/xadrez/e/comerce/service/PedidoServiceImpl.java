@@ -116,15 +116,7 @@ public class PedidoServiceImpl implements PedidoService {
                 throw new BadRequestException("Endereço não pertence a este usuário");
             }
             // Criar snapshot do endereço
-            EnderecoPedido enderecoPedido = new EnderecoPedido();
-            enderecoPedido.setRua(endereco.getRua());
-            enderecoPedido.setNumero(endereco.getNumero());
-            enderecoPedido.setComplemento(endereco.getComplemento());
-            enderecoPedido.setCep(endereco.getCep());
-            enderecoPedido.setCidade(endereco.getCidade());
-            enderecoPedido.setEstado(endereco.getEstado());
-            enderecoPedido.setPais(endereco.getPais());
-            pedido.setEnderecoPedido(enderecoPedido);
+            pedido.setEnderecoPedido(EnderecoPedido.de(endereco, null));
         }
 
         CupomDesconto cupom = null;

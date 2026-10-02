@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -10,30 +11,41 @@ import jakarta.persistence.Table;
 @Table(name = "endereco")
 public class Endereco extends DefaultEntity {
 
-    @Column(length = 150)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
+    @Column(length = 50)
+    private String apelido;
+
+    @Column(length = 150, nullable = false)
     private String rua;
 
-    @Column(length = 20)
+    @Column(length = 20, nullable = false)
     private String numero;
 
     @Column(length = 100)
     private String complemento;
 
-    @Column(length = 20)
+    @Column(length = 80, nullable = false)
+    private String bairro;
+
+    @Column(length = 10, nullable = false)
     private String cep;
 
-    @Column(length = 80)
-    private String cidade;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cidade_id", nullable = false)
+    private Cidade cidade;
 
-    @Column(length = 80)
-    private String estado;
+    private boolean principal;
 
-    @Column(length = 80)
-    private String pais;
+    public String getApelido() {
+        return apelido;
+    }
 
-    @ManyToOne
-    @JoinColumn(name = "usuario_id")
-    private Usuario usuario;
+    public void setApelido(String apelido) {
+        this.apelido = apelido;
+    }
 
     public String getRua() {
         return rua;
@@ -67,28 +79,28 @@ public class Endereco extends DefaultEntity {
         this.cep = cep;
     }
 
-    public String getCidade() {
+    public String getBairro() {
+        return bairro;
+    }
+
+    public void setBairro(String bairro) {
+        this.bairro = bairro;
+    }
+
+    public Cidade getCidade() {
         return cidade;
     }
 
-    public void setCidade(String cidade) {
+    public void setCidade(Cidade cidade) {
         this.cidade = cidade;
     }
 
-    public String getEstado() {
-        return estado;
+    public boolean isPrincipal() {
+        return principal;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public String getPais() {
-        return pais;
-    }
-
-    public void setPais(String pais) {
-        this.pais = pais;
+    public void setPrincipal(boolean principal) {
+        this.principal = principal;
     }
 
     public Usuario getUsuario() {

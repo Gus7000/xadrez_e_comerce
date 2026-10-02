@@ -16,13 +16,23 @@ class Usuario {
 }
 
 class Endereco {
+  - apelido: String
   - rua: String
   - numero: String
   - complemento: String
+  - bairro: String
   - cep: String
-  - cidade: String
-  - estado: String
-  - pais: String
+  - principal: boolean
+}
+
+class Estado {
+  - uf: String
+  - nome: String
+}
+
+class Cidade {
+  - nome: String
+  - codigoIbge: String
 }
 
 class ListaDesejos {
@@ -132,6 +142,8 @@ enum TipoCupomDesconto {
 Usuario "1" *--> "*" Endereco 
 Usuario "1" *--> "1" ListaDesejos 
 Usuario "1" --> "*" Pedido 
+Endereco "*" --> "1" Cidade
+Cidade "*" --> "1" Estado
 
 ' Ajustado para Muitos-para-Muitos:
 ListaDesejos "*" o--> "*" JogoXadrez 
