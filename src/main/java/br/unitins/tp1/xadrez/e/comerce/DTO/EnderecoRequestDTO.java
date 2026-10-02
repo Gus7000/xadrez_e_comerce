@@ -1,6 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.DTO;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -20,13 +21,6 @@ public record EnderecoRequestDTO(
         @Pattern(regexp = "^\\d{5}-?\\d{3}$", message = "cep deve conter 8 dígitos, com ou sem hífen")
         @Size(max = 20, message = "cep deve ter no máximo 20 caracteres")
         String cep,
-        @NotBlank(message = "cidade não pode estar em branco")
-        @Size(max = 80, message = "cidade deve ter no máximo 80 caracteres")
-        String cidade,
-        @NotBlank(message = "estado não pode estar em branco")
-        @Size(max = 80, message = "estado deve ter no máximo 80 caracteres")
-        String estado,
-        @NotBlank(message = "pais não pode estar em branco")
-        @Size(max = 80, message = "pais deve ter no máximo 80 caracteres")
-        String pais) {
+        @NotNull(message = "cidadeId é obrigatório")
+        Long cidadeId) {
 }

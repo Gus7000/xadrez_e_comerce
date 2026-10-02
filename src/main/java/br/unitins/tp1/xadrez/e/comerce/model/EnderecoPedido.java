@@ -33,9 +33,6 @@ public class EnderecoPedido {
     @Column(length = 7)
     private String codigoIbge;
 
-    @Column(length = 80)
-    private String pais;
-
     @Column(length = 150)
     private String nomeDestinatario;
 
@@ -91,10 +88,6 @@ public class EnderecoPedido {
 
     public String getCodigoIbge() {
         return codigoIbge;
-    }
-
-    public String getPais() {
-        return pais;
     }
 
     public String getNomeDestinatario() {

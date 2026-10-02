@@ -95,8 +95,7 @@ public class EnderecoServiceImpl implements EnderecoService {
     }
 
     private Cidade obterCidade(EnderecoRequestDTO dto) {
-        Cidade cidade = cidadeRepository.find("nome = ?1 and estado.uf = ?2", dto.cidade(), dto.estado())
-                .firstResult();
+        Cidade cidade = cidadeRepository.findById(dto.cidadeId());
         if (cidade == null) {
             throw new NotFoundException("Cidade não encontrada");
         }

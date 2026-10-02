@@ -9,7 +9,6 @@ public record EnderecoResponseDTO(
         String complemento,
         String cep,
         String cidade,
-        String estado,
-        String pais,
+        EstadoResponseDTO estado,
         LocalDateTime dataCadastro) {
 }

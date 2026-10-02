@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.mapper;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.EstadoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
@@ -26,6 +27,10 @@ public class EnderecoMapper {
     }
 
     public static EnderecoResponseDTO toResponseDTO(Endereco e) {
+        EstadoResponseDTO estado = e.getCidade() != null && e.getCidade().getEstado() != null
+                ? EstadoMapper.toResponseDTO(e.getCidade().getEstado())
+                : null;
+
         return new EnderecoResponseDTO(
                 e.getId(),
                 e.getRua(),
@@ -33,10 +38,7 @@ public class EnderecoMapper {
                 e.getComplemento(),
                 e.getCep(),
                 e.getCidade() != null ? e.getCidade().getNome() : null,
-                e.getCidade() != null && e.getCidade().getEstado() != null
-                    ? e.getCidade().getEstado().getUf() : null,
-                e.getCidade() != null && e.getCidade().getEstado() != null
-                    ? e.getCidade().getEstado().getNome() : null,
+                estado,
                 e.getDataCadastro());
     }
 

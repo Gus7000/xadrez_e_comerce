@@ -13,6 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.EstadoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import io.quarkus.test.InjectMock;
@@ -56,8 +57,7 @@ class MeResourceTest {
                 "Apto 1",
                 "74000000",
                 "Cidade X",
-                "Estado Y",
-            "Brasil",
+                new EstadoResponseDTO(null, "TO", "Estado Y"),
             LocalDateTime.of(2026, 5, 8, 10, 0));
 
         return new MeResponseDTO(

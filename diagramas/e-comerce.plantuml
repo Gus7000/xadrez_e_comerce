@@ -63,7 +63,6 @@ class EnderecoPedido {
   - cep: String
   - cidade: String
   - estado: String
-  - pais: String
 }
 
 enum PagamentoStatus {

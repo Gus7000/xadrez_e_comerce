@@ -67,7 +67,6 @@ public class PedidoMapper {
                 endereco.getComplemento(),
                 endereco.getCep(),
                 endereco.getCidade(),
-                endereco.getEstado(),
-                endereco.getPais());
+                endereco.getEstado());
     }
 }
