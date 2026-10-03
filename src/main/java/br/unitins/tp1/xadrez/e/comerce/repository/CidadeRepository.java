@@ -11,4 +11,8 @@ public class CidadeRepository implements PanacheRepository<Cidade> {
 	public PanacheQuery<Cidade> findByEstadoId(Long estadoId) {
 		return find("estado.id = ?1 order by nome", estadoId);
 	}
+
+	public Cidade findByCodigoIbge(String codigoIbge) {
+		return find("codigoIbge", codigoIbge).firstResult();
+	}
 }

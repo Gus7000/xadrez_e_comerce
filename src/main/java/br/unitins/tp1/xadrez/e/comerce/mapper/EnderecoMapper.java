@@ -36,8 +36,11 @@ public class EnderecoMapper {
                 e.getRua(),
                 e.getNumero(),
                 e.getComplemento(),
+                e.getBairro(),
                 e.getCep(),
                 e.getCidade() != null ? e.getCidade().getNome() : null,
+                e.getCidade() != null ? e.getCidade().getId() : null,
+                e.getCidade() != null ? e.getCidade().getCodigoIbge() : null,
                 estado,
                 e.getDataCadastro());
     }

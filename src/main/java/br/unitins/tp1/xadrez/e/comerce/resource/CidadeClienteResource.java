@@ -27,6 +27,12 @@ public class CidadeClienteResource {
     }
 
     @GET
+    @Path("/codigo-ibge/{codigoIbge}")
+    public Response findByCodigoIbge(@PathParam("codigoIbge") String codigoIbge) {
+        return Response.ok(CidadeMapper.toResponseDTO(service.findByCodigoIbge(codigoIbge))).build();
+    }
+
+    @GET
     @Path("/estado/{estadoId}")
     public Response findByEstadoId(@PathParam("estadoId") Long estadoId) {
         return Response.ok(toResponse(service.findByEstadoId(estadoId))).build();

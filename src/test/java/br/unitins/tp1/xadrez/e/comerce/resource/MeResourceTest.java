@@ -55,10 +55,13 @@ class MeResourceTest {
                 "Rua Teste",
                 "123",
                 "Apto 1",
+                "Centro",
                 "74000000",
                 "Cidade X",
+                1L,
+                "1234567",
                 new EstadoResponseDTO(null, "TO", "Estado Y"),
-            LocalDateTime.of(2026, 5, 8, 10, 0));
+                LocalDateTime.of(2026, 5, 8, 10, 0));
 
         return new MeResponseDTO(
                 1L,

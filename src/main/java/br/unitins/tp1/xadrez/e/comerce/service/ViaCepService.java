@@ -24,8 +24,6 @@ public class ViaCepService {
     }
 
     public ViaCepResponseDTO fallbackBuscarCep(String cep) {
-        ViaCepResponseDTO response = new ViaCepResponseDTO();
-        response.setServicoIndisponivel(true);
-        return response;
+        return new ViaCepResponseDTO(null, null, null, null, null, null, null, null, true);
     }
 }

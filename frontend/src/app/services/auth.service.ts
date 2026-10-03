@@ -5,11 +5,15 @@ import { Injectable } from '@angular/core';
 })
 export class AuthService {
 
-  // Token mantido apenas em memória até a dupla decidir como será o login.
-  private token: string | null = null;
+  private token: string | null = sessionStorage.getItem('access_token');
 
   setToken(token: string): void {
     this.token = token.trim() || null;
+    if (this.token) {
+      sessionStorage.setItem('access_token', this.token);
+    } else {
+      sessionStorage.removeItem('access_token');
+    }
   }
 
   getToken(): string | null {

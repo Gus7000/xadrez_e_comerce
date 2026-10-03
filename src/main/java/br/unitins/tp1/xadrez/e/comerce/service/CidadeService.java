@@ -7,5 +7,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
 public interface CidadeService {
     Cidade findById(Long id);
 
+    Cidade findByCodigoIbge(String codigoIbge);
+
     List<Cidade> findByEstadoId(Long estadoId);
 }

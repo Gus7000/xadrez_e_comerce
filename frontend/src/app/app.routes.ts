@@ -3,6 +3,7 @@ import { FabricanteList } from './components/fabricantes/fabricante-list/fabrica
 import { FabricanteForm } from './components/fabricantes/fabricante-form/fabricante-form';
 import { PecaForm } from './components/peca/peca-form/peca-form';
 import { PecaList } from './components/peca/peca-list/peca-list';
+import { EnderecoForm } from './components/enderecos/endereco-form/endereco-form';
 import { fabricanteResolver } from './resolvers/fabricante-resolver';
 import { pecaResolver } from './resolvers/peca-resolver';
 
@@ -16,4 +17,5 @@ export const routes: Routes = [
   { path: 'pecas/new', component: PecaForm, title: 'Nova Peça' },
   { path: 'pecas/edit/:id', component: PecaForm, title: 'Editar Peça',
     resolve: { peca: pecaResolver } },
+  { path: 'enderecos', component: EnderecoForm, title: 'Meus Endereços' },
 ];

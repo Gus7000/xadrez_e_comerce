@@ -24,6 +24,15 @@ public class CidadeServiceImpl implements CidadeService {
     }
 
     @Override
+    public Cidade findByCodigoIbge(String codigoIbge) {
+        Cidade cidade = repository.findByCodigoIbge(codigoIbge);
+        if (cidade == null) {
+            throw new NotFoundException("Cidade não encontrada para o código IBGE informado");
+        }
+        return cidade;
+    }
+
+    @Override
     public List<Cidade> findByEstadoId(Long estadoId) {
         return repository.findByEstadoId(estadoId).list();
     }
