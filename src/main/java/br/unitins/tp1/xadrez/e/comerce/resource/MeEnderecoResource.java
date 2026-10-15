@@ -9,6 +9,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
 import br.unitins.tp1.xadrez.e.comerce.service.EnderecoService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -42,6 +43,7 @@ public class MeEnderecoResource {
     }
 
     @POST
+    @Transactional
     public Response create(@Valid EnderecoRequestDTO dto) {
         Endereco created = enderecoService.create(dto);
         return Response.status(201).entity(EnderecoMapper.toResponseDTO(created)).build();
