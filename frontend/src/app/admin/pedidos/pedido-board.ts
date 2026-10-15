@@ -79,6 +79,14 @@ export class PedidoBoard implements OnInit {
     return p.items?.reduce((s, i) => s + i.quantidade, 0) ?? 0;
   }
 
+  pagamentoFoiConcluido(p: Pedido): boolean {
+    return p.pagamentoStatus === 'AUTORIZADO';
+  }
+
+  pagamentoEstaPendente(p: Pedido): boolean {
+    return p.pagamentoStatus === 'PENDENTE';
+  }
+
   // Ações possíveis do pagamento simulado conforme o status atual
   acoes(s: PedidoStatus): { acao: Acao; rotulo: string; icone: string }[] {
     if (s === 'AGUARDANDO_PAGAMENTO') {

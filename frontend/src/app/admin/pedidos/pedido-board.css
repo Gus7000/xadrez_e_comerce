@@ -4,6 +4,8 @@
 .quadro { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 8px; }
 .coluna { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .coluna header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--gb-line); }
+.coluna:not(:first-child) header { height: 44px; min-height: 44px; box-sizing: border-box; align-content: center; }
+.coluna:last-child header { flex-wrap: nowrap; }
 .ponto { width: 8px; height: 8px; border-radius: 50%; }
 .nome { font-size: 18px; }
 .contagem { font-size: 12px; background: var(--gb-surface-high); padding: 1px 6px; border-radius: 2px; }
@@ -27,6 +29,10 @@
 .cab h2 { margin: 0 0 6px; font-size: 24px; font-weight: 500; }
 .corpo h3 { margin: 20px 0 8px; }
 .corpo > p { margin: 0; font-size: 13px; }
+.situacao-pagamento { display: flex; align-items: center; gap: 6px; color: var(--gb-danger); font-weight: 600; }
+.situacao-pagamento.pago { color: var(--gb-ok); }
+.situacao-pagamento.pendente { color: var(--gb-warn); }
+.situacao-pagamento mat-icon { font-size: 18px; width: 18px; height: 18px; }
 .linha { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; }
 .linha.total { border-top: 1px solid var(--gb-line); margin-top: 6px; padding-top: 12px; font-size: 18px; }
 .endereco { margin: 0; font-size: 14px; color: var(--gb-ink-2); }

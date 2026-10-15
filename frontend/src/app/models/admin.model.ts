@@ -140,6 +140,8 @@ export type PedidoStatus =
   | 'CANCELADO'
   | 'ESTORNADO';
 
+export type PagamentoStatus = 'PENDENTE' | 'AUTORIZADO' | 'RECUSADO' | 'ESTORNADO';
+
 export interface PedidoItem {
   id: number;
   jogoId: number;
@@ -153,6 +155,7 @@ export interface Pedido {
   usuarioId: number;
   usuarioEmail: string;
   status: PedidoStatus;
+  pagamentoStatus: PagamentoStatus | null;
   cupomId: number | null;
   subtotal: number;
   desconto: number;

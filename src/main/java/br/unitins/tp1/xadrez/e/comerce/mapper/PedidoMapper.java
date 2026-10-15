@@ -27,6 +27,7 @@ public class PedidoMapper {
                 pedido.getUsuario() != null ? pedido.getUsuario().getId() : null,
                 pedido.getUsuario() != null ? pedido.getUsuario().getEmail() : null,
                 pedido.getStatus(),
+                pedido.getPagamento() != null ? pedido.getPagamento().getStatus() : null,
                 pedido.getCupom() != null ? pedido.getCupom().getId() : null,
                 pedido.getSubtotal(),
                 pedido.getDesconto(),

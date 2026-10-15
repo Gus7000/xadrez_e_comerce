@@ -37,7 +37,7 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 	}
 
 	public Pedido findByIdWithItems(Long id) {
-		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo WHERE p.id = ?1", id)
+		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo LEFT JOIN FETCH p.pagamento WHERE p.id = ?1", id)
 				.firstResult();
 	}
 
@@ -46,7 +46,7 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 			return List.of();
 		}
 
-		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo WHERE p.id IN ?1 ORDER BY p.id", ids)
+		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo LEFT JOIN FETCH p.pagamento WHERE p.id IN ?1 ORDER BY p.id", ids)
 				.list();
 	}
 

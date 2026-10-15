@@ -77,6 +77,13 @@
           <div class="gb-card-pad corpo">
             <p class="gb-muted">{{ p.usuarioEmail }} · {{ p.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</p>
 
+            @if (p.status === 'AGUARDANDO_PAGAMENTO') {
+              <p class="situacao-pagamento" [class.pago]="pagamentoFoiConcluido(p)" [class.pendente]="pagamentoEstaPendente(p)">
+                <mat-icon>{{ pagamentoFoiConcluido(p) ? 'check_circle' : pagamentoEstaPendente(p) ? 'pending' : 'error_outline' }}</mat-icon>
+                {{ pagamentoFoiConcluido(p) ? 'Pago' : pagamentoEstaPendente(p) ? 'Aguardando Confirmação' : 'Não pago' }}
+              </p>
+            }
+
             <h3 class="gb-caps">Itens</h3>
             @for (i of p.items; track i.id) {
               <div class="linha"><span>{{ i.quantidade }}× {{ i.jogoNome }}</span><span class="gb-mono">{{ i.totalItem | currency: 'BRL' }}</span></div>
