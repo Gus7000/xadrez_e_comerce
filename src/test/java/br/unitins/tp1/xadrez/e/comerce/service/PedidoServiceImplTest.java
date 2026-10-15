@@ -260,6 +260,45 @@ class PedidoServiceImplTest {
         assertEquals(new BigDecimal("105.00"), pedido.getValorTotal());
     }
 
+    @Test
+    void shouldSimulateShippingForPaidOrder() {
+        Pedido pedido = new Pedido();
+        pedido.setId(1L);
+        pedido.setStatus(PedidoStatus.PAGO);
+        when(pedidoRepository.findById(1L)).thenReturn(pedido);
+
+        pedidoService.simularEnvio(1L);
+
+        assertEquals(PedidoStatus.ENVIADO_PARA_ENTREGA, pedido.getStatus());
+    }
+
+    @Test
+    void shouldSimulateDeliveryForShippedOrder() {
+        Pedido pedido = new Pedido();
+        pedido.setId(1L);
+        pedido.setStatus(PedidoStatus.ENVIADO_PARA_ENTREGA);
+        when(pedidoRepository.findById(1L)).thenReturn(pedido);
+
+        pedidoService.simularEntrega(1L);
+
+        assertEquals(PedidoStatus.ENTREGUE, pedido.getStatus());
+    }
+
+    @Test
+    void shouldRejectShippingOrderThatIsNotPaid() {
+        Pedido pedido = new Pedido();
+        pedido.setId(1L);
+        pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
+        when(pedidoRepository.findById(1L)).thenReturn(pedido);
+
+        WebApplicationException exception = assertThrows(
+                WebApplicationException.class,
+                () -> pedidoService.simularEnvio(1L));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertEquals("Somente pedidos pagos podem ser enviados", exception.getMessage());
+    }
+
     private Usuario buildUsuarioCompleto() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);

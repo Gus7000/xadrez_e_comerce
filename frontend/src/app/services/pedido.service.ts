@@ -20,7 +20,7 @@ export class PedidoService {
   }
 
   // Pagamentos são simulados no backend (PagamentoResource).
-  simularPagamento(pedidoId: number, acao: 'confirmar' | 'recusar' | 'estornar'): Observable<unknown> {
+  simularPagamento(pedidoId: number, acao: 'confirmar' | 'recusar' | 'estornar' | 'envio' | 'entrega'): Observable<unknown> {
     return this.http.post(`${API_URL}/admin/pagamentos/pedidos/${pedidoId}/simular-${acao}`, null);
   }
 }

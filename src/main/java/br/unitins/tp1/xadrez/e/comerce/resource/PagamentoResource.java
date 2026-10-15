@@ -4,6 +4,7 @@ import br.unitins.tp1.xadrez.e.comerce.mapper.PagamentoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
+import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -29,6 +30,9 @@ public class PagamentoResource {
 
     @Inject
     PagamentoService service;
+
+    @Inject
+    PedidoService pedidoService;
 
     @Inject
     PagamentoRepository pagamentoRepository;
@@ -108,6 +112,20 @@ public class PagamentoResource {
     @Path("/pedidos/{pedidoId}/simular-estornar")
     public Response simularEstorno(@PathParam("pedidoId") Long pedidoId) {
         service.simularEstorno(pedidoId);
+        return Response.noContent().build();
+    }
+
+    @POST
+    @Path("/pedidos/{pedidoId}/simular-envio")
+    public Response simularEnvio(@PathParam("pedidoId") Long pedidoId) {
+        pedidoService.simularEnvio(pedidoId);
+        return Response.noContent().build();
+    }
+
+    @POST
+    @Path("/pedidos/{pedidoId}/simular-entrega")
+    public Response simularEntrega(@PathParam("pedidoId") Long pedidoId) {
+        pedidoService.simularEntrega(pedidoId);
         return Response.noContent().build();
     }
 }

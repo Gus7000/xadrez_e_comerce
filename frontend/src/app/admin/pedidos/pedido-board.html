@@ -102,8 +102,8 @@
             }
 
             @if (acoes(p.status).length) {
-              <h3 class="gb-caps">Pagamento (simulado)</h3>
-              <p class="gb-muted dica">Exige que o cliente já tenha registrado o pagamento do pedido.</p>
+              <h3 class="gb-caps">Ações do pedido</h3>
+              <p class="gb-muted dica">As transições são simuladas para a demonstração.</p>
               <div class="acoes">
                 @for (a of acoes(p.status); track a.acao) {
                   <button mat-stroked-button type="button" [disabled]="processando()" (click)="executar(p, a.acao, a.rotulo)">

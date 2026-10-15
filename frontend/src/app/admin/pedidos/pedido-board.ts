@@ -15,7 +15,7 @@ import { mensagemErro } from '../../core/http-erro';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ORDEM_STATUS, STATUS_PEDIDO } from '../shared/pedido-status';
 
-type Acao = 'confirmar' | 'recusar' | 'estornar';
+type Acao = 'confirmar' | 'recusar' | 'estornar' | 'envio' | 'entrega';
 
 // Kanban de pedidos por status (somente leitura do status: a mudança acontece pelo pagamento simulado).
 @Component({
@@ -87,7 +87,7 @@ export class PedidoBoard implements OnInit {
     return p.pagamentoStatus === 'PENDENTE';
   }
 
-  // Ações possíveis do pagamento simulado conforme o status atual
+  // Ações simuladas disponíveis conforme o status atual do pedido.
   acoes(s: PedidoStatus): { acao: Acao; rotulo: string; icone: string }[] {
     if (s === 'AGUARDANDO_PAGAMENTO') {
       return [
@@ -96,7 +96,13 @@ export class PedidoBoard implements OnInit {
       ];
     }
     if (s === 'PAGO') {
-      return [{ acao: 'estornar', rotulo: 'Estornar pagamento', icone: 'undo' }];
+      return [
+        { acao: 'estornar', rotulo: 'Estornar pagamento', icone: 'undo' },
+        { acao: 'envio', rotulo: 'Simular envio', icone: 'local_shipping' },
+      ];
+    }
+    if (s === 'ENVIADO_PARA_ENTREGA') {
+      return [{ acao: 'entrega', rotulo: 'Simular entrega', icone: 'inventory_2' }];
     }
     return [];
   }
@@ -113,7 +119,7 @@ export class PedidoBoard implements OnInit {
         this.service.simularPagamento(p.id, acao).subscribe({
           next: () => {
             this.processando.set(false);
-            this.snackBar.open('Pagamento atualizado.', 'Fechar', { duration: 3000, verticalPosition: 'top' });
+            this.snackBar.open('Pedido atualizado.', 'Fechar', { duration: 3000, verticalPosition: 'top' });
             this.carregar();
           },
           error: (e: HttpErrorResponse) => {

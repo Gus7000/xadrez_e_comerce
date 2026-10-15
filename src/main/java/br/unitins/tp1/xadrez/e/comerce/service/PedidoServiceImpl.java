@@ -216,6 +216,38 @@ public class PedidoServiceImpl implements PedidoService {
         repository.delete(pedido);
     }
 
+    @Override
+    @Transactional
+    public void simularEnvio(Long pedidoId) {
+        Pedido pedido = obterPedidoParaTransicao(pedidoId);
+        if (!PedidoStatus.PAGO.equals(pedido.getStatus())) {
+            throw new WebApplicationException(
+                    "Somente pedidos pagos podem ser enviados",
+                    Response.Status.BAD_REQUEST);
+        }
+        pedido.setStatus(PedidoStatus.ENVIADO_PARA_ENTREGA);
+    }
+
+    @Override
+    @Transactional
+    public void simularEntrega(Long pedidoId) {
+        Pedido pedido = obterPedidoParaTransicao(pedidoId);
+        if (!PedidoStatus.ENVIADO_PARA_ENTREGA.equals(pedido.getStatus())) {
+            throw new WebApplicationException(
+                    "Somente pedidos enviados podem ser entregues",
+                    Response.Status.BAD_REQUEST);
+        }
+        pedido.setStatus(PedidoStatus.ENTREGUE);
+    }
+
+    private Pedido obterPedidoParaTransicao(Long pedidoId) {
+        Pedido pedido = repository.findById(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+        return pedido;
+    }
+
     private void validarItens(List<PedidoItemRequestDTO> items) {
         if (items == null || items.isEmpty()) {
             throw new WebApplicationException("Pedido deve conter ao menos um item", Response.Status.BAD_REQUEST);

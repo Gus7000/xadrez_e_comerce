@@ -18,5 +18,9 @@ public interface PedidoService {
 
     Pedido cancel(Long usuarioId, Long pedidoId);
 
+    void simularEnvio(Long pedidoId);
+
+    void simularEntrega(Long pedidoId);
+
     void delete(Long id);
 }
