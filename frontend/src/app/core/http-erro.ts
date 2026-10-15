@@ -7,7 +7,7 @@ export function mensagemErro(erro: HttpErrorResponse, padrao: string): string {
     return 'Não foi possível conectar ao backend (http://localhost:8080). O Quarkus está rodando?';
   }
   if (erro.status === 401) {
-    return 'Não autenticado (401). Informe um token válido em "Sessão".';
+    return 'Não autenticado (401). Entre novamente pelo Keycloak.';
   }
   if (erro.status === 403) {
     return 'Acesso negado (403). O token não tem a role ADMIN.';

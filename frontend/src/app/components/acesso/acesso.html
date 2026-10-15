@@ -1,0 +1,37 @@
+<main class="acesso">
+  <section class="cabecalho">
+    <span class="sobretitulo">Gambito Store</span>
+    <h1 class="gb-title">Escolha seu acesso</h1>
+    <p>Selecione a área que deseja acessar nesta sessão.</p>
+  </section>
+
+  @if (auth.isAdmin()) {
+    <section class="opcoes" aria-label="Opções de acesso">
+      <a class="opcao" routerLink="/enderecos">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>
+          <strong>Acesso cliente</strong>
+          <small>Cadastre e consulte seus endereços.</small>
+        </span>
+        <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+      <a class="opcao opcao-admin" routerLink="/admin">
+        <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+        <span>
+          <strong>Acesso admin</strong>
+          <small>Gerencie produtos, pedidos e usuários.</small>
+        </span>
+        <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+    </section>
+  } @else {
+    <section class="aguardando">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Conecte-se pelo Keycloak para continuar.</p>
+      <button mat-flat-button class="gb-btn-ink" type="button" (click)="entrar()">
+        <mat-icon>login</mat-icon>
+        Entrar
+      </button>
+    </section>
+  }
+</main>

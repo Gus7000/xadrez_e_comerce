@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,7 +18,6 @@ import { EnderecoService } from '../../../services/endereco.service';
 @Component({
   selector: 'app-endereco-form',
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -35,7 +34,6 @@ import { EnderecoService } from '../../../services/endereco.service';
 export class EnderecoForm implements OnInit {
 
   formGroup: FormGroup;
-  token = '';
   enderecos: EnderecoResponse[] = [];
   estados: Estado[] = [];
   cidades: Cidade[] = [];
@@ -62,17 +60,10 @@ export class EnderecoForm implements OnInit {
   }
 
   ngOnInit(): void {
-    this.token = this.authService.getToken() ?? '';
     this.carregarEstados();
-    if (this.token) {
+    if (this.authService.getToken()) {
       this.carregarEnderecos();
     }
-  }
-
-  salvarToken(): void {
-    this.authService.setToken(this.token);
-    this.carregarEnderecos();
-    this.exibirMensagem('Token armazenado nesta sessão.');
   }
 
   consultarCep(): void {
@@ -258,7 +249,7 @@ export class EnderecoForm implements OnInit {
       this.changeDetector.markForCheck();
     }
     const mensagem = erro.status === 401 || erro.status === 403
-      ? 'Informe um token CLIENTE válido do Keycloak.'
+      ? 'Sua sessão não tem permissão para acessar os endereços.'
       : erro.error?.detail ?? mensagemPadrao;
     this.exibirMensagem(mensagem);
   }

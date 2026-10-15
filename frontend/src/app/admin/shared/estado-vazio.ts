@@ -22,7 +22,7 @@ import { SessaoDialog } from './sessao-dialog';
         @case (403) {
           <h3 class="gb-serif">Acesso negado</h3>
           <p>O token atual não tem a role ADMIN para <code>{{ rota() }}</code>.</p>
-          <button mat-stroked-button type="button" (click)="abrirSessao()"><mat-icon>vpn_key</mat-icon> Trocar token</button>
+          <button mat-stroked-button type="button" (click)="abrirSessao()"><mat-icon>manage_accounts</mat-icon> Ver sessão</button>
         }
         @case (0) {
           <h3 class="gb-serif">Backend indisponível</h3>
@@ -54,7 +54,7 @@ export class EstadoVazio {
   readonly titulo = input('Nada por aqui ainda');
   readonly texto = input('Nenhum registro encontrado.');
 
-  // Com Keycloak no ar vai direto para a tela de login; senão abre o diálogo do token manual
+  // Com Keycloak no ar vai direto para a tela de login; senão exibe o estado da sessão.
   entrar(): void {
     if (this.auth.keycloakDisponivel()) {
       this.auth.login(this.router.url);

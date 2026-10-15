@@ -4,10 +4,18 @@ import { pecaResolver } from './resolvers/peca-resolver';
 import { AdminLayout } from './admin/layout/admin-layout';
 import { SecaoAbas } from './admin/shared/secao-abas';
 import { adminGuard } from './core/admin.guard';
+import { clienteGuard } from './core/cliente.guard';
 
 // Telas carregadas sob demanda (loadComponent) para manter o bundle inicial pequeno.
 export const routes: Routes = [
-  { path: '', redirectTo: 'admin', pathMatch: 'full' },
+  { path: '', redirectTo: 'acesso', pathMatch: 'full' },
+
+  {
+    path: 'acesso',
+    loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso),
+    canActivate: [clienteGuard],
+    title: 'Escolha de acesso | Gambito',
+  },
 
   {
     path: 'admin',
@@ -90,7 +98,7 @@ export const routes: Routes = [
   { path: 'pecas', redirectTo: 'admin/componentes/pecas', pathMatch: 'full' },
 
   // Tela do cliente (Trabalho 04 - ViaCEP), fora do painel admin
-  { path: 'enderecos', loadComponent: () => import('./components/enderecos/endereco-form/endereco-form').then((m) => m.EnderecoForm), title: 'Meus Endereços' },
+  { path: 'enderecos', loadComponent: () => import('./components/enderecos/endereco-form/endereco-form').then((m) => m.EnderecoForm), canActivate: [clienteGuard], title: 'Meus Endereços' },
 
-  { path: '**', redirectTo: 'admin' },
+  { path: '**', redirectTo: 'acesso' },
 ];

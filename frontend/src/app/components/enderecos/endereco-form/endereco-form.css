@@ -8,17 +8,6 @@ mat-card {
   margin-bottom: 20px;
 }
 
-.token-card mat-card-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.token-field {
-  flex: 1 1 420px;
-}
-
 form {
   padding-top: 20px;
 }
