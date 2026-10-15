@@ -1,0 +1,118 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Pedido, PedidoStatus } from '../../models/admin.model';
+import { PedidoService } from '../../services/pedido.service';
+import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialog/confirm-dialog';
+import { mensagemErro } from '../../core/http-erro';
+import { EstadoVazio } from '../shared/estado-vazio';
+import { ORDEM_STATUS, STATUS_PEDIDO } from '../shared/pedido-status';
+
+type Acao = 'confirmar' | 'recusar' | 'estornar';
+
+// Kanban de pedidos por status (somente leitura do status: a mudança acontece pelo pagamento simulado).
+@Component({
+  selector: 'app-pedido-board',
+  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  templateUrl: './pedido-board.html',
+  styleUrl: './pedido-board.css',
+})
+export class PedidoBoard implements OnInit {
+  private readonly service = inject(PedidoService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+
+  readonly status = STATUS_PEDIDO;
+  readonly pedidos = signal<Pedido[]>([]);
+  readonly carregando = signal(true);
+  readonly erroStatus = signal<number | null>(null);
+  readonly busca = signal('');
+  readonly visao = signal<'quadro' | 'lista'>('quadro');
+  readonly selecionado = signal<Pedido | null>(null);
+  readonly processando = signal(false);
+
+  readonly filtrados = computed(() => {
+    const termo = this.busca().trim().toLowerCase();
+    const lista = [...this.pedidos()].sort((a, b) => (b.dataCadastro ?? '').localeCompare(a.dataCadastro ?? ''));
+    if (!termo) return lista;
+    return lista.filter((p) =>
+      [`#${p.id}`, p.usuarioEmail, ...p.items.map((i) => i.jogoNome)].join(' ').toLowerCase().includes(termo)
+    );
+  });
+
+  readonly colunas = computed(() =>
+    ORDEM_STATUS.map((s) => {
+      const itens = this.filtrados().filter((p) => p.status === s);
+      return { status: s, itens, total: itens.reduce((soma, p) => soma + Number(p.valorTotal ?? 0), 0) };
+    })
+  );
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.carregando.set(true);
+    this.service.findAll().subscribe({
+      next: (lista) => {
+        this.pedidos.set(lista);
+        this.erroStatus.set(null);
+        this.carregando.set(false);
+        const atual = this.selecionado();
+        if (atual) this.selecionado.set(lista.find((p) => p.id === atual.id) ?? null);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.erroStatus.set(e.status);
+        this.carregando.set(false);
+      },
+    });
+  }
+
+  quantidade(p: Pedido): number {
+    return p.items?.reduce((s, i) => s + i.quantidade, 0) ?? 0;
+  }
+
+  // Ações possíveis do pagamento simulado conforme o status atual
+  acoes(s: PedidoStatus): { acao: Acao; rotulo: string; icone: string }[] {
+    if (s === 'AGUARDANDO_PAGAMENTO') {
+      return [
+        { acao: 'confirmar', rotulo: 'Confirmar pagamento', icone: 'check_circle' },
+        { acao: 'recusar', rotulo: 'Recusar pagamento', icone: 'block' },
+      ];
+    }
+    if (s === 'PAGO') {
+      return [{ acao: 'estornar', rotulo: 'Estornar pagamento', icone: 'undo' }];
+    }
+    return [];
+  }
+
+  executar(p: Pedido, acao: Acao, rotulo: string): void {
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        data: { titulo: rotulo, mensagem: `${rotulo} do pedido #${p.id} (simulação, sem gateway real)?`, confirmar: 'Confirmar' },
+      })
+      .afterClosed()
+      .subscribe((ok) => {
+        if (!ok) return;
+        this.processando.set(true);
+        this.service.simularPagamento(p.id, acao).subscribe({
+          next: () => {
+            this.processando.set(false);
+            this.snackBar.open('Pagamento atualizado.', 'Fechar', { duration: 3000, verticalPosition: 'top' });
+            this.carregar();
+          },
+          error: (e: HttpErrorResponse) => {
+            this.processando.set(false);
+            this.snackBar.open(mensagemErro(e, 'Não foi possível atualizar o pagamento.'), 'Fechar', { duration: 4000, verticalPosition: 'top' });
+          },
+        });
+      });
+  }
+}

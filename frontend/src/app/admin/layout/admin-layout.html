@@ -1,0 +1,74 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav class="sidebar" [mode]="compacto() ? 'over' : 'side'" [opened]="!compacto() || menuAberto()"
+               (closedStart)="menuAberto.set(false)" fixedInViewport>
+    <div class="marca">
+      <span class="logo">GAMBITO</span>
+      <span class="sub">Painel administrativo</span>
+    </div>
+
+    <nav class="nav" aria-label="Menu administrativo">
+      @for (item of menu; track item.rota) {
+        <a class="item" [routerLink]="item.rota" routerLinkActive="ativo" (click)="navegou()">
+          <mat-icon>{{ item.icone }}</mat-icon>
+          <span>{{ item.rotulo }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="rodape">
+      <button type="button" class="item" (click)="abrirSessao()">
+        <mat-icon>vpn_key</mat-icon>
+        <span>Sessão</span>
+        @if (auth.sessao(); as s) {
+          <span class="ponto" [class.ok]="!s.expirado && auth.isAdmin()"></span>
+        }
+      </button>
+      <button type="button" class="item sair" (click)="sair()">
+        <mat-icon>logout</mat-icon>
+        <span>Sair</span>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="conteudo">
+    <header class="topbar">
+      @if (compacto()) {
+        <button mat-icon-button type="button" aria-label="Abrir menu" (click)="menuAberto.set(true)">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <nav class="breadcrumb" aria-label="Você está em">
+        @for (parte of breadcrumb(); track $index; let ultimo = $last) {
+          <span [class.atual]="ultimo">{{ parte }}</span>
+          @if (!ultimo) { <mat-icon class="sep">chevron_right</mat-icon> }
+        }
+      </nav>
+      <span class="gb-spacer"></span>
+
+      @if (auth.sessao(); as s) {
+        <button type="button" class="sessao" (click)="abrirSessao()"
+                [matTooltip]="s.expirado ? 'Token expirado' : 'Roles: ' + s.roles.join(', ')">
+          <span class="avatar">{{ iniciais() }}</span>
+          <span class="quem">
+            <strong>{{ s.usuario }}</strong>
+            @if (s.expirado) {
+              <span class="gb-chip gb-chip-danger">expirado</span>
+            } @else if (auth.isAdmin()) {
+              <span class="gb-chip gb-chip-brass">admin</span>
+            } @else {
+              <span class="gb-chip gb-chip-warn">sem ADMIN</span>
+            }
+          </span>
+        </button>
+      } @else {
+        <button mat-stroked-button type="button" (click)="abrirSessao()">
+          <mat-icon>login</mat-icon> Entrar
+        </button>
+      }
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

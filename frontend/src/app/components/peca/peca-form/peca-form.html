@@ -1,13 +1,8 @@
-<mat-toolbar color="primary">
-	<span>Nova Peça</span>
-</mat-toolbar>
+<div class="gb-card gb-card-pad gb-card-accent container">
+	<h2 class="gb-card-title">{{ formGroup.get('id')?.value ? 'Editar peça' : 'Nova peça' }}</h2>
+			<form [formGroup]="formGroup" (ngSubmit)="salvar()" class="gb-form-grid">
 
-<div class="container">
-	<mat-card appearance="outlined">
-		<mat-card-content>
-			<form [formGroup]="formGroup" (ngSubmit)="salvar()">
-
-				<mat-form-field appearance="outline" class="full-width">
+				<mat-form-field appearance="outline" class="gb-col-6">
 					<mat-label>Cor</mat-label>
 					<mat-select formControlName="corId">
 						@for (cor of cores; track cor.id) {
@@ -22,10 +17,10 @@
 					}
 				</mat-form-field>
 
-				<mat-form-field appearance="outline" class="full-width">
+				<mat-form-field appearance="outline" class="gb-col-6">
 					<mat-label>Tipo</mat-label>
 					<mat-select formControlName="tipoId">
-						@for (tipo of tipos; track tipo.id) {
+						@for (tipo of tipos(); track tipo.id) {
 							<mat-option [value]="tipo.id">{{ tipo.nome }}</mat-option>
 						}
 					</mat-select>
@@ -37,10 +32,10 @@
 					}
 				</mat-form-field>
 
-				<mat-form-field appearance="outline" class="full-width">
+				<mat-form-field appearance="outline" class="gb-col-6">
 					<mat-label>Material</mat-label>
 					<mat-select formControlName="materialId">
-						@for (material of materiais; track material.id) {
+						@for (material of materiais(); track material.id) {
 							<mat-option [value]="material.id">{{ material.nome }}</mat-option>
 						}
 					</mat-select>
@@ -52,7 +47,7 @@
 					}
 				</mat-form-field>
 
-				<mat-form-field appearance="outline" class="full-width">
+				<mat-form-field appearance="outline" class="gb-col-6">
 					<mat-label>Diâmetro (cm)</mat-label>
 					<input matInput type="number" formControlName="diametroCm" min="0.01" step="0.01">
 					@if (formGroup.get('diametroCm')?.hasError('required')) {
@@ -66,7 +61,7 @@
 					}
 				</mat-form-field>
 
-				<mat-form-field appearance="outline" class="full-width">
+				<mat-form-field appearance="outline" class="gb-col-6">
 					<mat-label>Altura (cm)</mat-label>
 					<input matInput type="number" formControlName="alturaCm" min="0.01" step="0.01">
 					@if (formGroup.get('alturaCm')?.hasError('required')) {
@@ -81,16 +76,13 @@
 				</mat-form-field>
 
 			</form>
-		</mat-card-content>
 
-		<mat-card-actions class="acoes">
-			<button mat-stroked-button type="button" (click)="voltar()">
-				<mat-icon>arrow_back</mat-icon> Voltar
-			</button>
-			<span class="spacer"></span>
-			<button mat-flat-button type="button" (click)="salvar()">
-				<mat-icon>save</mat-icon> Salvar
-			</button>
-		</mat-card-actions>
-	</mat-card>
+	<div class="gb-actions-bar">
+		<button mat-button type="button" (click)="voltar()">
+			<mat-icon>arrow_back</mat-icon> Voltar
+		</button>
+		<button mat-flat-button type="button" (click)="salvar()">
+			<mat-icon>save</mat-icon> Salvar peça
+		</button>
+	</div>
 </div>

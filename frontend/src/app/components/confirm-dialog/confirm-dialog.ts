@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 export interface ConfirmDialogData {
   titulo: string;
   mensagem: string;
+  confirmar?: string; // rótulo do botão (padrão: Excluir)
 }
 
 @Component({

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gestão de Cupons - GAMBITO STORE</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=EB+Garamond:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-on-surface": "#f7efec", tertiary: "#05121a", "primary-fixed-dim": "#ddc1ab", secondary: "#675c54", "on-primary-fixed": "#27180a", "primary-container": "#322213", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#818e99", "outline-variant": "#d2c4bb", "on-tertiary-fixed-variant": "#3b4852", "surface-container": "#f4ecea", "on-surface": "#1e1b1a", "on-tertiary-fixed": "#101d26", "on-secondary": "#ffffff", surface: "#fff8f5", "surface-container-highest": "#e8e1de", "on-secondary-fixed-variant": "#4f453d", error: "#ba1a1a", "on-primary-fixed-variant": "#564332", "tertiary-fixed-dim": "#bac8d4", "on-primary-container": "#a08874", "on-surface-variant": "#4e453e", outline: "#80756d", "on-secondary-fixed": "#221a14", "tertiary-container": "#1a2730", background: "#fff8f5", "on-secondary-container": "#6c6158", "surface-container-low": "#faf2ef", "error-container": "#ffdad6", primary: "#1b0d03", "surface-dim": "#e0d9d6", "on-tertiary": "#ffffff", "primary-fixed": "#faddc6", "surface-tint": "#705a48", "secondary-fixed": "#efe0d5", "surface-container-high": "#eee7e4", "on-primary": "#ffffff", "inverse-surface": "#33302e", "on-error": "#ffffff", "on-background": "#1e1b1a", "secondary-fixed-dim": "#d3c4b9", "tertiary-fixed": "#d6e4f1", "surface-variant": "#e8e1de", "on-error-container": "#93000a", "inverse-primary": "#ddc1ab", "surface-bright": "#fff8f5", "secondary-container": "#ecddd2", "accent-brass": "#775A19"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"stack-xl": "80px", "stack-xs": "8px", gutter: "16px", unit: "4px", "margin-mobile": "20px", "margin-desktop": "64px", "stack-md": "24px", "container-max": "1280px", margin: "24px", lg: "24px", sm: "8px", xl: "32px", base: "8px", xs: "4px", md: "16px"}, fontFamily: {"body-lg": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "headline-sm": ["EB Garamond"], "label-caps": ["Hanken Grotesk"], "headline-md": ["Eb Garamond"], "display-lg": ["EB Garamond"], "body-md": ["Hanken Grotesk"], "display-lg-mobile": ["EB Garamond"], "label-md": ["Hanken Grotesk"], "headline-lg": ["Eb Garamond"]}, fontSize: {"body-lg": ["18px", {lineHeight: "1.6", fontWeight: "400"}], "body-sm": ["14px", {lineHeight: "1.5", fontWeight: "400"}], "headline-sm": ["24px", {lineHeight: "1.3", fontWeight: "600"}], "label-caps": ["12px", {lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600"}], "headline-md": ["24px", {lineHeight: "1.3", fontWeight: "500"}], "display-lg": ["48px", {lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "500"}], "body-md": ["16px", {lineHeight: "1.5", fontWeight: "400"}], "display-lg-mobile": ["32px", {lineHeight: "1.2", fontWeight: "500"}], "label-md": ["14px", {lineHeight: "1.4", letterSpacing: "0.05em", fontWeight: "600"}], "headline-lg": ["32px", {lineHeight: "1.2", fontWeight: "500"}]}}}};</script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex antialiased">
+<!-- Sidebar (Dark Walnut) -->
+<aside class="w-64 bg-primary text-on-primary hidden md:flex flex-col flex-shrink-0 h-screen sticky top-0 border-r border-primary-fixed-dim/20">
+<div class="h-16 flex items-center px-6 border-b border-primary-fixed-dim/20">
+<span class="font-headline-sm text-headline-sm tracking-tight text-tertiary">GAMBITO</span>
+</div>
+<nav class="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-dim/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span class="font-body-sm text-body-sm font-medium">Painel</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-dim/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="shopping_bag">shopping_bag</span>
+<span class="font-body-sm text-body-sm font-medium">Pedidos</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-dim/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="inventory_2">inventory_2</span>
+<span class="font-body-sm text-body-sm font-medium">Produtos</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-dim/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="group">group</span>
+<span class="font-body-sm text-body-sm font-medium">Clientes</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded bg-tertiary/10 text-tertiary transition-colors border-l-2 border-tertiary" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="local_offer" data-weight="fill" style="font-variation-settings: 'FILL' 1;">local_offer</span>
+<span class="font-body-sm text-body-sm font-medium">Cupons</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-primary/70 hover:text-on-primary hover:bg-primary-fixed-dim/10 transition-colors mt-8" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span class="font-body-sm text-body-sm font-medium">Configurações</span>
+</a>
+</nav>
+<div class="p-4 border-t border-primary-fixed-dim/20">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary font-bold text-sm">
+                    A
+                </div>
+<div>
+<p class="font-body-sm text-body-sm text-on-primary font-medium">Admin User</p>
+<p class="font-label-caps text-label-caps text-on-primary/50 lowercase">admin@gambito.com</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-h-screen relative">
+<!-- Top Bar -->
+<header class="h-16 bg-surface border-b border-surface-variant flex items-center justify-between px-margin-desktop sticky top-0 z-10">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Gestão de Cupons</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="bg-accent-brass hover:bg-accent-brass/90 text-surface px-4 py-2 rounded font-body-sm text-body-sm font-medium transition-colors flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                    Novo Cupom
+                </button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-margin-desktop max-w-container-max mx-auto w-full">
+<!-- Metric Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-stack-md">
+<div class="bg-surface p-6 rounded border border-surface-variant flex flex-col gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Cupons Ativos</span>
+<div class="flex items-end justify-between">
+<span class="font-headline-md text-headline-md text-on-surface">24</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="local_offer">local_offer</span>
+</div>
+</div>
+<div class="bg-surface p-6 rounded border border-surface-variant flex flex-col gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Usos no Mês</span>
+<div class="flex items-end justify-between">
+<span class="font-headline-md text-headline-md text-on-surface">156</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="trending_up">trending_up</span>
+</div>
+</div>
+<div class="bg-surface p-6 rounded border border-surface-variant flex flex-col gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Desconto Total (Mês)</span>
+<div class="flex items-end justify-between">
+<span class="font-headline-md text-headline-md text-on-surface">R$ 3.450,00</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="payments">payments</span>
+</div>
+</div>
+</div>
+<!-- Table Section -->
+<div class="bg-surface border border-surface-variant rounded overflow-hidden">
+<div class="p-4 border-b border-surface-variant flex justify-between items-center bg-surface-variant/30">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" data-icon="search">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" placeholder="Buscar código..." type="text"/>
+</div>
+<button class="text-on-surface border border-surface-variant px-3 py-2 rounded flex items-center gap-2 hover:bg-surface-variant/50 transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+<span class="font-body-sm text-body-sm">Filtrar</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-variant bg-surface-variant/10">
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Código</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Tipo</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Valor</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Validade</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Usos</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold">Status</th>
+<th class="p-4 font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider font-semibold text-right">Ações</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-surface-variant">
+<tr class="hover:bg-surface-variant/10 transition-colors group">
+<td class="p-4 font-mono text-primary font-medium tracking-wide">BEMVINDO10</td>
+<td class="p-4"><span class="inline-block px-2 py-1 bg-surface-variant text-on-surface rounded font-label-caps text-[10px]">PERCENTUAL</span></td>
+<td class="p-4">10%</td>
+<td class="p-4 text-on-surface-variant">31/12/2024</td>
+<td class="p-4">
+<div class="flex flex-col gap-1 w-24">
+<div class="flex justify-between text-xs">
+<span>12</span>
+<span class="text-on-surface-variant">/ 50</span>
+</div>
+<div class="w-full bg-surface-variant rounded-full h-1.5">
+<div class="bg-accent-brass h-1.5 rounded-full" style="width: 24%"></div>
+</div>
+</div>
+</td>
+<td class="p-4"><span class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-label-caps text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ATIVO</span></td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-accent-brass opacity-0 group-hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-variant/10 transition-colors group">
+<td class="p-4 font-mono text-primary font-medium tracking-wide">FRETEGRATIS</td>
+<td class="p-4"><span class="inline-block px-2 py-1 bg-surface-variant text-on-surface rounded font-label-caps text-[10px]">VALOR FIXO</span></td>
+<td class="p-4">R$ 50,00</td>
+<td class="p-4 text-on-surface-variant">15/11/2024</td>
+<td class="p-4">
+<div class="flex flex-col gap-1 w-24">
+<div class="flex justify-between text-xs">
+<span>45</span>
+<span class="text-on-surface-variant">/ 100</span>
+</div>
+<div class="w-full bg-surface-variant rounded-full h-1.5">
+<div class="bg-accent-brass h-1.5 rounded-full" style="width: 45%"></div>
+</div>
+</div>
+</td>
+<td class="p-4"><span class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-label-caps text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ATIVO</span></td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-accent-brass opacity-0 group-hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-variant/10 transition-colors group bg-surface-variant/5">
+<td class="p-4 font-mono text-on-surface-variant font-medium tracking-wide">DIADASMAES</td>
+<td class="p-4"><span class="inline-block px-2 py-1 bg-surface-variant text-on-surface-variant rounded font-label-caps text-[10px]">PERCENTUAL</span></td>
+<td class="p-4 text-on-surface-variant">15%</td>
+<td class="p-4 text-error">12/05/2024</td>
+<td class="p-4 text-on-surface-variant">
+<div class="flex flex-col gap-1 w-24">
+<div class="flex justify-between text-xs">
+<span>50</span>
+<span class="text-on-surface-variant">/ 50</span>
+</div>
+<div class="w-full bg-surface-variant rounded-full h-1.5">
+<div class="bg-on-surface-variant h-1.5 rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</td>
+<td class="p-4"><span class="inline-flex items-center gap-1 text-on-surface-variant bg-surface-variant px-2 py-1 rounded font-label-caps text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span>EXPIRADO</span></td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant hover:text-accent-brass opacity-0 group-hover:opacity-100 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+<!-- Side Drawer (Open State) -->
+<div class="fixed inset-0 bg-primary/20 backdrop-blur-sm z-40 flex justify-end">
+<div class="w-full max-w-md bg-surface h-full shadow-2xl border-l border-surface-variant flex flex-col transform transition-transform translate-x-0">
+<!-- Drawer Header -->
+<div class="h-16 flex items-center justify-between px-6 border-b border-surface-variant">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Novo cupom</h2>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Drawer Body -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Código -->
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Código do Cupom</label>
+<div class="flex gap-2">
+<input class="flex-1 px-3 py-2 bg-surface border border-surface-variant rounded font-mono text-primary font-medium focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none uppercase transition-shadow" placeholder="Ex: INVERNO20" type="text"/>
+<button class="px-4 py-2 border border-accent-brass text-accent-brass rounded font-body-sm text-body-sm hover:bg-accent-brass/5 transition-colors whitespace-nowrap">
+                            Gerar código
+                        </button>
+</div>
+</div>
+<!-- Tipo -->
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Tipo de Desconto</label>
+<div class="flex bg-surface-variant/30 p-1 rounded border border-surface-variant">
+<button class="flex-1 py-1.5 text-center font-body-sm text-body-sm font-medium bg-surface shadow-sm rounded text-on-surface border border-surface-variant/50">
+                            Percentual
+                        </button>
+<button class="flex-1 py-1.5 text-center font-body-sm text-body-sm font-medium text-on-surface-variant hover:text-on-surface rounded">
+                            Valor Fixo
+                        </button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Valor -->
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Valor (%)</label>
+<div class="relative">
+<span class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">%</span>
+<input class="w-full pl-3 pr-8 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" placeholder="0" type="number"/>
+</div>
+</div>
+<!-- Valor Mínimo -->
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Mínimo do pedido</label>
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">R$</span>
+<input class="w-full pl-8 pr-3 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" placeholder="0,00" type="number"/>
+</div>
+</div>
+</div>
+<!-- Validade -->
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Validade</label>
+<div class="grid grid-cols-2 gap-4">
+<div class="relative">
+<label class="text-[10px] text-on-surface-variant absolute -top-2 left-2 bg-surface px-1">Início</label>
+<input class="w-full px-3 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" type="date"/>
+</div>
+<div class="relative">
+<label class="text-[10px] text-on-surface-variant absolute -top-2 left-2 bg-surface px-1">Fim</label>
+<input class="w-full px-3 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" type="date"/>
+</div>
+</div>
+</div>
+<!-- Limites -->
+<div class="space-y-4 pt-4 border-t border-surface-variant">
+<div class="space-y-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Limite total de usos</label>
+<input class="w-full px-3 py-2 bg-surface border border-surface-variant rounded font-body-sm text-body-sm focus:border-accent-brass focus:ring-1 focus:ring-accent-brass outline-none transition-shadow" placeholder="Deixe em branco para ilimitado" type="number"/>
+</div>
+<div class="flex items-center justify-between py-2">
+<div>
+<p class="font-body-sm text-body-sm font-medium text-on-surface">Uso único por cliente</p>
+<p class="text-xs text-on-surface-variant">Limita a aplicação a uma vez por CPF</p>
+</div>
+<!-- Toggle On -->
+<div class="w-10 h-5 bg-accent-brass rounded-full relative cursor-pointer">
+<div class="absolute right-0.5 top-0.5 w-4 h-4 bg-surface rounded-full shadow-sm"></div>
+</div>
+</div>
+</div>
+<!-- Categorias -->
+<div class="space-y-2 pt-4 border-t border-surface-variant">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase">Aplicável a categorias</label>
+<div class="border border-surface-variant rounded p-2 flex flex-wrap gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 bg-surface-variant/50 text-on-surface rounded font-body-sm text-xs">
+                            Tabuleiros
+                            <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error" data-icon="close">close</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2 py-1 bg-surface-variant/50 text-on-surface rounded font-body-sm text-xs">
+                            Peças
+                            <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error" data-icon="close">close</span>
+</span>
+<input class="flex-1 min-w-[120px] bg-transparent border-none focus:ring-0 text-sm py-1 outline-none" placeholder="Adicionar categoria..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Drawer Footer -->
+<div class="p-6 border-t border-surface-variant bg-surface flex justify-end gap-3">
+<button class="px-6 py-2 border border-surface-variant text-on-surface rounded font-body-sm text-body-sm hover:bg-surface-variant/20 transition-colors">
+                    Cancelar
+                </button>
+<button class="px-6 py-2 bg-accent-brass text-surface rounded font-body-sm text-body-sm font-medium hover:bg-accent-brass/90 transition-colors shadow-sm">
+                    Criar cupom
+                </button>
+</div>
+</div>
+</div>
+</body></html>

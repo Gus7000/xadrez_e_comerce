@@ -186,3 +186,28 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 - Validacao de Bean Validation retorna status `422`
 - Recurso nao encontrado retorna status `404`
 - Detalhes completos em `RFC7807.md`
+
+## 🛡️ Painel administrativo (Angular)
+
+1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
+2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
+   (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
+   em *Role mapping → Assign role → Filter by realm roles*. Faça login de novo para o token trazer a role.
+3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
+   *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
+   Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,
+   Web origins `http://localhost:4200`.
+4. `cd frontend && npm install && npx ng serve` e abra <http://localhost:4200/admin>: o painel redireciona
+   para o login do Keycloak (Authorization Code + PKCE) e volta logado; o token é renovado sozinho.
+   Se o Keycloak estiver fora do ar, o botão **Sessão** aceita colar um access token como alternativa.
+
+Telas: Dashboard, Conjuntos (lista + montagem), Componentes (peças, kits, tabuleiros, relógios),
+Pedidos (kanban + pagamento simulado), Cupons, Usuários e Cadastros auxiliares (fabricantes, materiais, enums).
+Referência visual em `design/stitch/`. Instruções para agentes de IA em `CLAUDE.md` e `.claude/skills/`.
+
+### MCP do Google Stitch (Claude Code)
+O `.mcp.json` declara o servidor `stitch` lendo a chave da variável `STITCH_API_KEY` (a chave **não** vai para o Git):
+```bash
+export STITCH_API_KEY='sua-chave-do-stitch'
+claude            # na raiz do projeto; aprove o servidor "stitch" e confira com /mcp
+```

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,14 +8,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { Fabricante } from '../../../models/fabricante.model';
 import { FabricanteService } from '../../../services/fabricante.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-fabricante-list',
-  imports: [MatTableModule, MatToolbarModule, MatIconModule, MatButtonModule,
+  imports: [MatTableModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, RouterLink],
   templateUrl: './fabricante-list.html',
   styleUrl: './fabricante-list.css',
@@ -24,6 +23,7 @@ export class FabricanteList implements OnInit {
 
   displayedColumns: string[] = ['numero', 'nome', 'cnpj', 'telefone', 'acao'];
   dataSource = new MatTableDataSource<Fabricante>();
+  total = signal(0); // signal: atualiza o rodapé na aplicação zoneless
 
   constructor(private fabricanteService: FabricanteService,
               private snackBar: MatSnackBar,
@@ -37,6 +37,7 @@ export class FabricanteList implements OnInit {
     this.fabricanteService.findAll().subscribe({
       next: (data) => {
         this.dataSource.data = data;
+        this.total.set(data.length);
       },
       error: (erro: HttpErrorResponse) => {
         console.log('Erro ao carregar fabricantes', erro);

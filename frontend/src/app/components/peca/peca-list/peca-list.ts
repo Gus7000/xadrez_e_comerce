@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +10,6 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { Peca } from '../../../models/peca';
 import { Material } from '../../../models/material.model';
 import { MaterialService } from '../../../services/material.service';
@@ -19,7 +18,7 @@ import { ConfirmDialog, ConfirmDialogData } from '../../confirm-dialog/confirm-d
 
 @Component({
   selector: 'app-peca-list',
-  imports: [MatTableModule, MatToolbarModule, MatIconModule, MatButtonModule,
+  imports: [MatTableModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule, RouterLink],
   styleUrl: './peca-list.css',
   templateUrl: './peca-list.html',
@@ -28,11 +27,13 @@ export class PecaList implements OnInit {
 
   displayedColumns: string[] = ['numero', 'cor', 'tipo', 'material', 'diametroCm', 'alturaCm', 'acao'];
   dataSource = new MatTableDataSource<Peca>();
-  totalItems = 0;
-  pageSize = 5;
-  pageIndex = 0;
-  materiais: Material[] = [];
-  materialSelecionado: number | 'todos' = 'todos';
+  // Estado em signals: a aplicação é zoneless (sem zone.js), então o template
+  // só é atualizado quando um signal muda.
+  totalItems = signal(0);
+  pageSize = signal(5);
+  pageIndex = signal(0);
+  materiais = signal<Material[]>([]);
+  materialSelecionado = signal<number | 'todos'>('todos');
 
   constructor(private pecaService: PecaService,
               private materialService: MaterialService,
@@ -42,7 +43,7 @@ export class PecaList implements OnInit {
   ngOnInit(): void {
     this.materialService.findAll().subscribe({
       next: (materiais) => {
-        this.materiais = materiais;
+        this.materiais.set(materiais);
       },
       error: (erro: HttpErrorResponse) => {
         console.log('Erro ao carregar materiais', erro);
@@ -53,14 +54,15 @@ export class PecaList implements OnInit {
   }
 
   carregar(): void {
-    const req = this.materialSelecionado === 'todos'
-      ? this.pecaService.findAll(this.pageIndex, this.pageSize)
-      : this.pecaService.findByMaterial(this.materialSelecionado, this.pageIndex, this.pageSize);
+    const material = this.materialSelecionado();
+    const req = material === 'todos'
+      ? this.pecaService.findAll(this.pageIndex(), this.pageSize())
+      : this.pecaService.findByMaterial(material, this.pageIndex(), this.pageSize());
 
     req.subscribe({
       next: (resposta) => {
         this.dataSource.data = resposta.items;
-        this.totalItems = resposta.totalItems;
+        this.totalItems.set(resposta.totalItems);
       },
       error: (erro: HttpErrorResponse) => {
         console.log('Erro ao carregar peças', erro);
@@ -74,19 +76,19 @@ export class PecaList implements OnInit {
   }
 
   paginar(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
     this.carregar();
   }
 
   aplicarFiltro(): void {
-    this.pageIndex = 0;
+    this.pageIndex.set(0);
     this.carregar();
   }
 
   limparFiltro(): void {
-    this.materialSelecionado = 'todos';
-    this.pageIndex = 0;
+    this.materialSelecionado.set('todos');
+    this.pageIndex.set(0);
     this.carregar();
   }
 

@@ -1,16 +1,11 @@
-<mat-toolbar color="primary">
-  <span>
+<div class="gb-card gb-card-pad gb-card-accent container">
+  <h2 class="gb-card-title">
     @if (formGroup.get('id')?.value) {
-      Editar Fabricante
+      Editar fabricante
     } @else {
-      Novo Fabricante
+      Novo fabricante
     }
-  </span>
-</mat-toolbar>
-
-<div class="container">
-  <mat-card appearance="outlined">
-    <mat-card-content>
+  </h2>
       <form [formGroup]="formGroup" (ngSubmit)="salvar()">
 
         <mat-form-field appearance="outline" class="full-width">
@@ -58,16 +53,13 @@
         </mat-form-field>
 
       </form>
-    </mat-card-content>
 
-    <mat-card-actions class="acoes">
-      <button mat-stroked-button type="button" (click)="voltar()">
-        <mat-icon>arrow_back</mat-icon> Voltar
-      </button>
-      <span class="spacer"></span>
-      <button mat-flat-button type="button" (click)="salvar()">
-        <mat-icon>save</mat-icon> Salvar
-      </button>
-    </mat-card-actions>
-  </mat-card>
+  <div class="gb-actions-bar">
+    <button mat-button type="button" (click)="voltar()">
+      <mat-icon>arrow_back</mat-icon> Voltar
+    </button>
+    <button mat-flat-button type="button" (click)="salvar()">
+      <mat-icon>save</mat-icon> Salvar fabricante
+    </button>
+  </div>
 </div>

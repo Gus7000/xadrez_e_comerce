@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gambito Store - Admin Produtos</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"secondary-container": "#ecddd2", "on-secondary": "#ffffff", "on-primary-fixed-variant": "#564332", primary: "#1b0d03", "surface-dim": "#e0d9d6", "on-error": "#ffffff", "on-primary-fixed": "#27180a", tertiary: "#05121a", "error-container": "#ffdad6", "secondary-fixed": "#efe0d5", "secondary-fixed-dim": "#d3c4b9", "primary-container": "#322213", "inverse-surface": "#33302e", "tertiary-fixed": "#d6e4f1", "tertiary-fixed-dim": "#bac8d4", background: "#fff8f5", "surface-container": "#f4ecea", "surface-tint": "#705a48", "inverse-on-surface": "#f7efec", "on-surface": "#1e1b1a", "surface-bright": "#fff8f5", "on-primary": "#ffffff", "inverse-primary": "#ddc1ab", "on-secondary-container": "#6c6158", "on-background": "#1e1b1a", "on-primary-container": "#a08874", "on-tertiary": "#ffffff", "on-surface-variant": "#4e453e", "primary-fixed": "#faddc6", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#4f453d", error: "#ba1a1a", "on-error-container": "#93000a", "surface-container-highest": "#e8e1de", secondary: "#675c54", "primary-fixed-dim": "#ddc1ab", "surface-container-low": "#faf2ef", outline: "#80756d", "on-secondary-fixed": "#221a14", "on-tertiary-fixed-variant": "#3b4852", "surface-variant": "#e8e1de", "on-tertiary-fixed": "#101d26", "tertiary-container": "#1a2730", "outline-variant": "#d2c4bb", "on-tertiary-container": "#818e99", "surface-container-high": "#eee7e4", surface: "#fff8f5", walnut: {"900": "#2D241C", "800": "#3E3328", "700": "#524436"}}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {unit: "4px", "stack-md": "24px", "margin-mobile": "20px", "stack-xs": "8px", gutter: "16px", "stack-xl": "80px", "margin-desktop": "64px", "container-max": "1280px", margin: "24px", lg: "24px", sm: "8px", xl: "32px", base: "8px", xs: "4px", md: "16px"}, fontFamily: {"body-md": ["Hanken Grotesk"], "label-caps": ["Hanken Grotesk"], "headline-md": ["Eb Garamond"], "headline-sm": ["EB Garamond"], "body-lg": ["Hanken Grotesk"], "display-lg-mobile": ["EB Garamond"], "display-lg": ["EB Garamond"], "body-sm": ["Hanken Grotesk"], "label-md": ["Hanken Grotesk"], "headline-lg": ["Eb Garamond"]}, fontSize: {"body-md": ["16px", {lineHeight: "1.5", fontWeight: "400"}], "label-caps": ["12px", {lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600"}], "headline-md": ["24px", {lineHeight: "1.3", fontWeight: "500"}], "headline-sm": ["24px", {lineHeight: "1.3", fontWeight: "600"}], "body-lg": ["18px", {lineHeight: "1.6", fontWeight: "400"}], "display-lg-mobile": ["32px", {lineHeight: "1.2", fontWeight: "500"}], "display-lg": ["48px", {lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "500"}], "body-sm": ["14px", {lineHeight: "1.5", fontWeight: "400"}], "label-md": ["14px", {lineHeight: "1.4", letterSpacing: "0.05em", fontWeight: "600"}], "headline-lg": ["32px", {lineHeight: "1.2", fontWeight: "500"}]}}}};</script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom scrollbar for tables and sidebars to fit editorial look */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: theme('borderRadius.full');
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex antialiased">
+<!-- Persistent Sidebar -->
+<aside class="w-64 bg-walnut-900 border-r border-walnut-800 hidden md:flex flex-col h-screen sticky top-0 shrink-0 text-white">
+<div class="p-6 border-b border-walnut-800 flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm text-tertiary-fixed">GAMBITO</span>
+</div>
+<nav class="flex-1 py-6 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded bg-walnut-800 text-tertiary-fixed border-l-2 border-tertiary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined fill text-[20px]">inventory_2</span>
+<span class="font-body-md text-body-md font-semibold">Produtos</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span class="font-body-md text-body-md">Pedidos</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span class="font-body-md text-body-md">Clientes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span class="font-body-md text-body-md">Envios</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span class="font-body-md text-body-md">Relatórios</span>
+</a>
+</nav>
+<div class="p-4 border-t border-walnut-800">
+<a class="flex items-center gap-3 px-4 py-3 rounded text-white/70 hover:bg-walnut-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-body-md text-body-md">Configurações</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col min-w-0 bg-background h-screen overflow-hidden">
+<!-- Top App Bar -->
+<header class="h-16 flex items-center justify-between px-6 border-b border-outline-variant bg-surface shrink-0 z-10">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface-variant">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span>Gambito Store</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-medium">Produtos</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-tertiary transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant overflow-hidden cursor-pointer" data-alt="Close up portrait of a distinguished artisan with a short grey beard, wearing a tailored dark suit, soft warm natural lighting, high-end editorial portrait photography, sharp focus, rich shadows." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHBRSK0iWPgVXQJGrTW0fGhIQRnLPi4olT2DRhw4t1s_PF3bcPqHw7h4QhAEh4nnBVPxHh8JRVrkkHFXFuRHjHpXMuAFkszbgaDnbCXX-KG2BybxghNdJrp9U9yxcZcLQEdmZsjOKGPKc44OQlyaRPaf5Rz94xHiY6PUQrFdfxM4H_XcQfgmCjpyu1v0nsjYfZ4yrTzDMYdiQBI2wY7FiVyRFfQRnuyieC31Qyn5oxk0qb_-3oQevx')">
+</div>
+</div>
+</header>
+<!-- Tabs -->
+<div class="px-6 border-b border-outline-variant bg-surface flex gap-6 shrink-0">
+<button class="py-4 border-b-2 border-tertiary text-tertiary font-label-caps text-label-caps">CONJUNTOS</button>
+<button class="py-4 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-caps text-label-caps transition-colors">COMPONENTES</button>
+</div>
+<!-- Master-Detail Layout -->
+<div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+<!-- Left Pane: Master List -->
+<div class="flex-1 flex flex-col border-r border-outline-variant min-w-0 h-full">
+<!-- Toolbar -->
+<div class="p-4 border-b border-outline-variant shrink-0 bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 hide-scrollbar flex-1">
+<div class="relative min-w-[200px]">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">search</span>
+<input class="bg-surface-container border border-outline-variant text-on-surface font-body-sm text-body-sm rounded pl-8 pr-3 py-1.5 focus:ring-1 focus:ring-tertiary focus:border-tertiary w-full placeholder-on-surface-variant" placeholder="Buscar ⌘K" type="text"/>
+</div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface-container text-on-surface hover:border-outline transition-colors font-body-sm text-body-sm whitespace-nowrap">
+                                Nível <span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface-container text-on-surface hover:border-outline transition-colors font-body-sm text-body-sm whitespace-nowrap">
+                                Fabricante <span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+</button>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center border border-outline-variant rounded bg-surface-container">
+<button class="p-1.5 text-tertiary bg-surface-variant rounded-l"><span class="material-symbols-outlined text-[18px]">table_rows</span></button>
+<button class="p-1.5 text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">grid_view</span></button>
+</div>
+<button class="bg-tertiary text-on-tertiary font-label-caps text-label-caps px-4 py-2 rounded flex items-center gap-2 hover:bg-tertiary/90 transition-colors shadow-sm whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                                NOVO CONJUNTO
+                            </button>
+</div>
+</div>
+<!-- Selection Action Bar (Hidden by default, shown for edit) -->
+<div class="p-3 bg-tertiary-container border-b border-outline-variant flex items-center justify-between shrink-0">
+<span class="font-body-sm text-body-sm text-on-tertiary-container font-medium">3 itens selecionados</span>
+<div class="flex gap-2">
+<button class="font-label-caps text-label-caps text-on-tertiary-container hover:bg-on-tertiary-container/10 px-3 py-1.5 rounded transition-colors">ATIVAR</button>
+<button class="font-label-caps text-label-caps text-on-tertiary-container hover:bg-on-tertiary-container/10 px-3 py-1.5 rounded transition-colors">DESATIVAR</button>
+<button class="font-label-caps text-label-caps text-error hover:bg-error/10 px-3 py-1.5 rounded transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">delete</span> EXCLUIR</button>
+</div>
+</div>
+<!-- Data Table -->
+<div class="flex-1 overflow-auto bg-surface relative">
+<table class="w-full text-left border-collapse table-fixed">
+<thead class="sticky top-0 bg-surface-container z-10">
+<tr>
+<th class="p-4 border-b border-outline-variant w-12 text-center">
+<input checked="" class="rounded border-outline-variant bg-surface text-tertiary focus:ring-tertiary" type="checkbox"/>
+</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant w-16">Img</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant w-[200px]">Conjunto</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant hidden sm:table-cell w-[120px]">SKU</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant hidden md:table-cell w-[120px]">Nível</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant text-right w-[100px]">Preço</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant text-right w-[90px]">Estoque</th>
+<th class="p-4 border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant text-center w-[100px]">Status</th>
+<th class="p-4 border-b border-outline-variant w-12"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Active Selected Row -->
+<tr class="hover:bg-surface-variant transition-colors bg-surface-variant cursor-pointer border-l-2 border-tertiary">
+<td class="p-4 text-center">
+<input checked="" class="rounded border-outline-variant bg-surface text-tertiary focus:ring-tertiary" type="checkbox"/>
+</td>
+<td class="p-4">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container overflow-hidden" data-alt="A macro shot of a meticulously carved wooden chess knight piece in Staunton style resting on a dark marble surface. The lighting is dramatic, warm side light emphasizing the deep walnut texture and sharp craftsmanship against a pure black background. Editorial luxury product photography style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDUerRgcfDWu6TGwdMBYcHZrFFz5qPD9m0EvH11AqGqhk5XWOoVWQHqJjiqFBevi901RM-RUmJfmudBvcB-pITKdL5P62Z5tZOCyPiDfFEuef4aatPVbyMQ_fOo6xWKjbzR0xKjB_4ZsVXyDNtRk4dIzDigNJ3IrKuAypSP7zygDx8nHYbnPYPO-5zSC_aDrSCyPErhOZKdK9LWz94v0FkEGSLm61UZZ6s_aQrp_gC4uwNM3Xq-aZ2T'); background-size: cover; background-position: center;"></div>
+</td>
+<td class="p-4">
+<div class="font-headline-sm text-[16px] leading-tight text-on-surface truncate">Conjunto Staunton 1849</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant sm:hidden mt-1 truncate">SKU-ST49-W</div>
+</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden sm:table-cell truncate">SKU-ST49-W</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden md:table-cell truncate">Mestre</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">R$ 1.250,00</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">12 un</td>
+<td class="p-4 text-center">
+<span class="inline-block px-2 py-1 rounded bg-tertiary/10 text-tertiary font-label-caps text-[10px]">ATIVO</span>
+</td>
+<td class="p-4 text-center text-on-surface-variant">
+<button class="hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</td>
+</tr>
+<!-- Standard Row 1 -->
+<tr class="hover:bg-surface-variant transition-colors cursor-pointer border-l-2 border-transparent bg-tertiary/5">
+<td class="p-4 text-center">
+<input checked="" class="rounded border-outline-variant bg-surface text-tertiary focus:ring-tertiary" type="checkbox"/>
+</td>
+<td class="p-4">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container overflow-hidden" data-alt="A top-down shot of an intricate inlaid wooden chessboard made of rosewood and maple. The polished surface reflects soft overhead lighting, highlighting the geometric precision of the squares. The image is clean, minimal, and conveys high-end artisanship." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_FsU2rnbT8P6fsxrs7hgnTgFBcbsR9ZXbx44rGvkoDYnYFF05XkahzKah_KSTFMAgh3QNUOAKjmU2kIbW2bewrzkJ57dWTGCoppcZxWtbn_naoUn4ALU4r6n5bAN4sB5VPdprHo_RgRe2m6s1MCPqYGETpUnaa0XXddw2ku4-3j8-hpIxCCZDOdU0GL3QrAUpMh11IduNFyXhfLBXkllf2A1YxSl56FFevKwWwA0apxIrrzNce9Da'); background-size: cover; background-position: center;"></div>
+</td>
+<td class="p-4">
+<div class="font-headline-sm text-[16px] leading-tight text-on-surface truncate">Tabuleiro Marchetaria Rosé</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant sm:hidden mt-1 truncate">TAB-MAR-R50</div>
+</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden sm:table-cell truncate">TAB-MAR-R50</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden md:table-cell truncate">Profissional</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">R$ 890,00</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">5 un</td>
+<td class="p-4 text-center">
+<span class="inline-block px-2 py-1 rounded bg-tertiary/10 text-tertiary font-label-caps text-[10px]">ATIVO</span>
+</td>
+<td class="p-4 text-center text-on-surface-variant">
+<button class="hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</td>
+</tr>
+<!-- Standard Row 2 -->
+<tr class="hover:bg-surface-variant transition-colors cursor-pointer border-l-2 border-transparent">
+<td class="p-4 text-center">
+<input class="rounded border-outline-variant bg-surface text-tertiary focus:ring-tertiary" type="checkbox"/>
+</td>
+<td class="p-4">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container overflow-hidden" data-alt="A sleek modern analog chess clock with a dark wooden casing and brass buttons, set against a dark grey stone background. The lighting is moody and focused on the intricate clock face and the metallic sheen of the push mechanisms." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD-v5koqBy4c_AYx7-Cbx8wk3uZ-ugHxaIoXHwafaMzu4qMjdlwbO6zhotuv6rR6DvwDkn5gVH6gNhTomo7G4nQ8ZTKjXsgKrrsPWmnZAvI73Wk5M6hC5EOFHF_upkctnuReQfJqend3jyZYj8nS0nRXNUP55TQyObhVCIi62KaD3hAmfpY3-n_kY4Hx6l_ooyAwDJ_J33cGsvYwtteMENOonjD4ypyJD3ny-pNLtuMAfyeOa-jRz-T'); background-size: cover; background-position: center;"></div>
+</td>
+<td class="p-4">
+<div class="font-headline-sm text-[16px] leading-tight text-on-surface truncate">Relógio Analógico Garde</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant sm:hidden mt-1 truncate">REL-GAR-01</div>
+</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden sm:table-cell truncate">REL-GAR-01</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden md:table-cell truncate">Acessório</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">R$ 1.550,00</td>
+<td class="p-4 font-body-sm text-body-sm text-error text-right">0 un</td>
+<td class="p-4 text-center">
+<span class="inline-block px-2 py-1 rounded bg-error/10 text-error font-label-caps text-[10px]">ESGOTADO</span>
+</td>
+<td class="p-4 text-center text-on-surface-variant">
+<button class="hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</td>
+</tr>
+<!-- Standard Row 3 -->
+<tr class="hover:bg-surface-variant transition-colors cursor-pointer border-l-2 border-transparent bg-tertiary/5">
+<td class="p-4 text-center">
+<input checked="" class="rounded border-outline-variant bg-surface text-tertiary focus:ring-tertiary" type="checkbox"/>
+</td>
+<td class="p-4">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">image</span>
+</div>
+</td>
+<td class="p-4">
+<div class="font-headline-sm text-[16px] leading-tight text-on-surface truncate">Kit Peças Dubrovnik</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant sm:hidden mt-1 truncate">SKU-DUB-50</div>
+</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden sm:table-cell truncate">SKU-DUB-50</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface-variant hidden md:table-cell truncate">Histórico</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">-</td>
+<td class="p-4 font-body-sm text-body-sm text-on-surface text-right">-</td>
+<td class="p-4 text-center">
+<span class="inline-block px-2 py-1 rounded bg-surface-container-high text-on-surface-variant font-label-caps text-[10px]">RASCUNHO</span>
+</td>
+<td class="p-4 text-center text-on-surface-variant">
+<button class="hover:text-on-surface"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface flex items-center justify-between shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Mostrando 1-10 de 45 produtos</span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-variant disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-surface-variant text-on-surface font-body-sm text-body-sm">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface hover:bg-surface-variant font-body-sm text-body-sm">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface hover:bg-surface-variant font-body-sm text-body-sm">3</button>
+<span class="w-8 h-8 flex items-center justify-center text-on-surface-variant font-body-sm text-body-sm">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Pane: Detail View -->
+<div class="w-full lg:w-[320px] bg-surface-container-lowest h-full overflow-y-auto shrink-0 flex flex-col hidden lg:flex border-l border-outline-variant">
+<!-- Detail Header Image -->
+<div class="relative w-full h-[240px] border-b border-outline-variant bg-surface-container shrink-0">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A macro shot of a meticulously carved wooden chess knight piece in Staunton style resting on a dark marble surface. The lighting is dramatic, warm side light emphasizing the deep walnut texture and sharp craftsmanship against a pure black background. Editorial luxury product photography style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB74hg7VqAxz91DQsi4Ie8bXfIr9ep3JY5VG7clk1CtsGu5O9TfvuZroqra5qbqL4nUgDcnHquTtH1Dv2URv5zhoFH5qx2BPz3F-GtRIHglSpt4hkgCUowozM5c4pUFs3c8-xpismG-aWqjL85C1ojtNR_--J7FYZwk44-Mua6-M7yS4dcFyMlhKa1IA3jL1kZvoDCEo7RXqVMQtjo9E-iznxBLq60bG9SeT-nTyI8drGISdFoRnchX')"></div>
+<div class="absolute top-4 right-4 flex gap-2">
+<span class="px-2 py-1 rounded bg-surface/80 backdrop-blur text-tertiary font-label-caps text-[10px] border border-outline-variant">ATIVO</span>
+</div>
+</div>
+<!-- Detail Content -->
+<div class="p-6 flex-1 flex flex-col gap-6">
+<!-- Title & Basic Info -->
+<div>
+<h2 class="font-headline-md text-headline-sm text-on-surface mb-1">Conjunto Staunton 1849</h2>
+<p class="font-body-md text-body-sm text-on-surface-variant mb-4">SKU: SKU-ST49-W</p>
+<div class="flex flex-col gap-2">
+<button class="w-full bg-tertiary text-on-tertiary font-label-caps text-label-caps px-4 py-2 rounded flex items-center justify-center gap-2 hover:bg-tertiary/90 transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                                EDITAR
+                            </button>
+<button class="w-full bg-surface-container border border-outline-variant text-on-surface font-label-caps text-label-caps px-4 py-2 rounded flex items-center justify-center gap-2 hover:border-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+                                VER NA LOJA
+                            </button>
+</div>
+</div>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface p-3 rounded border border-outline-variant flex flex-col">
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1">PREÇO DE VENDA</span>
+<span class="font-headline-sm text-[16px] text-on-surface">R$ 1.250,00</span>
+</div>
+<div class="bg-surface p-3 rounded border border-outline-variant flex flex-col">
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1">CUSTO</span>
+<span class="font-headline-sm text-[16px] text-on-surface-variant">R$ 540,00</span>
+</div>
+<div class="bg-surface p-3 rounded border border-outline-variant flex flex-col">
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1">MARGEM</span>
+<span class="font-headline-sm text-[16px] text-tertiary">56.8%</span>
+</div>
+<div class="bg-surface p-3 rounded border border-outline-variant flex flex-col">
+<span class="font-label-caps text-[10px] text-on-surface-variant mb-1">ESTOQUE</span>
+<span class="font-headline-sm text-[16px] text-on-surface">12 un.</span>
+</div>
+</div>
+<!-- Composition List -->
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-3 border-b border-outline-variant pb-2">COMPOSIÇÃO</h3>
+<ul class="space-y-3">
+<li class="flex items-center gap-3">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container shrink-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDUerRgcfDWu6TGwdMBYcHZrFFz5qPD9m0EvH11AqGqhk5XWOoVWQHqJjiqFBevi901RM-RUmJfmudBvcB-pITKdL5P62Z5tZOCyPiDfFEuef4aatPVbyMQ_fOo6xWKjbzR0xKjB_4ZsVXyDNtRk4dIzDigNJ3IrKuAypSP7zygDx8nHYbnPYPO-5zSC_aDrSCyPErhOZKdK9LWz94v0FkEGSLm61UZZ6s_aQrp_gC4uwNM3Xq-aZ2T')"></div>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">Peças Staunton Ébano</p>
+<p class="font-body-sm text-[12px] text-on-surface-variant truncate">PEC-EB-34</p>
+</div>
+<span class="font-body-sm text-[12px] text-on-surface-variant shrink-0">1x</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container shrink-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_FsU2rnbT8P6fsxrs7hgnTgFBcbsR9ZXbx44rGvkoDYnYFF05XkahzKah_KSTFMAgh3QNUOAKjmU2kIbW2bewrzkJ57dWTGCoppcZxWtbn_naoUn4ALU4r6n5bAN4sB5VPdprHo_RgRe2m6s1MCPqYGETpUnaa0XXddw2ku4-3j8-hpIxCCZDOdU0GL3QrAUpMh11IduNFyXhfLBXkllf2A1YxSl56FFevKwWwA0apxIrrzNce9Da')"></div>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">Tabuleiro Marchetaria Rosé</p>
+<p class="font-body-sm text-[12px] text-on-surface-variant truncate">TAB-MAR-R50</p>
+</div>
+<span class="font-body-sm text-[12px] text-on-surface-variant shrink-0">1x</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-10 h-10 rounded border border-outline-variant bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">inventory_2</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface font-medium truncate">Caixa Premium Veludo</p>
+<p class="font-body-sm text-[12px] text-on-surface-variant truncate">CX-VEL-01</p>
+</div>
+<span class="font-body-sm text-[12px] text-on-surface-variant shrink-0">1x</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

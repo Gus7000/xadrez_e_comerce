@@ -5,19 +5,17 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
   Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { Fabricante } from '../../../models/fabricante.model';
 import { FabricanteService } from '../../../services/fabricante.service';
 
 @Component({
   selector: 'app-fabricante-form',
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatCardModule, MatToolbarModule, MatIconModule],
+    MatIconModule],
   templateUrl: './fabricante-form.html',
   styleUrl: './fabricante-form.css',
 })
@@ -61,7 +59,7 @@ export class FabricanteForm implements OnInit {
       this.fabricanteService.create(fabricante).subscribe({
         next: () => {
           this.exibirMensagem('Fabricante cadastrado com sucesso.');
-          this.router.navigateByUrl('/fabricantes');
+          this.router.navigateByUrl('/admin/auxiliares/fabricantes');
         },
         error: (erro: HttpErrorResponse) => this.tratarErro(erro, 'Erro ao cadastrar o fabricante.')
       });
@@ -69,7 +67,7 @@ export class FabricanteForm implements OnInit {
       this.fabricanteService.update(fabricante).subscribe({
         next: () => {
           this.exibirMensagem('Fabricante atualizado com sucesso.');
-          this.router.navigateByUrl('/fabricantes');
+          this.router.navigateByUrl('/admin/auxiliares/fabricantes');
         },
         error: (erro: HttpErrorResponse) => this.tratarErro(erro, 'Erro ao atualizar o fabricante.')
       });

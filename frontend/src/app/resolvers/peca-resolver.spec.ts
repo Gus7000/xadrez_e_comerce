@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ResolveFn } from '@angular/router';
+import { Peca } from '../models/peca';
 import { pecaResolver } from './peca-resolver';
 
 describe('pecaResolver', () => {
-  const executeResolver: ResolveFn<boolean> = (...resolverParameters) =>
+  const executeResolver: ResolveFn<Peca> = (...resolverParameters) =>
     TestBed.runInInjectionContext(() => pecaResolver(...resolverParameters));
 
   beforeEach(() => {

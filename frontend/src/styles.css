@@ -1,3 +1,100 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globais da área administrativa (Gambito Store).
+   Tokens com prefixo --gb- seguem o protótipo do Stitch ("Walnut & Paper"). */
+:root {
+  --gb-walnut: #322214;
+  --gb-walnut-hover: #3e2c1c;
+  --gb-on-walnut: #f5f0e6;
+  --gb-on-walnut-muted: #c9b8a6;
+  --gb-paper: #fcf9f8;
+  --gb-surface: #ffffff;
+  --gb-surface-low: #faf2ef;
+  --gb-surface-high: #f4ecea;
+  --gb-line: #d2c4bb;
+  --gb-ink: #1b1c1c;
+  --gb-ink-2: #4e453e;
+  --gb-muted: #80756d;
+  --gb-brass: #775a19;
+  --gb-brass-soft: #ddc1ab;
+  --gb-onyx: #1a2730;
+  --gb-ok: #2e6b3a;
+  --gb-warn: #8a5a00;
+  --gb-danger: #ba1a1a;
+  --gb-info: #2f5d8a;
+  --gb-serif: 'EB Garamond', Georgia, serif;
+  --gb-sans: 'Hanken Grotesk', Roboto, 'Helvetica Neue', sans-serif;
+}
+
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; font-family: var(--gb-sans); }
+
+/* ---------- Página ---------- */
+.gb-page { padding: 32px 40px 48px; max-width: 1440px; }
+.gb-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.gb-title { font-family: var(--gb-serif); font-weight: 500; font-size: 34px; line-height: 1.15; margin: 0; color: var(--gb-ink); }
+.gb-subtitle { margin: 6px 0 0; color: var(--gb-ink-2); font-size: 15px; }
+.gb-caps { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gb-ink-2); }
+.gb-serif { font-family: var(--gb-serif); }
+.gb-muted { color: var(--gb-muted); }
+.gb-spacer { flex: 1 1 auto; }
+.gb-mono { font-variant-numeric: tabular-nums; }
+
+/* ---------- Cartões ---------- */
+.gb-card { background: var(--gb-surface); border: 1px solid var(--gb-line); border-radius: 4px; }
+.gb-card-pad { padding: 24px; }
+.gb-card-title { font-family: var(--gb-serif); font-size: 22px; font-weight: 500; margin: 0 0 16px; }
+.gb-card-accent { border-left: 4px solid var(--gb-brass); }
+
+/* ---------- Barra de filtros ---------- */
+.gb-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--gb-line); }
+.gb-toolbar .gb-search { min-width: 320px; }
+
+/* ---------- Tabelas ---------- */
+.gb-table-wrap { overflow-x: auto; }
+table.gb-table { width: 100%; background: transparent; }
+table.gb-table th.mat-mdc-header-cell { background: var(--gb-surface-high); color: var(--gb-ink-2); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+table.gb-table td.mat-mdc-cell { color: var(--gb-ink); }
+table.gb-table tr.mat-mdc-row:hover td { background: var(--gb-surface-low); }
+table.gb-table .gb-col-actions { width: 1%; white-space: nowrap; text-align: right; }
+table.gb-table .gb-num { text-align: right; font-variant-numeric: tabular-nums; }
+.gb-empty-row td { padding: 24px 16px; color: var(--gb-muted); }
+.gb-table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 20px; border-top: 1px solid var(--gb-line); color: var(--gb-ink-2); }
+
+/* ---------- Chips de status (fundo 15%, texto 100%, sempre com rótulo) ---------- */
+.gb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
+.gb-chip-neutral { background: #ece5e1; color: var(--gb-ink-2); border-color: var(--gb-line); }
+.gb-chip-ok { background: rgba(46, 107, 58, .15); color: var(--gb-ok); }
+.gb-chip-warn { background: rgba(138, 90, 0, .15); color: var(--gb-warn); }
+.gb-chip-danger { background: rgba(186, 26, 26, .12); color: var(--gb-danger); }
+.gb-chip-info { background: rgba(47, 93, 138, .14); color: var(--gb-info); }
+.gb-chip-brass { background: rgba(119, 90, 25, .14); color: var(--gb-brass); }
+
+/* ---------- Botões ---------- */
+.gb-btn-ink.mat-mdc-unelevated-button { --mat-button-filled-container-color: var(--gb-onyx); --mat-button-filled-label-text-color: #fff; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.gb-btn-danger.mat-mdc-icon-button { color: var(--gb-danger); }
+
+/* ---------- Formulários ---------- */
+.gb-form-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 16px; row-gap: 4px; }
+.gb-col-12 { grid-column: span 12; } .gb-col-8 { grid-column: span 8; } .gb-col-6 { grid-column: span 6; }
+.gb-col-4 { grid-column: span 4; } .gb-col-3 { grid-column: span 3; }
+.gb-form-grid .mat-mdc-form-field { width: 100%; }
+.gb-actions-bar { display: flex; gap: 12px; justify-content: flex-end; align-items: center; padding-top: 8px; }
+.gb-sticky-actions { position: sticky; bottom: 0; z-index: 2; background: var(--gb-surface); border-top: 1px solid var(--gb-line); padding: 12px 40px; display: flex; gap: 12px; justify-content: flex-end; margin: 24px -40px -48px; }
+
+/* ---------- Layout em duas colunas (lista + painel) ---------- */
+.gb-split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+
+/* ---------- Abas de navegação ---------- */
+.gb-tabs.mat-mdc-tab-nav-bar { --mat-tab-active-indicator-color: var(--gb-brass); --mat-tab-active-label-text-color: var(--gb-ink); --mat-tab-inactive-label-text-color: var(--gb-ink-2); margin-bottom: 24px; border-bottom: 1px solid var(--gb-line); }
+.gb-tabs .mdc-tab__text-label { letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .gb-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .gb-page { padding: 20px 16px 32px; }
+  .gb-sticky-actions { margin: 24px -16px -32px; padding: 12px 16px; }
+  .gb-col-8, .gb-col-6, .gb-col-4, .gb-col-3 { grid-column: span 12; }
+}
+
+/* Gaveta lateral (MatDialog posicionado à direita) */
+.gb-drawer .mat-mdc-dialog-surface { border-radius: 0; }

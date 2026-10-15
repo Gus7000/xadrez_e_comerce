@@ -1,16 +1,14 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { CORES_PECA, CorPeca } from '../../../models/cor-peca.model';
 import { Material } from '../../../models/material.model';
 import { Peca } from '../../../models/peca';
@@ -23,7 +21,7 @@ import { TipoPecaService } from '../../../services/tipo-peca.service';
 @Component({
   selector: 'app-peca-form',
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
-    MatCardModule, MatToolbarModule, MatIconModule],
+    MatIconModule],
   styleUrl: './peca-form.css',
   templateUrl: './peca-form.html',
 })
@@ -31,8 +29,9 @@ export class PecaForm implements OnInit {
 
   formGroup: FormGroup;
   cores: CorPeca[] = CORES_PECA;
-  tipos: TipoPeca[] = [];
-  materiais: Material[] = [];
+  // signals: a aplicação é zoneless, então as listas precisam notificar o template
+  tipos = signal<TipoPeca[]>([]);
+  materiais = signal<Material[]>([]);
 
   constructor(private formBuilder: FormBuilder,
               private pecaService: PecaService,
@@ -57,7 +56,7 @@ export class PecaForm implements OnInit {
   ngOnInit(): void {
     this.materialService.findAll().subscribe({
       next: (materiais) => {
-        this.materiais = materiais;
+        this.materiais.set(materiais);
 
         const peca: Peca = this.activatedRoute.snapshot.data['peca'];
         if (peca) {
@@ -76,7 +75,7 @@ export class PecaForm implements OnInit {
 
     this.tipoPecaService.findAll().subscribe({
       next: (tipos) => {
-        this.tipos = tipos;
+        this.tipos.set(tipos);
 
         const peca: Peca = this.activatedRoute.snapshot.data['peca'];
         if (peca) {
@@ -114,7 +113,7 @@ export class PecaForm implements OnInit {
       this.pecaService.create(pecaRequest).subscribe({
         next: () => {
           this.exibirMensagem('Peça cadastrada com sucesso.');
-          this.router.navigateByUrl('/pecas');
+          this.router.navigateByUrl('/admin/componentes/pecas');
         },
         error: (erro: HttpErrorResponse) => this.tratarErro(erro, 'Erro ao cadastrar a peça.')
       });
@@ -125,7 +124,7 @@ export class PecaForm implements OnInit {
       id: valores.id,
       cor: this.getCorNomeById(Number(valores.corId)),
       tipo: this.getTipoNomeById(Number(valores.tipoId)),
-      material: this.materiais.find((m) => m.id === Number(valores.materialId)) ?? { id: Number(valores.materialId), nome: '' },
+      material: this.materiais().find((m) => m.id === Number(valores.materialId)) ?? { id: Number(valores.materialId), nome: '' },
       diametroCm: Number(valores.diametroCm),
       alturaCm: Number(valores.alturaCm)
     };
@@ -133,7 +132,7 @@ export class PecaForm implements OnInit {
     this.pecaService.update(pecaAtualizada).subscribe({
       next: () => {
         this.exibirMensagem('Peça atualizada com sucesso.');
-        this.router.navigateByUrl('/pecas');
+        this.router.navigateByUrl('/admin/componentes/pecas');
       },
       error: (erro: HttpErrorResponse) => this.tratarErro(erro, 'Erro ao atualizar a peça.')
     });
@@ -152,7 +151,7 @@ export class PecaForm implements OnInit {
       return null;
     }
 
-    return this.tipos.find((tipo) => tipo.nome.toLowerCase() === nome.trim().toLowerCase())?.id ?? null;
+    return this.tipos().find((tipo) => tipo.nome.toLowerCase() === nome.trim().toLowerCase())?.id ?? null;
   }
 
   private getCorNomeById(id: number): string {
@@ -160,7 +159,7 @@ export class PecaForm implements OnInit {
   }
 
   private getTipoNomeById(id: number): string {
-    return this.tipos.find((tipo) => tipo.id === id)?.nome ?? '';
+    return this.tipos().find((tipo) => tipo.id === id)?.nome ?? '';
   }
 
   voltar(): void {
@@ -203,7 +202,7 @@ export class PecaForm implements OnInit {
   }
 
   private getNomeTipo(id: number): string {
-    return this.tipos.find((tipo) => tipo.id === id)?.nome ?? 'Peao';
+    return this.tipos().find((tipo) => tipo.id === id)?.nome ?? 'Peao';
   }
 
   tratarErro(erro: HttpErrorResponse, mensagemPadrao: string): void {

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gambito Store - Admin Pedidos Kanban</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&amp;family=Hanken+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "on-secondary-fixed": "#221a14",
+                "surface-bright": "#fff8f5",
+                "on-error-container": "#93000a",
+                "background": "#fff8f5",
+                "surface-dim": "#e0d9d6",
+                "secondary-container": "#ecddd2",
+                "primary": "#1b0d03",
+                "primary-fixed": "#faddc6",
+                "error": "#ba1a1a",
+                "surface-tint": "#705a48",
+                "on-primary-container": "#a08874",
+                "surface-container-low": "#faf2ef",
+                "secondary-fixed-dim": "#d3c4b9",
+                "surface-variant": "#e8e1de",
+                "on-tertiary-fixed-variant": "#3b4852",
+                "primary-container": "#322213",
+                "inverse-surface": "#33302e",
+                "secondary": "#675c54",
+                "inverse-primary": "#ddc1ab",
+                "on-surface-variant": "#4e453e",
+                "on-secondary-fixed-variant": "#4f453d",
+                "on-background": "#1B1C1C",
+                "on-surface": "#1B1C1C",
+                "on-secondary-container": "#6c6158",
+                "inverse-on-surface": "#f7efec",
+                "tertiary": "#05121a",
+                "on-tertiary": "#ffffff",
+                "error-container": "#ffdad6",
+                "on-primary-fixed": "#27180a",
+                "on-tertiary-fixed": "#101d26",
+                "on-tertiary-container": "#818e99",
+                "tertiary-fixed": "#d6e4f1",
+                "on-error": "#ffffff",
+                "tertiary-fixed-dim": "#bac8d4",
+                "secondary-fixed": "#efe0d5",
+                "outline-variant": "#D2C4BB",
+                "tertiary-container": "#1a2730",
+                "outline": "#80756d",
+                "surface": "#FCF9F8",
+                "surface-container-highest": "#e8e1de",
+                "surface-container-high": "#eee7e4",
+                "on-primary-fixed-variant": "#564332",
+                "primary-fixed-dim": "#ddc1ab",
+                "surface-container": "#f4ecea",
+                "on-secondary": "#ffffff",
+                "surface-container-lowest": "#ffffff",
+                "on-primary": "#ffffff",
+                "brand-dark": "#322214",
+                "brand-brass": "#775A19",
+                "brand-brass-light": "#FFF9EB",
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "margin": "24px",
+                "base": "8px",
+                "xs": "4px",
+                "sm": "8px",
+                "gutter": "16px",
+                "md": "16px",
+                "lg": "24px",
+                "xl": "32px"
+        },
+        "fontFamily": {
+                "headline-md": [
+                        "Eb Garamond"
+                ],
+                "body-lg": [
+                        "Hanken Grotesk"
+                ],
+                "label-md": [
+                        "Hanken Grotesk"
+                ],
+                "body-md": [
+                        "Hanken Grotesk"
+                ],
+                "headline-lg": [
+                        "Eb Garamond"
+                ]
+        },
+        "fontSize": {
+                "headline-md": [
+                        "24px",
+                        {
+                                "lineHeight": "1.3",
+                                "fontWeight": "500"
+                        }
+                ],
+                "body-lg": [
+                        "18px",
+                        {
+                                "lineHeight": "1.6",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-md": [
+                        "14px",
+                        {
+                                "lineHeight": "1.4",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "1.5",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "1.2",
+                                "fontWeight": "500"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        .kanban-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #d6d3d1 transparent;
+        }
+        .kanban-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .kanban-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .kanban-scroll::-webkit-scrollbar-thumb {
+            background-color: #d6d3d1;
+            border-radius: 4px;
+        }
+        .drag-card {
+            transform: rotate(3deg) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            cursor: grabbing;
+        }
+        .drop-zone {
+            border: 2px dashed #a8a29e;
+            background: rgba(245, 245, 244, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md h-screen flex antialiased overflow-hidden">
+<!-- Persistent Sidebar -->
+<aside class="w-64 bg-brand-dark text-[#F7F3EA] flex flex-col hidden md:flex shrink-0 h-full">
+<div class="h-24 flex flex-col justify-center px-6">
+<span class="font-headline-lg text-[28px] text-brand-brass leading-none tracking-wide">GAMBITO</span>
+<span class="font-label-md text-[10px] text-[#A69B91] tracking-widest mt-1 uppercase">Painel Administrativo</span>
+</div>
+<nav class="flex-1 py-6 px-4 flex flex-col gap-2 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-[15px]">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="inventory_2">inventory_2</span>
+<span class="font-body-md text-[15px]">Produtos</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 bg-[#2A1D11] text-brand-brass font-medium border-l-4 border-brand-brass -ml-4 pl-6" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="shopping_bag">shopping_bag</span>
+<span class="font-body-md text-[15px]">Pedidos</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="local_activity">local_activity</span>
+<span class="font-body-md text-[15px]">Cupons</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="group">group</span>
+<span class="font-body-md text-[15px]">Usuários</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="library_add">library_add</span>
+<span class="font-body-md text-[15px]">Cadastros auxiliares</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span class="font-body-md text-[15px]">Configurações</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="help">help</span>
+<span class="font-body-md text-[15px]">Suporte</span>
+</a>
+</nav>
+<div class="p-4 mt-auto">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-[#D2C4BB] hover:text-white hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="logout">logout</span>
+<span class="font-body-md text-[15px]">Sair</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface h-full">
+<div class="max-w-[1440px] w-full mx-auto flex flex-col h-full">
+<!-- Top Bar Breadcrumb -->
+<header class="h-16 flex items-center px-8 shrink-0">
+<div class="flex items-center gap-2 text-stone-500 font-body-sm">
+<span>Admin</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-medium">Pedidos</span>
+</div>
+<div class="ml-auto flex items-center gap-6">
+<!-- Search ⌘K -->
+<div class="relative hidden sm:flex items-center">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px]">search</span>
+<input class="w-64 bg-white border border-outline-variant rounded-full pl-9 pr-12 py-1.5 font-body-md text-[14px] focus:border-brand-brass focus:ring-1 focus:ring-brand-brass outline-none text-on-surface" placeholder="Buscar..." type="text"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 font-label-md text-[10px] border border-outline-variant rounded px-1.5 py-0.5">⌘K</span>
+</div>
+<button class="material-symbols-outlined text-stone-500 hover:text-on-surface transition-colors">notifications</button>
+<img class="w-8 h-8 rounded-full object-cover ring-2 ring-white" data-alt="Admin avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf6T1RttlVbJXN8_os_OoTGfocPBaYc2BNaP5fFhI3B_GqamYdG9_49kG5picgnRBExRs5jEC-jHRx0FiOXj6sPcJle2H9FBNXytMM076NsuikrNmnXocZiWqujsLexb6a0ZQcGN9lOTVQamqEJv-0e3gFA7O1xXtj8t6uSrp0ykRFrNFuwrliTeyD7g577jF6iH2PwRphSTWTr7lRKUCdhXzwhrUe1AOFMZGJVD6zcTmzOd4odJfp"/>
+</div>
+</header>
+<!-- Toolbar -->
+<div class="px-8 py-4 flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between shrink-0">
+<div class="flex items-center gap-4 flex-wrap">
+<!-- Date Picker Mock -->
+<div class="flex items-center gap-2 px-3 py-1.5 border border-outline-variant rounded bg-white shadow-sm cursor-pointer hover:border-brand-brass transition-colors">
+<span class="material-symbols-outlined text-[18px] text-stone-500">calendar_today</span>
+<span class="font-body-md text-[14px] text-on-surface">Últimos 7 dias</span>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-2">
+<button class="px-4 py-1.5 bg-white border border-outline-variant rounded-full font-label-md text-[12px] text-stone-600 hover:border-brand-brass hover:text-brand-brass transition-colors shadow-sm">PIX</button>
+<button class="px-4 py-1.5 bg-brand-brass-light text-brand-brass border border-brand-brass rounded-full font-label-md text-[12px] transition-colors shadow-sm">CARTÃO</button>
+<button class="px-4 py-1.5 bg-white border border-outline-variant rounded-full font-label-md text-[12px] text-stone-600 hover:border-brand-brass hover:text-brand-brass transition-colors shadow-sm">BOLETO</button>
+</div>
+</div>
+<div class="flex items-center gap-4 w-full lg:w-auto">
+<!-- Search -->
+<div class="relative flex-1 lg:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px]">search</span>
+<input class="w-full bg-white border border-outline-variant rounded pl-9 pr-3 py-1.5 font-body-md text-[14px] focus:border-brand-brass focus:ring-1 focus:ring-brand-brass outline-none text-on-surface shadow-sm" placeholder="Buscar pedido..." type="text"/>
+</div>
+<!-- Toggle -->
+<div class="flex bg-white border border-outline-variant rounded p-0.5 shadow-sm">
+<button class="p-1 rounded bg-stone-100 text-on-surface shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">view_kanban</span>
+</button>
+<button class="p-1 rounded text-stone-500 hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[20px]">list</span>
+</button>
+</div>
+<!-- Export -->
+<button class="hidden sm:flex items-center gap-2 px-4 py-1.5 border border-brand-brass text-brand-brass rounded font-label-md text-[12px] hover:bg-brand-brass-light transition-colors bg-white shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                    EXPORTAR CSV
+                </button>
+</div>
+</div>
+<!-- Kanban Board -->
+<div class="flex-1 p-8 pt-4 overflow-hidden flex flex-col">
+<div class="flex-1 flex items-start gap-6 w-full h-full">
+<!-- Pendente Column -->
+<div class="flex-1 flex flex-col min-w-0 h-full">
+<div class="flex items-center justify-between mb-4 px-1 shrink-0">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-amber-500"></div>
+<h3 class="font-headline-md text-[18px] text-on-surface">Pendente</h3>
+<span class="bg-stone-200 text-stone-600 px-2 py-0.5 rounded font-label-md text-[11px]">12</span>
+</div>
+<span class="font-body-md text-[14px] text-stone-500">R$ 8.400</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-scroll pr-2 pb-4 flex flex-col gap-3">
+<!-- Card 1 -->
+<div class="bg-white border-l-4 border-l-amber-500 rounded p-4 shadow-sm border-t border-r border-b border-outline-variant cursor-grab hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<span class="font-label-md text-[12px] text-stone-500">#GS-2026-089</span>
+<span class="font-body-md text-[12px] text-stone-400">há 2 dias</span>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Close up headshot of a mature chess player with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQUuZ-zh3Y1Zdb-QUJbK8CnetK4ZpBAumCKIxPzhn7O-j-iP5LbTFl_Bb5rtDilbw_N_8qzLAspfJT226DBCioPOEmsa-aQL9eoHbVI6dpTLEIabv9PkWzDjytY-o1r1pcr69gCvOI06sRqadqDG2Q8OrgyqPB02bx5fG6q3adapHJPBIpsuYXi_IrUDMeyiV_gzWa_dCXtT78Er87Kn6xXEAOfAruhtqdDt3j0i746kn1FCqRyYZi"/>
+<span class="font-body-md text-[15px] text-on-surface font-medium truncate">Carlos F.</span>
+</div>
+<div class="flex gap-2 mb-4">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant" data-alt="Knight piece" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWe5E4nLAMCAYE287grH2d3o1rXEHEdVH4ddfDQHYRWnhhSMP6vcKziYPyCTDvoLGQpt1k_75elhW75eS38Bs0BlR1vg-tvdFlYci9rgfNr7kxy-lASlffMbhsn-qnfzDd2wh6LtkEPTvHlKl2f9t2GArVjHcTEjZDYM1nOYRyJcp9CrnEVOR5Xjbg1TCEZgIpjiq-NyV-jq3T55GADxBzAIzgoAuu0WhKijOl3hBIhY7ibLa59-DP"/>
+<img class="w-10 h-10 rounded object-cover border border-outline-variant" data-alt="Chess board" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmlnBv1i3BnHF2RyN5gAcGg-Y_0hpGGyLArIBMOxy5CkzuivjcoDNntE9tTPFsOZUoidV36Dy-VjtAGrsHqnvmI0DPbJalvkbNfCIKdpvhAkgvIHCsREHoeiMWKFz3ipFukX9VQSpLzH4e7wvs1cDJbTIWZ1mP-g76V23__v65B6XhNi-i-IGuVcdIVNcAbuBY37Hgg8CJrGfPhFPOAvr0Z0Dq-ztsRUcbhtmC7rT2r-XvqLObFLfu"/>
+<div class="w-10 h-10 rounded bg-surface flex items-center justify-center font-body-md text-[13px] text-stone-600 border border-outline-variant">+1</div>
+</div>
+<div class="flex justify-between items-center border-t border-stone-100 pt-3">
+<span class="font-headline-md text-[16px] text-brand-brass">R$ 1.250</span>
+<span class="material-symbols-outlined text-stone-400 text-[20px]" title="Cartão">credit_card</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white border-l-4 border-l-amber-500 rounded p-4 shadow-sm border-t border-r border-b border-outline-variant cursor-grab hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<span class="font-label-md text-[12px] text-stone-500">#GS-2026-090</span>
+<span class="font-body-md text-[12px] text-stone-400">há 1 dia</span>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center font-label-md text-[11px]">PL</div>
+<span class="font-body-md text-[15px] text-on-surface font-medium truncate">Pedro L.</span>
+</div>
+<div class="flex gap-2 mb-4">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant" data-alt="Chess set box" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhO5bouHVMNiX81DIcRFv9MvijllFu0dAPE-RcRAcp0Jv76SP9rcjGEoWHJCQ48nlN1Q-rBZcBEmqsfIsEVRbBupIL74gKNYymqCNIC0PC85Fm61JLo_OZLBCeZ-yznraPMxGcbMQ2wkCMta64e94zvnDY7MMO06PLvEF8k4H-deRSaaHUwZMWkf2J6b5hkaEp1KvB81vsgkstRm2d2gasS4Vs8UTaocFSi4Zfkpo7D1Yq511B7qW9"/>
+</div>
+<div class="flex justify-between items-center border-t border-stone-100 pt-3">
+<span class="font-headline-md text-[16px] text-brand-brass">R$ 890</span>
+<span class="material-symbols-outlined text-stone-400 text-[20px]" title="PIX">qr_code_2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Confirmado Column -->
+<div class="flex-1 flex flex-col min-w-0 h-full">
+<div class="flex items-center justify-between mb-4 px-1 shrink-0">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+<h3 class="font-headline-md text-[18px] text-on-surface">Confirmado</h3>
+<span class="bg-stone-200 text-stone-600 px-2 py-0.5 rounded font-label-md text-[11px]">5</span>
+</div>
+<span class="font-body-md text-[14px] text-stone-500">R$ 3.100</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-scroll pr-2 pb-4 flex flex-col gap-3">
+<!-- Card 3 -->
+<div class="bg-white border-l-4 border-l-emerald-500 rounded p-4 shadow-sm border-t border-r border-b border-outline-variant cursor-grab hover:shadow-md transition-shadow">
+<div class="flex justify-between items-start mb-3">
+<span class="font-label-md text-[12px] text-stone-500">#GS-2026-092</span>
+<span class="font-body-md text-[12px] text-stone-400">há 5 horas</span>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-brand-brass-light text-brand-brass flex items-center justify-center font-label-md text-[11px]">MT</div>
+<span class="font-body-md text-[15px] text-on-surface font-medium truncate">Mariana T.</span>
+</div>
+<div class="flex gap-2 mb-4">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant" data-alt="Vintage chess clock" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhO5bouHVMNiX81DIcRFv9MvijllFu0dAPE-RcRAcp0Jv76SP9rcjGEoWHJCQ48nlN1Q-rBZcBEmqsfIsEVRbBupIL74gKNYymqCNIC0PC85Fm61JLo_OZLBCeZ-yznraPMxGcbMQ2wkCMta64e94zvnDY7MMO06PLvEF8k4H-deRSaaHUwZMWkf2J6b5hkaEp1KvB81vsgkstRm2d2gasS4Vs8UTaocFSi4Zfkpo7D1Yq511B7qW9"/>
+</div>
+<div class="flex justify-between items-center border-t border-stone-100 pt-3">
+<span class="font-headline-md text-[16px] text-brand-brass">R$ 450</span>
+<span class="material-symbols-outlined text-stone-400 text-[20px]" title="PIX">qr_code_2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Enviado Column (Active Drag) -->
+<div class="flex-1 flex flex-col min-w-0 h-full">
+<div class="flex items-center justify-between mb-4 px-1 shrink-0">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-blue-500"></div>
+<h3 class="font-headline-md text-[18px] text-on-surface">Enviado</h3>
+<span class="bg-stone-200 text-stone-600 px-2 py-0.5 rounded font-label-md text-[11px]">8</span>
+</div>
+<span class="font-body-md text-[14px] text-stone-500">R$ 6.200</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-scroll pr-2 pb-4 flex flex-col gap-3 relative">
+<!-- Dragging Card -->
+<div class="drag-card absolute top-2 left-0 right-2 bg-white border-l-4 border-l-blue-500 rounded p-4 border border-outline-variant">
+<div class="flex justify-between items-start mb-3">
+<span class="font-label-md text-[12px] text-stone-500">#GS-2026-085</span>
+<span class="font-body-md text-[12px] text-stone-400">há 1 dia</span>
+</div>
+<div class="flex items-center gap-3 mb-4">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Ricardo S." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzJac4MCD_nl_bdF7mlDJobbb7bHZR6x3xpmsjeoFRiCTVXL2tDGyoZAOA_FgF-jd33Ruso7G_g3Lb26bBZSwacU7zANPHYaXElGUIMGTa33W2nwj-DORCULZwVir1TINmNTsFd2C33najdKpmxJEEtp4qfunIK5-tijy8Dl2U-5cAWDy5ZJzeTIkjbPrGIxm-o4akfHNTGCep4gB7iffFbJtFwmzacgNp6S4LPx6Pk6DmwHQoOeZt"/>
+<span class="font-body-md text-[15px] text-on-surface font-medium truncate">Ricardo S.</span>
+</div>
+<div class="flex gap-2 mb-4">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant" data-alt="Ebony chess pieces" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgCc_wQDibNgmVnqUNOL3C80juKmQ6nfrboqtmrVvLrmMim4gcNJQNFmqFRRtoXhdBc7C-uNEW9b9zCF7dr2w9LYnL0-7d4tKbXm0SfQ_PI1uw4rSe1QdLaHKtkREd5h61pAT3XHTqZBLVGD7mqpnpE-MPVNducxquTsI5QLOoF4-ttsKwe2krnH0jc4PD5mp4vl8IfwjcOvMMUQ4ra_JL81g8ge4MXZpIj6qi1eUT_c6cMkU-BvLl"/>
+</div>
+<div class="flex justify-between items-center border-t border-stone-100 pt-3">
+<span class="font-headline-md text-[16px] text-brand-brass">R$ 890</span>
+<span class="material-symbols-outlined text-stone-400 text-[20px]" title="Cartão">credit_card</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Entregue Column -->
+<div class="flex-1 flex flex-col min-w-0 h-full">
+<div class="flex items-center justify-between mb-4 px-1 shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-stone-400"></div>
+<h3 class="font-headline-md text-[18px] text-on-surface">Entregue</h3>
+<span class="bg-stone-200 text-stone-600 px-2 py-0.5 rounded font-label-md text-[11px]">45</span>
+</div>
+<span class="font-body-md text-[14px] text-stone-500">R$ 24.500</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-scroll pr-2 pb-4 flex flex-col gap-3">
+<!-- Drop Placeholder -->
+<div class="drop-zone rounded-lg h-48 w-full flex items-center justify-center">
+<span class="text-stone-400 font-body-md text-[14px]">Soltar pedido aqui</span>
+</div>
+</div>
+</div>
+<!-- Cancelado Column -->
+<div class="flex-1 flex flex-col min-w-0 h-full">
+<div class="flex items-center justify-between mb-4 px-1 shrink-0 opacity-60">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-red-500"></div>
+<h3 class="font-headline-md text-[18px] text-on-surface">Cancelado</h3>
+<span class="bg-stone-200 text-stone-600 px-2 py-0.5 rounded font-label-md text-[11px]">2</span>
+</div>
+<span class="font-body-md text-[14px] text-stone-500">R$ 1.200</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-scroll pr-2 pb-4 flex flex-col gap-3">
+<!-- Empty state -->
+<div class="h-32 flex items-center justify-center border-2 border-dashed border-stone-200 rounded-lg bg-surface/50">
+<span class="text-stone-400 font-body-md text-[13px]">Sem pedidos recentes</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

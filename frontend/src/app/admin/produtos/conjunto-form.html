@@ -1,0 +1,120 @@
+<section class="gb-page">
+  <div class="gb-page-head">
+    <div>
+      <h1 class="gb-title">{{ id() ? 'Editar conjunto' : 'Montagem de conjunto' }}</h1>
+      <p class="gb-subtitle">Escolha os componentes; o custo e a margem são recalculados na hora.</p>
+    </div>
+  </div>
+
+  @if (erroStatus() !== null) {
+    <div class="gb-card"><app-estado-vazio [status]="erroStatus()" rota="/admin/kit-peca, /admin/tabuleiro, /admin/relogio" titulo="Erro ao carregar componentes" texto="Não foi possível carregar os componentes." /></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="layout">
+      <div class="coluna">
+        <article class="gb-card gb-card-pad gb-card-accent componente">
+          <span class="gb-caps rotulo">Kit de peças</span>
+          <mat-form-field appearance="outline">
+            <mat-label>Selecione o kit</mat-label>
+            <mat-select formControlName="kitPecaId">
+              @for (k of kits(); track k.id) { <mat-option [value]="k.id">{{ rotuloKit(k) }}</mat-option> }
+            </mat-select>
+            @if (form.controls.kitPecaId.hasError('required')) { <mat-error>O kit de peças é obrigatório.</mat-error> }
+            @if (form.controls.kitPecaId.hasError('apiError')) { <mat-error>{{ form.controls.kitPecaId.getError('apiError') }}</mat-error> }
+          </mat-form-field>
+          @if (kit(); as k) {
+            <p class="resumo">
+              @for (item of k.itens; track item.id; let last = $last) {
+                {{ item.quantidade }}× {{ item.peca.tipo }} {{ item.peca.cor }} ({{ item.peca.material.nome }}){{ last ? '' : ' · ' }}
+              }
+            </p>
+            <p class="custo">Custo <strong>{{ k.custoProducao | currency: 'BRL' }}</strong></p>
+          }
+        </article>
+
+        <article class="gb-card gb-card-pad gb-card-accent componente">
+          <span class="gb-caps rotulo">Tabuleiro</span>
+          <mat-form-field appearance="outline">
+            <mat-label>Selecione o tabuleiro</mat-label>
+            <mat-select formControlName="tabuleiroId">
+              @for (t of tabuleiros(); track t.id) { <mat-option [value]="t.id">{{ t.tamanho }} · {{ t.material?.nome }} · {{ t.fabricante?.nome }}</mat-option> }
+            </mat-select>
+            @if (form.controls.tabuleiroId.hasError('required')) { <mat-error>O tabuleiro é obrigatório.</mat-error> }
+          </mat-form-field>
+          @if (tabuleiro(); as t) { <p class="custo">Custo <strong>{{ t.custoProducao | currency: 'BRL' }}</strong></p> }
+        </article>
+
+        <article class="gb-card gb-card-pad componente" [class.gb-card-accent]="!form.controls.semRelogio.value" [class.opcional]="form.controls.semRelogio.value">
+          <span class="gb-caps rotulo">Relógio (opcional)</span>
+          <mat-form-field appearance="outline">
+            <mat-label>Selecione o relógio</mat-label>
+            <mat-select formControlName="relogioId">
+              <mat-option [value]="null">— Nenhum —</mat-option>
+              @for (r of relogios(); track r.id) { <mat-option [value]="r.id">{{ r.modelo }} · {{ r.relogioDigital ? 'Digital' : 'Analógico' }} · {{ r.fabricante?.nome }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-checkbox formControlName="semRelogio">Conjunto sem relógio</mat-checkbox>
+          @if (relogio(); as r) { <p class="custo">Custo <strong>{{ r.custoProducao | currency: 'BRL' }}</strong></p> }
+        </article>
+
+        <article class="gb-card gb-card-pad">
+          <h2 class="gb-card-title">Dados do conjunto</h2>
+          <div class="gb-form-grid">
+            <mat-form-field appearance="outline" class="gb-col-12">
+              <mat-label>Nome do conjunto</mat-label>
+              <input matInput formControlName="nome" maxlength="100">
+              @if (form.controls.nome.hasError('required')) { <mat-error>O nome é obrigatório.</mat-error> }
+              @if (form.controls.nome.hasError('apiError')) { <mat-error>{{ form.controls.nome.getError('apiError') }}</mat-error> }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="gb-col-12">
+              <mat-label>Descrição</mat-label>
+              <textarea matInput formControlName="descricao" rows="3" maxlength="255"></textarea>
+              <mat-hint align="end">{{ form.controls.descricao.value?.length ?? 0 }}/255</mat-hint>
+              @if (form.controls.descricao.hasError('required')) { <mat-error>A descrição é obrigatória.</mat-error> }
+              @if (form.controls.descricao.hasError('apiError')) { <mat-error>{{ form.controls.descricao.getError('apiError') }}</mat-error> }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="gb-col-6">
+              <mat-label>Estoque disponível</mat-label>
+              <input matInput type="number" formControlName="estoqueDisponivel" min="1" step="1">
+              <mat-hint>Informado manualmente pelo administrador.</mat-hint>
+              @if (form.controls.estoqueDisponivel.hasError('required')) { <mat-error>O estoque é obrigatório.</mat-error> }
+              @if (form.controls.estoqueDisponivel.hasError('min') || form.controls.estoqueDisponivel.hasError('pattern')) { <mat-error>Informe um número inteiro maior que zero.</mat-error> }
+              @if (form.controls.estoqueDisponivel.hasError('apiError')) { <mat-error>{{ form.controls.estoqueDisponivel.getError('apiError') }}</mat-error> }
+            </mat-form-field>
+          </div>
+        </article>
+      </div>
+
+      <aside class="lateral">
+        <article class="gb-card gb-card-pad">
+          <h2 class="gb-card-title">Resumo de custo</h2>
+          <dl class="linhas">
+            <dt>Kit de peças</dt><dd>{{ kit() ? (kit()!.custoProducao | currency: 'BRL') : '—' }}</dd>
+            <dt>Tabuleiro</dt><dd>{{ tabuleiro() ? (tabuleiro()!.custoProducao | currency: 'BRL') : '—' }}</dd>
+            <dt>Relógio</dt><dd>{{ relogio() ? (relogio()!.custoProducao | currency: 'BRL') : '—' }}</dd>
+          </dl>
+          <div class="total"><span>Custo dos componentes</span><strong>{{ custoTotal() | currency: 'BRL' }}</strong></div>
+
+          <mat-form-field appearance="outline" class="preco">
+            <mat-label>Preço de venda</mat-label>
+            <span matTextPrefix>R$&nbsp;</span>
+            <input matInput type="number" formControlName="preco" min="0.01" step="0.01">
+            @if (form.controls.preco.hasError('required')) { <mat-error>O preço é obrigatório.</mat-error> }
+            @if (form.controls.preco.hasError('min')) { <mat-error>O preço deve ser positivo.</mat-error> }
+          </mat-form-field>
+
+          @if (margem() !== null) {
+            <div class="margem" [class.negativa]="margem()! < 0">
+              <span>Margem bruta</span><strong>{{ margem() | percent: '1.1-1' }}</strong>
+            </div>
+            @if (margem()! < 0) { <p class="alerta"><mat-icon inline>warning</mat-icon> O preço está abaixo do custo dos componentes.</p> }
+          }
+        </article>
+      </aside>
+
+      <div class="gb-sticky-actions">
+        <a mat-button routerLink="/admin/conjuntos">Cancelar</a>
+        <button mat-flat-button type="submit" [disabled]="salvando()"><mat-icon>save</mat-icon> {{ id() ? 'Salvar alterações' : 'Publicar conjunto' }}</button>
+      </div>
+    </form>
+  }
+</section>

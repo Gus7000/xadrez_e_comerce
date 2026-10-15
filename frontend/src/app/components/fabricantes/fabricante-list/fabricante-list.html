@@ -1,19 +1,18 @@
-<mat-toolbar color="primary" class="toolbar">
-  <span>Lista de Fabricantes</span>
-  <span class="spacer"></span>
-  <button mat-fab aria-label="Novo fabricante" routerLink="/fabricantes/new">
-    <mat-icon>add</mat-icon>
-  </button>
-</mat-toolbar>
+<div class="gb-card">
+  <div class="gb-toolbar">
+    <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Buscar fabricantes</mat-label>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante" #input>
+    </mat-form-field>
+    <span class="spacer"></span>
+    <a mat-flat-button routerLink="/admin/auxiliares/fabricantes/new">
+      <mat-icon>add</mat-icon> Novo fabricante
+    </a>
+  </div>
 
-<div class="container">
-
-  <mat-form-field appearance="outline" class="campo-filtro">
-    <mat-label>Filtro</mat-label>
-    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante" #input>
-  </mat-form-field>
-
-  <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+  <div class="gb-table-wrap">
+  <table mat-table [dataSource]="dataSource" class="gb-table">
 
     <ng-container matColumnDef="numero">
       <th mat-header-cell *matHeaderCellDef> Nº </th>
@@ -36,11 +35,11 @@
     </ng-container>
 
     <ng-container matColumnDef="acao">
-      <th mat-header-cell *matHeaderCellDef> Ação </th>
-      <td mat-cell *matCellDef="let obj">
-        <button mat-icon-button aria-label="Editar" routerLink="/fabricantes/edit/{{obj.id}}">
+      <th mat-header-cell *matHeaderCellDef class="gb-col-actions"> Ações </th>
+      <td mat-cell *matCellDef="let obj" class="gb-col-actions">
+        <a mat-icon-button aria-label="Editar" routerLink="/admin/auxiliares/fabricantes/edit/{{obj.id}}">
           <mat-icon>edit</mat-icon>
-        </button>
+        </a>
         <button mat-icon-button color="warn" class="botao-excluir" aria-label="Excluir"
                 (click)="excluir(obj)">
           <mat-icon>delete</mat-icon>
@@ -51,8 +50,8 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
-    <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+    <tr class="mat-mdc-row gb-empty-row" *matNoDataRow>
+      <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
         @if (input.value) {
           Nenhum fabricante encontrado para "{{input.value}}"
         } @else {
@@ -61,5 +60,6 @@
       </td>
     </tr>
   </table>
-
+  </div>
+  <div class="gb-table-foot">Mostrando {{ dataSource.filteredData.length }} de {{ total() }} registros</div>
 </div>
