@@ -54,6 +54,11 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 		return find("usuario.id = ?1 and id = ?2", usuarioId, id).firstResult();
 	}
 
+	public boolean existeEmAndamentoPorUsuarioId(Long usuarioId) {
+		return count("usuario.id = ?1 and status in ?2", usuarioId,
+				List.of(PedidoStatus.AGUARDANDO_PAGAMENTO, PedidoStatus.PAGO, PedidoStatus.ENVIADO_PARA_ENTREGA)) > 0;
+	}
+
 	public long countByUsuarioAndCupom(Usuario usuario, CupomDesconto cupom) {
 		return count("usuario = ?1 and cupom = ?2 and status in ?3",
 				usuario,

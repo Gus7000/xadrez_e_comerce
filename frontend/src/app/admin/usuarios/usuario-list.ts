@@ -29,7 +29,6 @@ type UsuarioLinha = Usuario & { id: number };
       <div class="gb-page-head">
         <div>
           <h1 class="gb-title">Gestão de usuários</h1>
-          <p class="gb-subtitle">Contas do realm <code>xadrez-e-comerce</code> no Keycloak.</p>
         </div>
       </div>
       <div class="gb-card">

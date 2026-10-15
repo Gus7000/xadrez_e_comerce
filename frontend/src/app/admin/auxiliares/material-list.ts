@@ -29,7 +29,7 @@ import { ListaBase } from '../shared/lista-base';
             <input matInput (keyup)="filtrar($event)">
           </mat-form-field>
           <span class="gb-spacer"></span>
-          <button mat-flat-button type="button" (click)="novo()"><mat-icon>add</mat-icon> Novo material</button>
+          
         </div>
         @if (erroStatus() !== null) {
           <app-estado-vazio [status]="erroStatus()" rota="/admin/material" titulo="Erro ao carregar" texto="Não foi possível carregar os materiais." />

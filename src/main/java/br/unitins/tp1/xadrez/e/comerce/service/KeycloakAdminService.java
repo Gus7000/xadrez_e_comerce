@@ -119,4 +119,13 @@ public class KeycloakAdminService {
         List<UserRepresentation> users = roleResource.getUserMembers();
         return users != null ? users.size() : 0;
     }
+
+    public boolean possuiRoleRealm(String keycloakUserId, String roleName) {
+        if (keycloakUserId == null || keycloakUserId.isBlank() || roleName == null || roleName.isBlank()) {
+            return false;
+        }
+
+        return keycloak.realm(realm).users().get(keycloakUserId).roles().realmLevel().listEffective().stream()
+                .anyMatch(role -> roleName.equals(role.getName()));
+    }
 }

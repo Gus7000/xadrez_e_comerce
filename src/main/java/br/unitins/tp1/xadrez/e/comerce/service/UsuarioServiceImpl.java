@@ -9,6 +9,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,6 +32,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Inject
     EnderecoRepository enderecoRepository;
+
+    @Inject
+    PedidoRepository pedidoRepository;
 
     @Inject
     KeycloakAdminService keycloakAdminService;
@@ -236,7 +240,19 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new NotFoundException("Usuário não encontrado");
         }
 
+        if (pedidoRepository.existeEmAndamentoPorUsuarioId(usuario.getId())) {
+            throw new WebApplicationException(
+                    "Não é possível remover usuário com pedido em andamento",
+                    Response.Status.CONFLICT);
+        }
+
         if (usuario.getKeycloakId() != null) {
+            if (keycloakAdminService.possuiRoleRealm(usuario.getKeycloakId(), "ADMIN")
+                    && keycloakAdminService.countUsersWithRealmRole("ADMIN") <= 1) {
+                throw new WebApplicationException(
+                        "Não é possível remover o último administrador",
+                        Response.Status.BAD_REQUEST);
+            }
             keycloakAdminService.deletarUsuario(usuario.getKeycloakId());
         }
 

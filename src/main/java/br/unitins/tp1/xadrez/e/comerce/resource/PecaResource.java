@@ -8,7 +8,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.PecaResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PecaMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Peca;
 import br.unitins.tp1.xadrez.e.comerce.service.PecaService;
-
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -30,7 +30,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Admin - Peca")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-
+@RolesAllowed("ADMIN")
 public class PecaResource {
 
     @Inject

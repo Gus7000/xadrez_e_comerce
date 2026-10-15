@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -12,6 +13,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
 import org.keycloak.representations.idm.UserRepresentation;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
@@ -36,6 +38,9 @@ class UsuarioServiceImplTest {
     EnderecoRepository enderecoRepository;
 
     @InjectMock
+    PedidoRepository pedidoRepository;
+
+    @InjectMock
     JsonWebToken jwt;
 
     @InjectMock
@@ -43,7 +48,7 @@ class UsuarioServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        reset(usuarioRepository, enderecoRepository, jwt, keycloakAdminService);
+        reset(usuarioRepository, enderecoRepository, pedidoRepository, jwt, keycloakAdminService);
     }
 
     @Test
@@ -141,6 +146,43 @@ class UsuarioServiceImplTest {
 
         assertEquals(400, exception.getResponse().getStatus());
         assertEquals("Não é possível remover o último administrador", exception.getMessage());
+    }
+
+    @Test
+    void shouldRejectDeletingUserWithOrderInProgress() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setKeycloakId("kc-user-1");
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(pedidoRepository.existeEmAndamentoPorUsuarioId(1L)).thenReturn(true);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> usuarioService.delete("1"));
+
+        assertEquals(409, exception.getResponse().getStatus());
+        assertEquals("Não é possível remover usuário com pedido em andamento", exception.getMessage());
+        verify(keycloakAdminService, never()).deletarUsuario("kc-user-1");
+        verify(usuarioRepository, never()).delete(usuario);
+    }
+
+    @Test
+    void shouldRejectDeletingTheLastAdmin() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setKeycloakId("kc-admin-1");
+
+        when(usuarioRepository.findById(1L)).thenReturn(usuario);
+        when(keycloakAdminService.possuiRoleRealm("kc-admin-1", "ADMIN")).thenReturn(true);
+        when(keycloakAdminService.countUsersWithRealmRole("ADMIN")).thenReturn(1);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> usuarioService.delete("1"));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertEquals("Não é possível remover o último administrador", exception.getMessage());
+        verify(keycloakAdminService, never()).deletarUsuario("kc-admin-1");
+        verify(usuarioRepository, never()).delete(usuario);
     }
 
     private UserRepresentation buildKeycloakUser(String id, String email, String firstName) {
