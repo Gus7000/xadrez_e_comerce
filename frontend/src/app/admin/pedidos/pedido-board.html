@@ -1,4 +1,4 @@
-<section class="gb-page">
+<section class="gb-page gb-page-full">
   <div class="gb-page-head">
     <div>
       <h1 class="gb-title">Pedidos</h1>
@@ -27,16 +27,18 @@
           @for (col of colunas(); track col.status) {
             <div class="coluna">
               <header>
-                <span class="ponto" [style.background]="status[col.status].cor"></span>
-                <span class="gb-serif nome">{{ status[col.status].rotulo }}</span>
-                <span class="contagem">{{ col.itens.length }}</span>
+                <span class="titulo">
+                  <span class="ponto" [style.background]="status[col.status].cor"></span>
+                  <span class="gb-serif nome" [title]="status[col.status].rotulo">{{ status[col.status].rotulo }}</span>
+                  <span class="contagem">{{ col.itens.length }}</span>
+                </span>
                 <span class="soma gb-mono">{{ col.total | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
               </header>
               @for (p of col.itens; track p.id) {
                 <button type="button" class="cartao" [style.border-left-color]="status[col.status].cor"
                         [class.ativo]="selecionado()?.id === p.id" (click)="selecionado.set(p)">
                   <span class="topo"><span class="gb-mono">#{{ p.id }}</span><span class="gb-muted">{{ p.dataCadastro | date: 'dd/MM HH:mm' }}</span></span>
-                  <span class="cliente">{{ p.usuarioEmail }}</span>
+                  <span class="cliente" [title]="p.usuarioEmail">{{ p.usuarioEmail }}</span>
                   <span class="itens gb-muted">{{ quantidade(p) }} conjunto(s) · {{ p.items[0]?.jogoNome }}{{ p.items.length > 1 ? ' +' + (p.items.length - 1) : '' }}</span>
                   <span class="valor gb-serif">{{ p.valorTotal | currency: 'BRL' }}</span>
                 </button>

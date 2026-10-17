@@ -29,6 +29,8 @@ body { margin: 0; font-family: var(--gb-sans); }
 
 /* ---------- Página ---------- */
 .gb-page { padding: 32px 40px 48px; max-width: 1440px; }
+/* Telas que usam toda a largura (ex.: kanban de pedidos) */
+.gb-page-full { max-width: none; }
 .gb-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .gb-title { font-family: var(--gb-serif); font-weight: 500; font-size: 34px; line-height: 1.15; margin: 0; color: var(--gb-ink); }
 .gb-subtitle { margin: 6px 0 0; color: var(--gb-ink-2); font-size: 15px; }
