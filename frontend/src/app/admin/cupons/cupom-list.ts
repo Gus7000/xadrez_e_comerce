@@ -6,7 +6,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-import { tap } from 'rxjs';
 import { Cupom } from '../../models/admin.model';
 import { CupomService } from '../../services/cupom.service';
 import { EstadoVazio } from '../shared/estado-vazio';
@@ -76,7 +75,7 @@ import { CupomForm } from './cupom-form';
               <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum cupom encontrado.' }}</td></tr>
             </table>
           </div>
-          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de cupons" />
+          <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de cupons" />
         }
       </div>
     </section>
@@ -103,13 +102,18 @@ export class CupomList extends ListaBase<Cupom> implements OnInit {
   readonly vencidos = computed(() => this.lista()?.filter((c) => this.vencido(c)).length ?? '—');
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (c, f) => c.codigo.toLowerCase().includes(f);
     this.carregar();
   }
 
-  protected buscar() {
-    // tap: guarda a lista para os indicadores sem disparar uma segunda requisição
-    return this.service.findAll().pipe(tap((l) => this.lista.set(l)));
+  // Recarregar (abrir a tela, salvar, excluir) também atualiza os indicadores; trocar de página não.
+  override carregar(): void {
+    super.carregar();
+    // os indicadores somam todos os cupons, não só a página exibida
+    this.service.findTodos().subscribe({ next: (l) => this.lista.set(l), error: () => this.lista.set(null) });
+  }
+
+  protected buscar(page: number, pageSize: number, q: string) {
+    return this.service.findPage(page, pageSize, q);
   }
 
   vencido(c: Cupom): boolean {

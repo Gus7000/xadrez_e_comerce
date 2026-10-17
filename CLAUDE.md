@@ -24,8 +24,13 @@ E-commerce de **jogos de xadrez** (UNITINS · Tópicos em Programação II). Dup
 - Bean Validation nos DTOs; erros no formato RFC 7807 (`detail` + `errors[{field, message}]`).
 - Paginação no padrão do professor: `PageResponse<T>(items, page, pageSize, totalItems, totalPages)`
   com `@QueryParam("page") @DefaultValue("0")` e `@QueryParam("pageSize") @DefaultValue("10")`.
+  **Todas** as listagens `GET /admin/*` devolvem `PageResponse` (peca, jogo-xadrez, kit-peca, tabuleiro,
+  relogio, cupom, material, fabricante, pedidos, usuarios). Exceto pedidos, aceitam busca `?q=`
+  (o `totalItems` respeita o filtro). Repository: `buscar(q)` (`PanacheQuery` com `order by id`, `.page()`)
+  + `contar(q)`; service: `findAll(page, pageSize, q)` + `count(q)`. Pedidos: mais recentes primeiro.
+  Usuários: paginados no Keycloak (`users().list(first, max)` / `search(q, …)` + `count`).
+  As rotas `/cliente/*` e `/find/*` continuam devolvendo lista simples.
 - Rotas: `/admin/*` exige `@RolesAllowed("ADMIN")`; `/me/*` exige `CLIENTE`; `/cliente/*` é leitura pública.
-  ⚠ Nesta branch `PecaResource` e `FabricanteResource` estão **sem** `@RolesAllowed` (na `main` têm).
 
 ## Arquitetura frontend
 - Área admin em `frontend/src/app/admin/` com casca `admin/layout/admin-layout` (sidebar + topbar).
@@ -33,6 +38,11 @@ E-commerce de **jogos de xadrez** (UNITINS · Tópicos em Programação II). Dup
 - Services em `services/`, contratos em `models/admin.model.ts`, URL base em `core/api.ts`.
 - **Estado de tela em `signal()`** (a aplicação é zoneless: campo comum alterado num `subscribe` não redesenha o template).
 - Reactive Forms + `mat-error` por regra; erros da API vão para o campo com `apiError` (`core/http-erro.ts`).
+- Listas admin com paginação **no servidor**: services têm `findPage(page, pageSize, q?)` → `PageResponse<T>`
+  e `findTodos()` (página única de 1000, para KPIs, kanban e selects). As listas herdam
+  `admin/shared/lista-base.ts` (page/pageSize/total/filtro em signal, busca com debounce) e usam
+  `<mat-paginator [length]="total()" ... (page)="paginar($event)">` (`peca-list` e `fabricante-list` fazem o
+  mesmo sem a base). Sem `mat-sort` (ordenaria só a página).
 - Fluxo de controle novo do template (`@if`, `@for`, `@switch`); `inject()` nos componentes novos.
 - Rotas com `loadComponent` (lazy) em `app.routes.ts`.
 - Login: `keycloak-js` com o client **público** `frontend-app` (`core/keycloak.config.ts`), PKCE S256, `adminGuard` nas rotas `/admin`.

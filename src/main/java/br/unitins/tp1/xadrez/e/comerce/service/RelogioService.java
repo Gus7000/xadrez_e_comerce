@@ -19,4 +19,8 @@ public interface RelogioService {
     void update(Long id, RelogioRequestDTO dto);
 
     void delete(Long id);
+
+    List<Relogio> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

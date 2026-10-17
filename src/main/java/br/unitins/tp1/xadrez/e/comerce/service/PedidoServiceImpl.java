@@ -60,10 +60,15 @@ public class PedidoServiceImpl implements PedidoService {
     PagamentoService pagamentoService;
 
     @Override
-    public List<Pedido> findAll(int page, int size) {
+    public List<Pedido> findAll(int page, int pageSize) {
         int safePage = Math.max(page, 0);
-        int safeSize = Math.max(size, 1);
+        int safeSize = Math.max(pageSize, 1);
         return repository.findPageAllWithItems(safePage, safeSize);
+    }
+
+    @Override
+    public long count() {
+        return repository.count();
     }
 
     @Override

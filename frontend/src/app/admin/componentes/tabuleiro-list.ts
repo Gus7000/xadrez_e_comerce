@@ -47,7 +47,7 @@ import { ListaBase } from '../shared/lista-base';
             <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum tabuleiro encontrado.' }}</td></tr>
           </table>
         </div>
-        <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de tabuleiros" />
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de tabuleiros" />
       }
     </div>
   `,
@@ -58,11 +58,10 @@ export class TabuleiroList extends ListaBase<Tabuleiro> implements OnInit {
   protected override mensagemVinculo = 'Não é possível excluir: este tabuleiro é usado em algum conjunto.';
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (t, f) => [t.tamanho, t.material?.nome, t.fabricante?.nome].join(' ').toLowerCase().includes(f);
     this.carregar();
   }
 
-  protected buscar() { return this.service.findAll(); }
+  protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(t: Tabuleiro) { return this.service.delete(t.id); }
   protected descrever(t: Tabuleiro) { return `o tabuleiro ${t.tamanho} (${t.material?.nome})`; }
 }

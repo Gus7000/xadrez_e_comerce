@@ -106,4 +106,14 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
         repository.delete(entidade);
     }
+
+    @Override
+    public List<Tabuleiro> findAll(int page, int pageSize, String q) {
+        return repository.buscar(q).page(page, pageSize).list();
+    }
+
+    @Override
+    public long count(String q) {
+        return repository.contar(q);
+    }
 }

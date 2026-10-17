@@ -9,8 +9,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Usuario } from '../../models/admin.model';
+import { PageResponse } from '../../models/page-response.model';
 import { UsuarioService } from '../../services/usuario.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialog/confirm-dialog';
 import { mensagemErro } from '../../core/http-erro';
@@ -74,7 +75,7 @@ type UsuarioLinha = Usuario & { id: number };
               <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum usuário encontrado.' }}</td></tr>
             </table>
           </div>
-          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de usuários" />
+          <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de usuários" />
         }
       </div>
     </section>
@@ -93,7 +94,6 @@ export class UsuarioList extends ListaBase<UsuarioLinha> implements OnInit {
   readonly colunas = ['usuario', 'cadastro', 'keycloak', 'acao'];
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (u, f) => `${u.nome} ${u.email}`.toLowerCase().includes(f);
     this.carregar();
   }
 
@@ -126,15 +126,9 @@ export class UsuarioList extends ListaBase<UsuarioLinha> implements OnInit {
   }
 
   // id local pode ser null para quem só existe no Keycloak; a tabela precisa de um id para o track
-  protected buscar(): Observable<UsuarioLinha[]> {
-    return new Observable<UsuarioLinha[]>((sub) =>
-      this.service.findAll().subscribe({
-        next: (lista) => {
-          sub.next(lista.map((u, i) => ({ ...u, id: u.id ?? -(i + 1) })));
-          sub.complete();
-        },
-        error: (e) => sub.error(e),
-      })
+  protected buscar(page: number, pageSize: number, q: string): Observable<PageResponse<UsuarioLinha>> {
+    return this.service.findPage(page, pageSize, q).pipe(
+      map((r) => ({ ...r, items: r.items.map((u, i) => ({ ...u, id: u.id ?? -(page * pageSize + i + 1) })) }))
     );
   }
 

@@ -48,7 +48,7 @@ import { ListaBase } from '../shared/lista-base';
             <tr mat-row *matRowDef="let row; columns: colunas" [class.editando]="editando()?.id === row.id"></tr>
             <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum material encontrado.' }}</td></tr>
           </table>
-          <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de materiais" />
+          <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de materiais" />
         }
       </div>
 
@@ -120,7 +120,7 @@ export class MaterialList extends ListaBase<MaterialAdmin> implements OnInit {
     });
   }
 
-  protected buscar() { return this.service.findAll(); }
+  protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(m: MaterialAdmin) { return this.service.delete(m.id); }
   protected descrever(m: MaterialAdmin) { return `o material "${m.nome}"`; }
 }

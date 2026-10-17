@@ -19,4 +19,8 @@ public interface TabuleiroService {
     void update(Long id, TabuleiroRequestDTO dto);
 
     void delete(Long id);
+
+    List<Tabuleiro> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

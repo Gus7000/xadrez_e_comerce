@@ -12,4 +12,15 @@ public class MaterialRepository implements PanacheRepository<Material> {
     public PanacheQuery<Material> findByNome(String nome) {
         return find("UPPER(nome) LIKE UPPER(?1) order by id", "%" + nome + "%");
     }
+
+    // Listagem do admin: filtro opcional pelo nome
+    public PanacheQuery<Material> buscar(String q) {
+        return Busca.vazia(q)
+                ? find("order by id")
+                : find("upper(nome) like ?1 order by id", Busca.like(q));
+    }
+
+    public long contar(String q) {
+        return buscar(q).count();
+    }
 }

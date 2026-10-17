@@ -198,4 +198,14 @@ public class RelogioServiceImpl implements RelogioService {
 
         repository.delete(existente);
     }
+
+    @Override
+    public List<Relogio> findAll(int page, int pageSize, String q) {
+        return repository.buscar(q).page(page, pageSize).list();
+    }
+
+    @Override
+    public long count(String q) {
+        return repository.contar(q);
+    }
 }

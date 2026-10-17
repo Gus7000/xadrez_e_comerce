@@ -1,18 +1,23 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_URL } from '../core/api';
 import { Pedido } from '../models/admin.model';
+import { PAGE_SIZE_TODOS, paramsPagina } from '../core/paginacao';
+import { PageResponse } from '../models/page-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class PedidoService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${API_URL}/admin/pedidos`;
 
-  // Atenção: o PedidoResource usa o parâmetro "size" (não "pageSize") e devolve lista simples.
-  findAll(page = 0, size = 200): Observable<Pedido[]> {
-    const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<Pedido[]>(this.apiUrl, { params });
+  findPage(page: number, pageSize: number): Observable<PageResponse<Pedido>> {
+    return this.http.get<PageResponse<Pedido>>(this.apiUrl, { params: paramsPagina(page, pageSize) });
+  }
+
+  // Lista inteira (KPIs, kanban e selects dos formulários)
+  findTodos(): Observable<Pedido[]> {
+    return this.findPage(0, PAGE_SIZE_TODOS).pipe(map((r) => r.items));
   }
 
   findById(id: number): Observable<Pedido> {

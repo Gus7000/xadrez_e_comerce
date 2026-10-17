@@ -3,7 +3,7 @@
     <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
       <mat-icon matPrefix>search</mat-icon>
       <mat-label>Buscar fabricantes</mat-label>
-      <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante" #input>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante">
     </mat-form-field>
     <span class="spacer"></span>
     <a mat-flat-button routerLink="/admin/auxiliares/fabricantes/new">
@@ -16,7 +16,7 @@
 
     <ng-container matColumnDef="numero">
       <th mat-header-cell *matHeaderCellDef> Nº </th>
-      <td mat-cell *matCellDef="let obj; let i = index"> {{i + 1}} </td>
+      <td mat-cell *matCellDef="let obj; let i = index"> {{pageIndex() * pageSize() + i + 1}} </td>
     </ng-container>
 
     <ng-container matColumnDef="nome">
@@ -52,8 +52,8 @@
 
     <tr class="mat-mdc-row gb-empty-row" *matNoDataRow>
       <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
-        @if (input.value) {
-          Nenhum fabricante encontrado para "{{input.value}}"
+        @if (filtro()) {
+          Nenhum fabricante encontrado para "{{filtro()}}"
         } @else {
           Nenhum fabricante cadastrado.
         }
@@ -61,5 +61,12 @@
     </tr>
   </table>
   </div>
-  <div class="gb-table-foot">Mostrando {{ dataSource.filteredData.length }} de {{ total() }} registros</div>
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[5, 10, 25]"
+    (page)="paginar($event)"
+    aria-label="Páginas de fabricantes">
+  </mat-paginator>
 </div>

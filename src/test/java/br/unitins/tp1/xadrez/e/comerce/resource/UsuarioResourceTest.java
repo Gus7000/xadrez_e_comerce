@@ -41,7 +41,8 @@ class UsuarioResourceTest {
 
     @Test
     void shouldReturnAllUsuarios() {
-        when(keycloakAdminService.listarUsuarios()).thenReturn(List.of(
+        when(keycloakAdminService.contarUsuarios(null)).thenReturn(2L);
+        when(keycloakAdminService.listarUsuarios(0, 10, null)).thenReturn(List.of(
             buildKeycloakUser("kc-admin-1", "admin@mail.com", "Admin Keycloak"),
             buildKeycloakUser("kc-cliente-1", "cliente@mail.com", "Cliente Keycloak")));
         when(usuarioService.localizarOuCriarPorKeycloak(org.mockito.ArgumentMatchers.any(UserRepresentation.class))).thenAnswer(invocation -> {
@@ -60,13 +61,17 @@ class UsuarioResourceTest {
                 .get("/admin/usuarios")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2))
-                .body("[0].id", is(1))
-                .body("[0].email", is("admin@mail.com"))
-                .body("[0].nome", is("Admin Keycloak"))
-                .body("[1].id", is(2))
-                .body("[1].email", is("cliente@mail.com"))
-                .body("[1].nome", is("Cliente Keycloak"));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1))
+                .body("items[0].id", is(1))
+                .body("items[0].email", is("admin@mail.com"))
+                .body("items[0].nome", is("Admin Keycloak"))
+                .body("items[1].id", is(2))
+                .body("items[1].email", is("cliente@mail.com"))
+                .body("items[1].nome", is("Cliente Keycloak"));
     }
 
     @Test
@@ -125,6 +130,34 @@ class UsuarioResourceTest {
                 .statusCode(204);
 
         verify(usuarioService).promoteToAdmin("kc-only-1");
+    }
+
+    @Test
+    void shouldPaginateUsuariosNoKeycloak() {
+        // page=1 e pageSize=2 → first = 2 no Keycloak
+        when(keycloakAdminService.listarUsuarios(2, 2, "mail")).thenReturn(List.of(
+            buildKeycloakUser("kc-cliente-3", "terceiro@mail.com", "Terceiro")));
+        when(keycloakAdminService.contarUsuarios("mail")).thenReturn(3L);
+        when(usuarioService.localizarOuCriarPorKeycloak(org.mockito.ArgumentMatchers.any(UserRepresentation.class)))
+            .thenReturn(buildUsuario(3L, "terceiro@mail.com", "kc-cliente-3"));
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 2)
+                .queryParam("q", "mail")
+                .when()
+                .get("/admin/usuarios")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", is(3))
+                .body("items[0].email", is("terceiro@mail.com"))
+                .body("page", is(1))
+                .body("pageSize", is(2))
+                .body("totalItems", is(3))
+                .body("totalPages", is(2));
+
+        verify(keycloakAdminService).listarUsuarios(2, 2, "mail");
     }
 
     private Usuario buildUsuario(Long id, String email, String keycloakId) {

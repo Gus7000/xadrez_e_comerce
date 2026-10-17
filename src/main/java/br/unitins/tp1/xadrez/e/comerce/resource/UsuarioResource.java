@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import java.util.List;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.UsuarioMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
@@ -11,11 +12,13 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -38,11 +41,15 @@ public class UsuarioResource {
     KeycloakAdminService keycloakAdminService;
 
     @GET
-    public Response findAll() {
-        List<UsuarioResponseDTO> lista = keycloakAdminService.listarUsuarios().stream()
-                .map(this::toAdminResponseDTO)
-                .toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<UserRepresentation> usuarios = keycloakAdminService.listarUsuarios(page * pageSize, pageSize, q);
+
+        PageResponse<UsuarioResponseDTO> pageResponse = PageResponse.of(
+                usuarios, page, pageSize, keycloakAdminService.contarUsuarios(q), this::toAdminResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

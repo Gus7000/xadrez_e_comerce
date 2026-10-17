@@ -18,4 +18,8 @@ public interface FabricanteService {
     void update(Long id, Fabricante fabricante);
 
     void delete(Long id);
+
+    List<Fabricante> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

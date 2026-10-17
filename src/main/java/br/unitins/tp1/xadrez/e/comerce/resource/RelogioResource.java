@@ -29,6 +29,9 @@ import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.QueryParam;
 
 @Path("/admin/relogio")
 @Tag(name = "Admin - Relogio")
@@ -41,13 +44,15 @@ public class RelogioResource {
     RelogioService service;
 
     @GET
-    public Response findAll() {
-        List<RelogioResponseDTO> lista = service.findAll()
-                .stream()
-                .map(RelogioMapper::toResponseDTO)
-                .toList();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<Relogio> lista = service.findAll(page, pageSize, q);
 
-        return Response.ok(lista).build();
+        PageResponse<RelogioResponseDTO> pageResponse = PageResponse.of(
+                lista, page, pageSize, service.count(q), RelogioMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @POST

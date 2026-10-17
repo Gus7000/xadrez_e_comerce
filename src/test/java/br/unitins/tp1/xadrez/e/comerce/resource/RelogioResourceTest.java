@@ -43,14 +43,19 @@ class RelogioResourceTest {
 
     @Test
     void shouldReturnAllRelogios() {
-        when(relogioService.findAll()).thenReturn(List.of(buildRelogio(1L), buildRelogio(2L)));
+        when(relogioService.findAll(0, 10, null)).thenReturn(List.of(buildRelogio(1L), buildRelogio(2L)));
+        when(relogioService.count(null)).thenReturn(2L);
 
         given()
                 .when()
                 .get("/admin/relogio")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1));
     }
 
   
@@ -204,6 +209,30 @@ class RelogioResourceTest {
                 .body("errors.size()", greaterThanOrEqualTo(1))
                 .body("errors[0].field", notNullValue())
                 .body("errors[0].message", notNullValue());
+    }
+
+    @Test
+    void shouldPaginateRelogioComFiltro() {
+        when(relogioService.findAll(1, 1, "termo")).thenReturn(List.of(buildRelogio(2L)));
+        when(relogioService.count("termo")).thenReturn(3L);
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 1)
+                .queryParam("q", "termo")
+                .when()
+                .get("/admin/relogio")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", equalTo(2))
+                .body("page", is(1))
+                .body("pageSize", is(1))
+                .body("totalItems", is(3))
+                .body("totalPages", is(3));
+
+        verify(relogioService).findAll(1, 1, "termo");
+        verify(relogioService).count("termo");
     }
 
     private Relogio buildRelogio(Long id) {

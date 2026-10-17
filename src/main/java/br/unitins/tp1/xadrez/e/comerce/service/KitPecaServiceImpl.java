@@ -111,4 +111,14 @@ public class KitPecaServiceImpl implements KitPecaService {
 
         repository.delete(entidade);
     }
+
+    @Override
+    public List<KitPeca> findAll(int page, int pageSize, String q) {
+        return repository.buscar(q).page(page, pageSize).list();
+    }
+
+    @Override
+    public long count(String q) {
+        return repository.contar(q);
+    }
 }

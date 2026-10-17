@@ -60,7 +60,7 @@ export class PedidoBoard implements OnInit {
 
   carregar(): void {
     this.carregando.set(true);
-    this.service.findAll().subscribe({
+    this.service.findTodos().subscribe({
       next: (lista) => {
         this.pedidos.set(lista);
         this.erroStatus.set(null);

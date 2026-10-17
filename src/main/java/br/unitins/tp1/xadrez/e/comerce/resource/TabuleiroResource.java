@@ -22,6 +22,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.QueryParam;
 
 @Path("/admin/tabuleiro")
 @Tag(name = "Admin - Tabuleiro")
@@ -34,10 +37,15 @@ public class TabuleiroResource {
     TabuleiroService service;
 
     @GET
-    public Response findAll() {
-        List<Tabuleiro> tabuleiros = service.findAll();
-        List<TabuleiroResponseDTO> lista = tabuleiros.stream().map(TabuleiroMapper::toResponseDTO).toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<Tabuleiro> lista = service.findAll(page, pageSize, q);
+
+        PageResponse<TabuleiroResponseDTO> pageResponse = PageResponse.of(
+                lista, page, pageSize, service.count(q), TabuleiroMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

@@ -13,7 +13,7 @@
         <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
           <mat-icon matPrefix>search</mat-icon>
           <mat-label>Buscar conjunto ou componente</mat-label>
-          <input matInput (keyup)="filtrar($event)" #busca>
+          <input matInput (keyup)="filtrar($event)">
         </mat-form-field>
       </div>
 
@@ -21,9 +21,9 @@
         <app-estado-vazio [status]="erroStatus()" rota="/admin/jogo-xadrez" titulo="Erro ao carregar" texto="Não foi possível carregar os conjuntos." />
       } @else {
         <div class="gb-table-wrap">
-          <table mat-table matSort [dataSource]="dataSource" class="gb-table">
+          <table mat-table [dataSource]="dataSource" class="gb-table">
             <ng-container matColumnDef="nome">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Conjunto</th>
+              <th mat-header-cell *matHeaderCellDef>Conjunto</th>
               <td mat-cell *matCellDef="let j"><span class="gb-serif nome">{{ j.nome }}</span></td>
             </ng-container>
             <ng-container matColumnDef="composicao">
@@ -34,15 +34,15 @@
               </td>
             </ng-container>
             <ng-container matColumnDef="preco">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="gb-num">Preço</th>
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Preço</th>
               <td mat-cell *matCellDef="let j" class="gb-num">{{ j.preco | currency: 'BRL' }}</td>
             </ng-container>
             <ng-container matColumnDef="margem">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="gb-num">Margem</th>
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Margem</th>
               <td mat-cell *matCellDef="let j" class="gb-num">{{ margem(j) | percent: '1.1-1' }}</td>
             </ng-container>
             <ng-container matColumnDef="estoque">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="gb-num">Estoque</th>
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Estoque</th>
               <td mat-cell *matCellDef="let j" class="gb-num">
                 <span class="gb-chip" [class.gb-chip-danger]="j.estoqueDisponivel === 0"
                       [class.gb-chip-warn]="j.estoqueDisponivel > 0 && j.estoqueDisponivel <= 5"
@@ -61,12 +61,13 @@
                 (click)="selecionado.set(row)"></tr>
             <tr class="mat-mdc-row gb-empty-row" *matNoDataRow>
               <td class="mat-mdc-cell" [attr.colspan]="colunas.length">
-                {{ carregando() ? 'Carregando...' : (busca.value ? 'Nenhum conjunto para "' + busca.value + '".' : 'Nenhum conjunto cadastrado.') }}
+                {{ carregando() ? 'Carregando...' : (filtro() ? 'Nenhum conjunto para "' + filtro() + '".' : 'Nenhum conjunto cadastrado.') }}
               </td>
             </tr>
           </table>
         </div>
-        <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" showFirstLastButtons aria-label="Páginas de conjuntos" />
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]"
+                       (page)="paginar($event)" showFirstLastButtons aria-label="Páginas de conjuntos" />
       }
     </div>
 

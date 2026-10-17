@@ -15,4 +15,15 @@ public class FabricanteRepository implements PanacheRepository<Fabricante> {
     public Fabricante findByCnpj(String cnpj) {
         return find("cnpj", cnpj).firstResult();
     }
+
+    // Listagem do admin: filtro opcional pelo nome
+    public PanacheQuery<Fabricante> buscar(String q) {
+        return Busca.vazia(q)
+                ? find("order by id")
+                : find("upper(nome) like ?1 order by id", Busca.like(q));
+    }
+
+    public long contar(String q) {
+        return buscar(q).count();
+    }
 }

@@ -152,7 +152,7 @@ export class RelogioForm implements OnInit {
     this.form.controls.tipo.valueChanges.subscribe((t) => this.ajustarCampos(t ?? 'ANALOGICO'));
     this.ajustarCampos('ANALOGICO');
 
-    this.fabricanteService.findAll().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
+    this.fabricanteService.findTodos().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
     this.dominio.modosTempo().subscribe({ next: (m) => this.modos.set(m) });
     this.dominio.mecanismos().subscribe({ next: (m) => this.mecanismos.set(m) });
 

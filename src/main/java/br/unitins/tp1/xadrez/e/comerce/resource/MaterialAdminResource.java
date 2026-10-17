@@ -22,6 +22,9 @@ import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.QueryParam;
 
 @Path("/admin/material")
 @Tag(name = "Admin - Material")
@@ -34,10 +37,15 @@ public class MaterialAdminResource {
     MaterialService service;
 
     @GET
-    public Response findAll() {
-        List<Material> materiais = service.findAll();
-        List<MaterialAdminResponseDTO> lista = materiais.stream().map(MaterialMapper::toAdminResponseDTO).toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<Material> lista = service.findAll(page, pageSize, q);
+
+        PageResponse<MaterialAdminResponseDTO> pageResponse = PageResponse.of(
+                lista, page, pageSize, service.count(q), MaterialMapper::toAdminResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

@@ -81,7 +81,7 @@ export class TabuleiroForm implements OnInit {
 
   ngOnInit(): void {
     this.materialService.findAll().subscribe({ next: (m) => this.materiais.set(m), error: () => this.aviso('Erro ao carregar materiais.') });
-    this.fabricanteService.findAll().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
+    this.fabricanteService.findTodos().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
     const id = this.id();
     if (id) {
       this.service.findById(id).subscribe({

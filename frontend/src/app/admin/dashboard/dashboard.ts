@@ -53,8 +53,8 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     const falhou = (e: HttpErrorResponse) => this.erroStatus.update((atual) => atual ?? e.status);
-    this.jogoService.findAll().subscribe({ next: (d) => this.jogos.set(d), error: falhou });
-    this.pedidoService.findAll().subscribe({ next: (d) => this.pedidos.set(d), error: falhou });
-    this.cupomService.findAll().subscribe({ next: (d) => this.cupons.set(d), error: falhou });
+    this.jogoService.findTodos().subscribe({ next: (d) => this.jogos.set(d), error: falhou });
+    this.pedidoService.findTodos().subscribe({ next: (d) => this.pedidos.set(d), error: falhou });
+    this.cupomService.findTodos().subscribe({ next: (d) => this.cupons.set(d), error: falhou });
   }
 }

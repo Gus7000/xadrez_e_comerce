@@ -95,16 +95,21 @@ class FabricanteResourceTest {
         f2.setCnpj("19131243000197");
         f2.setTelefone("(11) 98888-7777");
 
-        when(fabricanteService.findAll()).thenReturn(List.of(f1, f2));
+        when(fabricanteService.findAll(0, 10, null)).thenReturn(List.of(f1, f2));
+        when(fabricanteService.count(null)).thenReturn(2L);
 
         given()
                 .when()
             .get("/admin/fabricante")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2))
-                .body("[0].nome", is("Unitins"))
-                .body("[1].nome", is("Chess BR"));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1))
+                .body("items[0].nome", is("Unitins"))
+                .body("items[1].nome", is("Chess BR"));
     }
 
     @Test
@@ -253,5 +258,35 @@ class FabricanteResourceTest {
                 .body("detail", containsString("Fabricante não encontrado"))
             .body("instance", is("/admin/fabricante/999"))
                 .body("timestamp", notNullValue());
+    }
+    @Test
+    void shouldPaginateFabricanteComFiltro() {
+        when(fabricanteService.findAll(1, 1, "termo")).thenReturn(List.of(fabricante(2L)));
+        when(fabricanteService.count("termo")).thenReturn(3L);
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 1)
+                .queryParam("q", "termo")
+                .when()
+                .get("/admin/fabricante")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", equalTo(2))
+                .body("page", is(1))
+                .body("pageSize", is(1))
+                .body("totalItems", is(3))
+                .body("totalPages", is(3));
+
+        verify(fabricanteService).findAll(1, 1, "termo");
+        verify(fabricanteService).count("termo");
+    }
+
+    private Fabricante fabricante(Long id) {
+        Fabricante f = new Fabricante();
+        f.setId(id);
+        f.setNome("Fabricante " + id);
+        return f;
     }
 }

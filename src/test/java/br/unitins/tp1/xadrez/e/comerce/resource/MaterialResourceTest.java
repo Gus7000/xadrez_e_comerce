@@ -132,18 +132,23 @@ class MaterialResourceTest {
         m2.setId(2L);
         m2.setNome("Plastico");
 
-        when(materialService.findAll()).thenReturn(List.of(m1, m2));
+        when(materialService.findAll(0, 10, null)).thenReturn(List.of(m1, m2));
+        when(materialService.count(null)).thenReturn(2L);
 
         given()
                 .when()
                 .get("/admin/material")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2))
-                .body("[0].id", equalTo(1))
-                .body("[0].nome", is("Madeira"))
-                .body("[1].id", equalTo(2))
-                .body("[1].nome", is("Plastico"));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1))
+                .body("items[0].id", equalTo(1))
+                .body("items[0].nome", is("Madeira"))
+                .body("items[1].id", equalTo(2))
+                .body("items[1].nome", is("Plastico"));
     }
 
     @Test
@@ -269,5 +274,35 @@ class MaterialResourceTest {
                 .body("detail", containsString("Material não encontrado"))
                 .body("instance", is("/admin/material/999"))
                 .body("timestamp", notNullValue());
+    }
+    @Test
+    void shouldPaginateMaterialComFiltro() {
+        when(materialService.findAll(1, 1, "termo")).thenReturn(List.of(material(2L)));
+        when(materialService.count("termo")).thenReturn(3L);
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 1)
+                .queryParam("q", "termo")
+                .when()
+                .get("/admin/material")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", equalTo(2))
+                .body("page", is(1))
+                .body("pageSize", is(1))
+                .body("totalItems", is(3))
+                .body("totalPages", is(3));
+
+        verify(materialService).findAll(1, 1, "termo");
+        verify(materialService).count("termo");
+    }
+
+    private Material material(Long id) {
+        Material m = new Material();
+        m.setId(id);
+        m.setNome("Material " + id);
+        return m;
     }
 }

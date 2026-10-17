@@ -19,4 +19,8 @@ public interface JogoXadrezService {
     void update(Long id, JogoXadrezRequestDTO dto);
 
     void delete(Long id);
+
+    List<JogoXadrez> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

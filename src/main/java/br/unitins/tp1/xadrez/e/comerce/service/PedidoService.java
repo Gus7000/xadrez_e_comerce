@@ -8,7 +8,10 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 
 public interface PedidoService {
 
-    List<Pedido> findAll(int page, int size);
+    // Mais recentes primeiro
+    List<Pedido> findAll(int page, int pageSize);
+
+    long count();
 
     Pedido findById(Long id);
 

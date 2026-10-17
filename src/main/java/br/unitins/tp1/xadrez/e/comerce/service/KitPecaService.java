@@ -15,4 +15,8 @@ public interface KitPecaService {
     void update(Long id, KitPecaRequestDTO dto);
 
     void delete(Long id);
+
+    List<KitPeca> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

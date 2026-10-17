@@ -68,4 +68,14 @@ public class MaterialServiceImpl implements MaterialService {
 
         repository.delete(existing);
     }
+
+    @Override
+    public List<Material> findAll(int page, int pageSize, String q) {
+        return repository.buscar(q).page(page, pageSize).list();
+    }
+
+    @Override
+    public long count(String q) {
+        return repository.contar(q);
+    }
 }

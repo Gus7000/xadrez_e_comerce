@@ -17,4 +17,8 @@ public interface CupomDescontoService {
     void update(Long id, CupomDesconto cupom);
 
     void delete(Long id);
+
+    List<CupomDesconto> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

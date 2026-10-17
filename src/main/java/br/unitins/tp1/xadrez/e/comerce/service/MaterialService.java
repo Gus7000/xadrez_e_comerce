@@ -16,4 +16,8 @@ public interface MaterialService {
     void update(Long id, Material material);
 
     void delete(Long id);
+
+    List<Material> findAll(int page, int pageSize, String q);
+
+    long count(String q);
 }

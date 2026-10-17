@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.keycloak.admin.client.Keycloak;
+import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 
@@ -90,8 +91,15 @@ public class KeycloakAdminService {
                 .orElse(users.get(0));
     }
 
-    public List<UserRepresentation> listarUsuarios() {
-        return keycloak.realm(realm).users().list();
+    // Paginação feita pelo próprio Keycloak; "q" busca em username, e-mail, nome e sobrenome
+    public List<UserRepresentation> listarUsuarios(int first, int max, String q) {
+        UsersResource users = keycloak.realm(realm).users();
+        return q == null || q.isBlank() ? users.list(first, max) : users.search(q.trim(), first, max);
+    }
+
+    public long contarUsuarios(String q) {
+        UsersResource users = keycloak.realm(realm).users();
+        return q == null || q.isBlank() ? users.count() : users.count(q.trim());
     }
 
     public void atualizarNomeUsuario(String keycloakUserId, String nome) {

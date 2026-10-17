@@ -20,7 +20,7 @@ import { ListaBase } from '../shared/lista-base';
       <div class="gb-toolbar">
         <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
           <mat-icon matPrefix>search</mat-icon>
-          <mat-label>Buscar por fabricante ou peça</mat-label>
+          <mat-label>Buscar por fabricante</mat-label>
           <input matInput (keyup)="filtrar($event)">
         </mat-form-field>
         <span class="gb-spacer"></span>
@@ -53,7 +53,7 @@ import { ListaBase } from '../shared/lista-base';
             <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum kit encontrado.' }}</td></tr>
           </table>
         </div>
-        <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de kits" />
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de kits" />
       }
     </div>
   `,
@@ -65,8 +65,6 @@ export class KitList extends ListaBase<KitPeca> implements OnInit {
   protected override mensagemVinculo = 'Não é possível excluir: este kit é usado em algum conjunto.';
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (k, f) =>
-      [k.fabricante?.nome, ...k.itens.map((i) => `${i.peca.tipo} ${i.peca.cor} ${i.peca.material?.nome}`)].join(' ').toLowerCase().includes(f);
     this.carregar();
   }
 
@@ -78,7 +76,7 @@ export class KitList extends ListaBase<KitPeca> implements OnInit {
     return k.itens.map((i) => `${i.quantidade}× ${i.peca.tipo} ${i.peca.cor}`).join(' · ');
   }
 
-  protected buscar() { return this.service.findAll(); }
+  protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(k: KitPeca) { return this.service.delete(k.id); }
   protected descrever(k: KitPeca) { return `o kit #${k.id} (${k.fabricante?.nome})`; }
 }

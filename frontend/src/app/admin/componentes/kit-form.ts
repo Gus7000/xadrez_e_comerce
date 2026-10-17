@@ -120,7 +120,7 @@ export class KitForm implements OnInit {
   ngOnInit(): void {
     // /admin/peca é paginado: pedimos uma página grande para preencher o select
     this.pecaService.findAll(0, 200).subscribe({ next: (r) => this.pecas.set(r.items), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar peças.')) });
-    this.fabricanteService.findAll().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
+    this.fabricanteService.findTodos().subscribe({ next: (f) => this.fabricantes.set(f), error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Erro ao carregar fabricantes.')) });
 
     const id = this.id();
     if (!id) {

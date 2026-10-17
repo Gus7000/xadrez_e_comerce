@@ -22,6 +22,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.QueryParam;
 
 @Path("/admin/cupom")
 @Tag(name = "Admin - Cupom Desconto")
@@ -34,9 +37,15 @@ public class CupomDescontoResource {
     CupomDescontoService service;
 
     @GET
-    public Response findAll() {
-        List<CupomDescontoResponseDTO> lista = service.findAll().stream().map(CupomDescontoMapper::toResponseDTO).toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<CupomDesconto> lista = service.findAll(page, pageSize, q);
+
+        PageResponse<CupomDescontoResponseDTO> pageResponse = PageResponse.of(
+                lista, page, pageSize, service.count(q), CupomDescontoMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

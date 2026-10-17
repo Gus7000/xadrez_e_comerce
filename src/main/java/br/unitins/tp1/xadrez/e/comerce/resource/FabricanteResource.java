@@ -22,6 +22,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.QueryParam;
 
 @Path("/admin/fabricante")
 @Tag(name = "Admin - Fabricante")
@@ -34,10 +37,15 @@ public class FabricanteResource {
     FabricanteService service;
 
     @GET
-    public Response findAll() {
-        List<Fabricante> fabricantes = service.findAll();
-        List<FabricanteResponseDTO> lista = fabricantes.stream().map(FabricanteMapper::toResponseDTO).toList();
-        return Response.ok(lista).build();
+    public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("q") String q) {
+        List<Fabricante> lista = service.findAll(page, pageSize, q);
+
+        PageResponse<FabricanteResponseDTO> pageResponse = PageResponse.of(
+                lista, page, pageSize, service.count(q), FabricanteMapper::toResponseDTO);
+
+        return Response.ok(pageResponse).build();
     }
 
     @GET

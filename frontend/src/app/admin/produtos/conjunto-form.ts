@@ -83,7 +83,7 @@ export class ConjuntoForm implements OnInit {
       }
     });
 
-    forkJoin({ kits: this.kitService.findAll(), tabuleiros: this.tabuleiroService.findAll(), relogios: this.relogioService.findAll() })
+    forkJoin({ kits: this.kitService.findTodos(), tabuleiros: this.tabuleiroService.findTodos(), relogios: this.relogioService.findTodos() })
       .subscribe({
         next: ({ kits, tabuleiros, relogios }) => {
           this.kits.set(kits);

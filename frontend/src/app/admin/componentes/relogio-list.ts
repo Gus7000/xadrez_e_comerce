@@ -62,7 +62,7 @@ import { ListaBase } from '../shared/lista-base';
             <tr class="mat-mdc-row gb-empty-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="colunas.length">{{ carregando() ? 'Carregando...' : 'Nenhum relógio encontrado.' }}</td></tr>
           </table>
         </div>
-        <mat-paginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="10" aria-label="Páginas de relógios" />
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]" (page)="paginar($event)" aria-label="Páginas de relógios" />
       }
     </div>
   `,
@@ -74,11 +74,10 @@ export class RelogioList extends ListaBase<Relogio> implements OnInit {
   protected override mensagemVinculo = 'Não é possível excluir: este relógio é usado em algum conjunto.';
 
   ngOnInit(): void {
-    this.dataSource.filterPredicate = (r, f) => [r.modelo, r.dimensoes, r.fabricante?.nome].join(' ').toLowerCase().includes(f);
     this.carregar();
   }
 
-  protected buscar() { return this.service.findAll(); }
+  protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(r: Relogio) { return this.service.delete(r.id); }
   protected descrever(r: Relogio) { return `o relógio "${r.modelo}"`; }
 }

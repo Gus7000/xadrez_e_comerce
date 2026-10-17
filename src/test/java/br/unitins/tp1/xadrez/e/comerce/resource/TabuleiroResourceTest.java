@@ -43,14 +43,19 @@ class TabuleiroResourceTest {
 
     @Test
     void shouldReturnAllTabuleiros() {
-        when(tabuleiroService.findAll()).thenReturn(List.of(buildTabuleiro(1L), buildTabuleiro(2L)));
+        when(tabuleiroService.findAll(0, 10, null)).thenReturn(List.of(buildTabuleiro(1L), buildTabuleiro(2L)));
+        when(tabuleiroService.count(null)).thenReturn(2L);
 
         given()
                 .when()
             .get("/admin/tabuleiro")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1));
     }
 
 
@@ -157,6 +162,30 @@ class TabuleiroResourceTest {
                 .statusCode(204);
 
         verify(tabuleiroService).delete(1L);
+    }
+
+    @Test
+    void shouldPaginateTabuleiroComFiltro() {
+        when(tabuleiroService.findAll(1, 1, "termo")).thenReturn(List.of(buildTabuleiro(2L)));
+        when(tabuleiroService.count("termo")).thenReturn(3L);
+
+        given()
+                .queryParam("page", 1)
+                .queryParam("pageSize", 1)
+                .queryParam("q", "termo")
+                .when()
+                .get("/admin/tabuleiro")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", equalTo(2))
+                .body("page", is(1))
+                .body("pageSize", is(1))
+                .body("totalItems", is(3))
+                .body("totalPages", is(3));
+
+        verify(tabuleiroService).findAll(1, 1, "termo");
+        verify(tabuleiroService).count("termo");
     }
 
     private Tabuleiro buildTabuleiro(Long id) {

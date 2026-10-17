@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -37,16 +38,21 @@ class PedidoResourceTest {
 
     @Test
     void shouldReturnAllPedidos() {
-        when(pedidoService.findAll(0, 20)).thenReturn(List.of(buildPedido(1L, 1L), buildPedido(2L, 2L)));
+        when(pedidoService.findAll(0, 10)).thenReturn(List.of(buildPedido(2L, 2L), buildPedido(1L, 1L)));
+        when(pedidoService.count()).thenReturn(2L);
 
         given()
                 .when()
                 .get("/admin/pedidos")
                 .then()
                 .statusCode(200)
-                .body("size()", is(2))
-                .body("[0].id", equalTo(1))
-                .body("[1].id", equalTo(2));
+                .body("items.size()", is(2))
+                .body("totalItems", is(2))
+                .body("page", is(0))
+                .body("pageSize", is(10))
+                .body("totalPages", is(1))
+                .body("items[0].id", equalTo(2))
+                .body("items[1].id", equalTo(1));
     }
 
     @Test
@@ -60,6 +66,28 @@ class PedidoResourceTest {
                 .statusCode(200)
                 .body("id", equalTo(1))
                 .body("status", is("AGUARDANDO_PAGAMENTO"));
+    }
+
+    @Test
+    void shouldPaginatePedidosComPageSize() {
+        when(pedidoService.findAll(2, 5)).thenReturn(List.of(buildPedido(3L, 1L)));
+        when(pedidoService.count()).thenReturn(11L);
+
+        given()
+                .queryParam("page", 2)
+                .queryParam("pageSize", 5)
+                .when()
+                .get("/admin/pedidos")
+                .then()
+                .statusCode(200)
+                .body("items.size()", is(1))
+                .body("items[0].id", equalTo(3))
+                .body("page", is(2))
+                .body("pageSize", is(5))
+                .body("totalItems", is(11))
+                .body("totalPages", is(3));
+
+        verify(pedidoService).findAll(2, 5);
     }
 
     private Pedido buildPedido(Long id, Long usuarioId) {

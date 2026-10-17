@@ -17,13 +17,14 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 	@Inject
 	EntityManager entityManager;
 
+	// Listagem do admin: mais recentes primeiro
 	public List<Pedido> findPageAllWithItems(int page, int size) {
-		List<Long> ids = entityManager.createQuery("SELECT p.id FROM Pedido p ORDER BY p.id", Long.class)
+		List<Long> ids = entityManager.createQuery("SELECT p.id FROM Pedido p ORDER BY p.id DESC", Long.class)
 				.setFirstResult(page * size)
 				.setMaxResults(size)
 				.getResultList();
 
-		return fetchByIdsWithItems(ids);
+		return fetchByIdsWithItems(ids, "DESC");
 	}
 
 	public List<Pedido> findPageByUsuarioIdWithItems(Long usuarioId, int page, int size) {
@@ -33,7 +34,7 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 				.setMaxResults(size)
 				.getResultList();
 
-		return fetchByIdsWithItems(ids);
+		return fetchByIdsWithItems(ids, "ASC");
 	}
 
 	public Pedido findByIdWithItems(Long id) {
@@ -41,12 +42,12 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 				.firstResult();
 	}
 
-	private List<Pedido> fetchByIdsWithItems(List<Long> ids) {
+	private List<Pedido> fetchByIdsWithItems(List<Long> ids, String ordem) {
 		if (ids == null || ids.isEmpty()) {
 			return List.of();
 		}
 
-		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo LEFT JOIN FETCH p.pagamento WHERE p.id IN ?1 ORDER BY p.id", ids)
+		return find("SELECT DISTINCT p FROM Pedido p LEFT JOIN FETCH p.items i LEFT JOIN FETCH i.jogo LEFT JOIN FETCH p.pagamento WHERE p.id IN ?1 ORDER BY p.id " + ordem, ids)
 				.list();
 	}
 
