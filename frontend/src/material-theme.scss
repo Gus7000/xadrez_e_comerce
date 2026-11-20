@@ -1,0 +1,75 @@
+// Tema Angular Material (M3) com a identidade "Walnut & Paper" do protótipo Stitch
+// (pasta stitch_gambito_store_heritage_boutique, telas *_admin).
+// mat.theme() gera as variáveis --mat-sys-*; logo abaixo sobrescrevemos as principais
+// com os HEX exatos do protótipo para não depender da paleta gerada.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$yellow-palette,
+      ),
+      typography: (
+        plain-family: 'Hanken Grotesk',
+        brand-family: 'EB Garamond',
+      ),
+      density: 0,
+    )
+  );
+
+  // Cores do protótipo (tailwind.config do code.html exportado do Stitch)
+  --mat-sys-primary: #775a19;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #faddc6;
+  --mat-sys-on-primary-container: #27180a;
+  --mat-sys-secondary: #675c54;
+  --mat-sys-secondary-container: #ecddd2;
+  --mat-sys-on-secondary-container: #4f453d;
+  --mat-sys-surface: #fcf9f8;
+  --mat-sys-surface-bright: #fff8f5;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #faf2ef;
+  --mat-sys-surface-container: #f4ecea;
+  --mat-sys-surface-container-high: #eee7e4;
+  --mat-sys-surface-container-highest: #e8e1de;
+  --mat-sys-on-surface: #1b1c1c;
+  --mat-sys-on-surface-variant: #4e453e;
+  --mat-sys-outline: #80756d;
+  --mat-sys-outline-variant: #d2c4bb;
+  --mat-sys-error: #ba1a1a;
+  --mat-sys-on-error: #ffffff;
+
+  // Formas retas (2px a 8px), como no DESIGN.md do protótipo
+  --mat-sys-corner-extra-small: 2px;
+  --mat-sys-corner-small: 4px;
+  --mat-sys-corner-medium: 6px;
+  --mat-sys-corner-large: 8px;
+  --mat-sys-corner-extra-large: 8px;
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 4px,
+      outlined-container-shape: 4px,
+      text-container-shape: 4px,
+      protected-container-shape: 4px,
+      tonal-container-shape: 4px,
+    )
+  );
+  @include mat.fab-overrides(
+    (
+      container-shape: 4px,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

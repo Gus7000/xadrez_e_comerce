@@ -1,0 +1,99 @@
+<section class="gb-page">
+  <div class="gb-page-head">
+    <div>
+      <h1 class="gb-title">Visão geral</h1>
+      <p class="gb-subtitle">Números calculados a partir dos conjuntos, pedidos e cupons cadastrados.</p>
+    </div>
+  </div>
+
+  @if (erroStatus() === 401 || erroStatus() === 403 || erroStatus() === 0) {
+    <div class="gb-card aviso">
+      <app-estado-vazio [status]="erroStatus()" rota="/admin/*" icone="lock" />
+    </div>
+  }
+
+  <div class="kpis">
+    <article class="gb-card kpi">
+      <span class="gb-caps">Faturamento realizado</span>
+      <strong class="valor gb-serif">{{ faturamento() === null ? '—' : (faturamento() | currency: 'BRL') }}</strong>
+      <span class="gb-muted nota">Pedidos pagos, enviados e entregues</span>
+    </article>
+    <article class="gb-card kpi">
+      <span class="gb-caps">Aguardando pagamento</span>
+      <strong class="valor gb-serif">{{ aguardando() ?? '—' }}</strong>
+      <a class="nota link" routerLink="/admin/pedidos">Ver pedidos</a>
+    </article>
+    <article class="gb-card kpi">
+      <span class="gb-caps">Unidades em estoque</span>
+      <strong class="valor gb-serif">{{ unidades() === null ? '—' : (unidades() | number) }}</strong>
+      <span class="gb-muted nota">{{ jogos()?.length ?? 0 }} conjuntos cadastrados</span>
+    </article>
+    <article class="gb-card kpi">
+      <span class="gb-caps">Cupons ativos</span>
+      <strong class="valor gb-serif">{{ cuponsAtivos() ?? '—' }}</strong>
+      <a class="nota link" routerLink="/admin/cupons">Gerenciar cupons</a>
+    </article>
+  </div>
+
+  <div class="grade">
+    <article class="gb-card gb-card-pad">
+      <h2 class="gb-card-title">Estoque por conjunto</h2>
+      @if (estoquePorConjunto().length === 0) {
+        <p class="gb-muted">Sem conjuntos para exibir.</p>
+      }
+      <ul class="barras" aria-label="Unidades em estoque por conjunto">
+        @for (linha of estoquePorConjunto(); track linha.jogo.id) {
+          <li [matTooltip]="linha.jogo.nome + ': ' + linha.jogo.estoqueDisponivel + ' un.'">
+            <div class="barra-rotulo">
+              <span>{{ linha.jogo.nome }}</span>
+              <span class="gb-mono">{{ linha.jogo.estoqueDisponivel }} un.</span>
+            </div>
+            <div class="trilho"><div class="barra" [style.width.%]="linha.pct"></div></div>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="gb-card gb-card-pad">
+      <h2 class="gb-card-title critico"><mat-icon>warning</mat-icon> Estoque crítico</h2>
+      <p class="gb-muted pequeno">Conjuntos com {{ limiteCritico }} unidades ou menos.</p>
+      @for (jogo of criticos(); track jogo.id) {
+        <a class="critico-item" [routerLink]="['/admin/conjuntos/edit', jogo.id]">
+          <span>{{ jogo.nome }}</span>
+          <span class="gb-chip" [class.gb-chip-danger]="jogo.estoqueDisponivel === 0" [class.gb-chip-warn]="jogo.estoqueDisponivel > 0">
+            {{ jogo.estoqueDisponivel }} un
+          </span>
+        </a>
+      } @empty {
+        <p class="gb-muted">Nenhum conjunto em nível crítico.</p>
+      }
+    </article>
+  </div>
+
+  <article class="gb-card">
+    <div class="cab-tabela">
+      <h2 class="gb-card-title">Últimos pedidos</h2>
+      <a mat-button routerLink="/admin/pedidos">Ver todos</a>
+    </div>
+    <div class="gb-table-wrap">
+      <table class="lista">
+        <thead>
+          <tr><th>Pedido</th><th>Cliente</th><th>Data</th><th class="gb-num">Valor</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (p of ultimosPedidos(); track p.id) {
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>{{ p.usuarioEmail }}</td>
+              <td>{{ p.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="gb-num">{{ p.valorTotal | currency: 'BRL' }}</td>
+              <td><span class="gb-chip" [class]="statusPedido[p.status].chip">{{ statusPedido[p.status].rotulo }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="gb-muted">Nenhum pedido encontrado.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

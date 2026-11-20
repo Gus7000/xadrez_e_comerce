@@ -1,0 +1,65 @@
+<div class="gb-card gb-card-pad gb-card-accent container">
+  <h2 class="gb-card-title">
+    @if (formGroup.get('id')?.value) {
+      Editar fabricante
+    } @else {
+      Novo fabricante
+    }
+  </h2>
+      <form [formGroup]="formGroup" (ngSubmit)="salvar()">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" maxlength="100">
+          @if (formGroup.get('nome')?.hasError('required')) {
+            <mat-error>O nome é obrigatório.</mat-error>
+          }
+          @if (formGroup.get('nome')?.hasError('minlength') || formGroup.get('nome')?.hasError('maxlength')) {
+            <mat-error>O nome deve conter entre 3 e 100 caracteres.</mat-error>
+          }
+          @if (formGroup.get('nome')?.hasError('apiError')) {
+            <mat-error>{{ formGroup.get('nome')?.getError('apiError') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>CNPJ</mat-label>
+          <input matInput formControlName="cnpj" placeholder="00.000.000/0000-00"
+                 (input)="aplicarMascaraCnpj($event)">
+          @if (formGroup.get('cnpj')?.hasError('required')) {
+            <mat-error>O CNPJ é obrigatório.</mat-error>
+          }
+          @if (formGroup.get('cnpj')?.hasError('cnpj')) {
+            <mat-error>CNPJ inválido.</mat-error>
+          }
+          @if (formGroup.get('cnpj')?.hasError('apiError')) {
+            <mat-error>{{ formGroup.get('cnpj')?.getError('apiError') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Telefone</mat-label>
+          <input matInput formControlName="telefone" placeholder="(99) 99999-9999"
+                 (input)="aplicarMascaraTelefone($event)">
+          @if (formGroup.get('telefone')?.hasError('required')) {
+            <mat-error>O telefone é obrigatório.</mat-error>
+          }
+          @if (formGroup.get('telefone')?.hasError('pattern')) {
+            <mat-error>Formato inválido. Use (99) 99999-9999 ou (99) 9999-9999.</mat-error>
+          }
+          @if (formGroup.get('telefone')?.hasError('apiError')) {
+            <mat-error>{{ formGroup.get('telefone')?.getError('apiError') }}</mat-error>
+          }
+        </mat-form-field>
+
+      </form>
+
+  <div class="gb-actions-bar">
+    <button mat-button type="button" (click)="voltar()">
+      <mat-icon>arrow_back</mat-icon> Voltar
+    </button>
+    <button mat-flat-button type="button" (click)="salvar()">
+      <mat-icon>save</mat-icon> Salvar fabricante
+    </button>
+  </div>
+</div>

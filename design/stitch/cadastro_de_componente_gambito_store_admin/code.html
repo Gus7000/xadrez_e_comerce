@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Novo componente - Gambito Store Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#1e1b1a",
+                        "primary-fixed-dim": "#ddc1ab",
+                        "background": "#FCF9F8",
+                        "surface-variant": "#e8e1de",
+                        "outline": "#80756d",
+                        "surface-dim": "#e0d9d6",
+                        "inverse-surface": "#33302e",
+                        "outline-variant": "#D2C4BB",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed": "#27180a",
+                        "on-tertiary-fixed-variant": "#3b4852",
+                        "surface": "#FFFFFF",
+                        "primary-container": "#322214",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed": "#221a14",
+                        "on-surface": "#1B1C1C",
+                        "on-secondary-container": "#6c6158",
+                        "on-primary-container": "#F5F0E6",
+                        "surface-tint": "#775A19",
+                        "secondary": "#675c54",
+                        "surface-container-low": "#faf2ef",
+                        "error": "#ba1a1a",
+                        "surface-container-high": "#eee7e4",
+                        "tertiary-fixed": "#d6e4f1",
+                        "primary": "#775A19",
+                        "tertiary-container": "#1a2730",
+                        "on-error-container": "#93000a",
+                        "on-surface-variant": "#4E453E",
+                        "surface-container-highest": "#e8e1de",
+                        "surface-bright": "#fff8f5",
+                        "inverse-on-surface": "#f7efec",
+                        "tertiary-fixed-dim": "#bac8d4",
+                        "secondary-fixed-dim": "#d3c4b9",
+                        "primary-fixed": "#faddc6",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#818e99",
+                        "secondary-fixed": "#efe0d5",
+                        "inverse-primary": "#ddc1ab",
+                        "on-secondary": "#ffffff",
+                        "surface-container": "#f4ecea",
+                        "on-tertiary-fixed": "#101d26",
+                        "tertiary": "#05121a",
+                        "on-primary-fixed-variant": "#564332",
+                        "secondary-container": "#ecddd2"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "margin": "24px",
+                        "sm": "8px",
+                        "xl": "32px",
+                        "xs": "4px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["EB Garamond", "serif"],
+                        "label-md": ["Hanken Grotesk", "sans-serif"],
+                        "headline-md": ["EB Garamond", "serif"],
+                        "body-lg": ["Hanken Grotesk", "sans-serif"],
+                        "body-md": ["Hanken Grotesk", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased h-screen flex overflow-hidden">
+<!-- Left Sidebar -->
+<aside class="w-[280px] bg-primary-container h-full flex flex-col shrink-0">
+<div class="p-lg border-b border-primary-container border-opacity-50">
+<h1 class="font-headline-md text-headline-md text-primary tracking-widest uppercase mb-1">Gambito</h1>
+<p class="font-label-md text-[10px] text-on-primary-container uppercase tracking-wider opacity-70">Painel Administrativo</p>
+</div>
+<nav class="flex-1 overflow-y-auto py-md flex flex-col gap-xs">
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">dashboard</span>
+<span class="font-label-md">Dashboard</span>
+</a>
+<a class="px-lg py-sm flex items-center text-primary bg-primary-container border-l-4 border-primary shadow-[inset_4px_0_0_0_rgba(119,90,25,0.1)]" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">inventory_2</span>
+<span class="font-label-md">Produtos</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">shopping_cart</span>
+<span class="font-label-md">Pedidos</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">local_offer</span>
+<span class="font-label-md">Cupons</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">group</span>
+<span class="font-label-md">Usuários</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">app_registration</span>
+<span class="font-label-md">Cadastros auxiliares</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">settings</span>
+<span class="font-label-md">Configurações</span>
+</a>
+<a class="px-lg py-sm flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">support_agent</span>
+<span class="font-label-md">Suporte</span>
+</a>
+</nav>
+<div class="mt-auto p-lg">
+<a class="flex items-center text-on-primary-container opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined mr-sm text-[20px]">logout</span>
+<span class="font-label-md">Sair</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col h-full overflow-hidden">
+<!-- Header -->
+<header class="pt-xl px-xl pb-md shrink-0">
+<div class="font-label-md text-[12px] text-on-surface-variant mb-sm flex items-center">
+<span class="opacity-70 hover:opacity-100 cursor-pointer">Admin</span>
+<span class="material-symbols-outlined text-[14px] mx-1 opacity-50">chevron_right</span>
+<span class="opacity-70 hover:opacity-100 cursor-pointer">Produtos</span>
+<span class="material-symbols-outlined text-[14px] mx-1 opacity-50">chevron_right</span>
+<span>Novo componente</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Novo componente</h2>
+<p class="font-body-md text-on-surface-variant">Componentes são usados para montar conjuntos e não são vendidos separadamente.</p>
+</header>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto px-xl pb-32">
+<!-- Segmented Control -->
+<div class="mb-lg border-b border-outline-variant flex gap-md">
+<button class="pb-sm px-sm font-label-md text-on-surface-variant hover:text-on-surface transition-colors">PEÇA</button>
+<button class="pb-sm px-sm font-label-md text-on-surface-variant hover:text-on-surface transition-colors">KIT DE PEÇAS</button>
+<button class="pb-sm px-sm font-label-md text-on-surface-variant hover:text-on-surface transition-colors">TABULEIRO</button>
+<button class="pb-sm px-sm font-label-md text-primary border-b-2 border-primary">RELÓGIO</button>
+<button class="pb-sm px-sm font-label-md text-on-surface-variant hover:text-on-surface transition-colors">ACESSÓRIO</button>
+</div>
+<p class="font-body-md text-[13px] text-on-surface-variant italic mb-xl">Os campos mudam conforme o tipo selecionado.</p>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Left Column (Form Fields) -->
+<div class="lg:col-span-2 space-y-lg">
+<!-- Informações básicas -->
+<section class="bg-surface border border-outline-variant rounded-lg p-lg relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<h3 class="font-headline-md text-headline-md mb-md">Informações básicas</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md mb-md">
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">Nome do componente</label>
+<input class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2" type="text" value="Relógio Analógico BH"/>
+</div>
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">SKU</label>
+<input class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2 font-mono text-sm" type="text" value="CLK-ANL-BH-01"/>
+</div>
+</div>
+<div class="mb-md">
+<label class="block font-label-md text-on-surface-variant mb-xs">Descrição</label>
+<textarea class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2" rows="3"></textarea>
+</div>
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">Fabricante</label>
+<select class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2">
+<option>Gambito Artesania (Interno)</option>
+<option>Fornecedor Externo A</option>
+</select>
+</div>
+</section>
+<!-- Custo e estoque -->
+<section class="bg-surface border border-outline-variant rounded-lg p-lg relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<h3 class="font-headline-md text-headline-md mb-md">Custo e estoque</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">Custo de produção</label>
+<div class="relative">
+<span class="absolute left-3 top-2 text-on-surface-variant">R$</span>
+<input class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface pl-10 pr-sm py-2 text-right" type="text" value="450,00"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">Qtd. em estoque</label>
+<input class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2 text-right" type="number" value="12"/>
+</div>
+<div>
+<label class="block font-label-md text-on-surface-variant mb-xs">Peso (g)</label>
+<input class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2 text-right" type="number" value="850"/>
+</div>
+</div>
+</section>
+<!-- Específicos do relógio -->
+<section class="bg-surface border border-outline-variant rounded-lg p-lg relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<h3 class="font-headline-md text-headline-md mb-md">Específicos do relógio</h3>
+<div class="mb-md">
+<label class="block font-label-md text-on-surface-variant mb-sm">Tipo de relógio</label>
+<div class="flex gap-md">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="text-primary focus:ring-primary border-outline-variant" name="relogio_tipo" type="radio"/>
+<span class="font-body-md">Analógico</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="text-primary focus:ring-primary border-outline-variant" name="relogio_tipo" type="radio"/>
+<span class="font-body-md">Digital</span>
+</label>
+</div>
+</div>
+<div class="mb-md">
+<label class="block font-label-md text-on-surface-variant mb-xs">Mecanismo</label>
+<select class="w-full border border-outline-variant rounded focus:border-primary focus:ring-0 bg-transparent text-on-surface px-sm py-2">
+<option>Corda Manual (Mola)</option>
+<option>Quartzo (Pilha)</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-on-surface-variant mb-sm">Modos de tempo suportados</label>
+<div class="flex flex-wrap gap-sm">
+<button class="px-3 py-1 rounded-full bg-primary-fixed-dim text-on-primary-fixed text-[13px] font-label-md border border-primary-fixed-dim">
+                                    Simples (Morte Súbita)
+                                </button>
+<button class="px-3 py-1 rounded-full bg-transparent text-on-surface-variant border border-outline-variant text-[13px] font-label-md hover:bg-surface-variant transition-colors">
+                                    Fischer (Incremento)
+                                </button>
+<button class="px-3 py-1 rounded-full bg-transparent text-on-surface-variant border border-outline-variant text-[13px] font-label-md hover:bg-surface-variant transition-colors">
+                                    Bronstein (Delay)
+                                </button>
+<button class="px-3 py-1 rounded-full bg-transparent text-on-surface-variant border border-outline-variant text-[13px] font-label-md hover:bg-surface-variant transition-colors">
+                                    Progressivo
+                                </button>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column (Sidebar Sections) -->
+<div class="space-y-lg">
+<!-- Galeria -->
+<section class="bg-surface border border-outline-variant rounded-lg p-lg">
+<h3 class="font-headline-md text-headline-md mb-md">Galeria</h3>
+<div class="border-2 border-dashed border-outline-variant rounded-lg p-md text-center bg-background mb-md hover:border-primary hover:bg-surface-container-low transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-outline text-[32px] mb-xs">cloud_upload</span>
+<p class="font-label-md text-on-surface">Arraste imagens ou clique</p>
+<p class="font-body-md text-[12px] text-on-surface-variant">PNG, JPG até 5MB</p>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<div class="relative group aspect-square rounded border border-outline-variant overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="Close up product photography of a classic analog wooden chess clock with two faces, soft warm lighting, dark brown wood texture, highly detailed macro shot." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBbXrXX4AzFMAZBTZWF2l2_sohHkdvIZB4AXTlkZ4hOm_ejyi6_uz8IpIDmiNzgTdQb5mR-DbeipuiJk-5Iou5MOppva_SnjijfNfYURyUUaSkEmE7GWAW8sRZe65WJ04A3-TPVlbKUrHrH2uLMAZbg6VGuV5x4v9Gme9ewXvBKWbJvX0EvdyRduUoKIGKj-wcedY6dbhvTZUsb-t9koX17bzGpGlOSsRQa1Q6PuXJyvk6fnfvohy3A')"></div>
+<div class="absolute top-1 left-1 bg-primary text-on-primary text-[10px] font-label-md px-2 py-0.5 rounded shadow">PRINCIPAL</div>
+<button class="absolute top-1 right-1 bg-surface bg-opacity-80 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[16px] text-error">delete</span>
+</button>
+</div>
+<div class="relative group aspect-square rounded border border-outline-variant overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="Rear view of a classic analog wooden chess clock showing winding mechanisms and brass buttons, soft professional studio lighting, dark wood finish." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHGEKIwLLw-fr-JfETDy11NtAi3djUqMfuxCXtpZlmMJw6cFtKsnOsmM8HVLOTaYU6YLS4rfTHiMUtjkck4cMEFEgmngINJfToyA10Y_0n3zFY2i-lgDpsvKjKn2_gukX1QVemXhL1qQpeKMEqsPXbNCA2CW4ub24iKvR8KJZxc0zJSHNHIq6jGtbkAEgCEoSYHdymSikSe14dTt2mbA51aTKkgSWJI0FcR5xYD6cn4RYJ3daTqoBo')"></div>
+<button class="absolute top-1 right-1 bg-surface bg-opacity-80 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[16px] text-error">delete</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Usado em -->
+<section class="bg-surface border border-outline-variant rounded-lg p-lg">
+<h3 class="font-headline-md text-headline-md mb-md">Usado em 2 conjuntos</h3>
+<ul class="space-y-sm">
+<li class="flex items-center gap-sm p-sm border border-outline-variant rounded hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded border border-outline-variant shrink-0 bg-surface-variant" data-alt="Complete professional chess set featuring a wooden board, wooden pieces, and an analog chess clock, arranged for a tournament game." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBo4-YF_C3xNim_DR6lltG5R5hqCQWciQG2UbRrS9dX5oo-3-nWAGUqgj9vp4r4lO7n4gJzB1NVDNzLwraVQEh0xsYo6JBWPziSLKTN6qTIh-IVHHYwyfe3oW8HS7g6THXpHS0LW-UlA3UqNxjgcaRGgJVADTVmounPKZqikmDMs3dGY32l1BNfZ-y7EbgTnNChEIp593pU6wN2okY8dWw6-vOmSK6W9A9J45n-0k7iGy13WOiY42aV')"></div>
+<div>
+<p class="font-label-md text-on-surface text-[13px] leading-tight">Conjunto Mestre Analógico</p>
+<p class="font-body-md text-[11px] text-on-surface-variant font-mono mt-0.5">SKU: SET-MA-01</p>
+</div>
+</li>
+<li class="flex items-center gap-sm p-sm border border-outline-variant rounded hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded border border-outline-variant shrink-0 bg-surface-variant" data-alt="A classic tournament chess kit including a roll-up board, plastic pieces, and a wooden analog clock, packed neatly." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAAEAWZ6Q8sVOjlKIibwuqJW0D1bJeOqio1c5ykBCGYm4VweZubz6WTNNP-PGqRMoXSPICdrjMnZczIrJqyGuZwodTPOG0GAreVivhhYgTgNkdozsMhgWMjGRiuBWkXyvewX2MtjZw0EDLA500VjZfkygWkdf5Ce6uYI3sIg5vhWLwtAa1S6y0ec5DdGYMJ2xkb4UGCQ-0o-6Y23aftuS2bW0jbHmlurmc4Dsq-ZbA-eCj5vGd_2oTx')"></div>
+<div>
+<p class="font-label-md text-on-surface text-[13px] leading-tight">Kit Torneio Clássico</p>
+<p class="font-body-md text-[11px] text-on-surface-variant font-mono mt-0.5">SKU: KIT-TC-04</p>
+</div>
+</li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+<!-- Footer Action Bar -->
+<div class="fixed bottom-0 right-0 left-[280px] bg-surface border-t border-outline-variant p-md flex justify-end gap-md z-10">
+<button class="px-lg py-2 border border-outline text-on-surface font-label-md rounded hover:bg-surface-container-low transition-colors">
+                DESCARTAR
+            </button>
+<button class="px-lg py-2 bg-primary text-on-primary font-label-md rounded hover:bg-opacity-90 transition-opacity shadow">
+                SALVAR COMPONENTE
+            </button>
+</div>
+</main>
+</body></html>

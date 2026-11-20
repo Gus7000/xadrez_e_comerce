@@ -1,0 +1,88 @@
+<div class="gb-card gb-card-pad gb-card-accent container">
+	<h2 class="gb-card-title">{{ formGroup.get('id')?.value ? 'Editar peça' : 'Nova peça' }}</h2>
+			<form [formGroup]="formGroup" (ngSubmit)="salvar()" class="gb-form-grid">
+
+				<mat-form-field appearance="outline" class="gb-col-6">
+					<mat-label>Cor</mat-label>
+					<mat-select formControlName="corId">
+						@for (cor of cores; track cor.id) {
+							<mat-option [value]="cor.id">{{ cor.nome }}</mat-option>
+						}
+					</mat-select>
+					@if (formGroup.get('corId')?.hasError('required')) {
+						<mat-error>A cor é obrigatória.</mat-error>
+					}
+					@if (formGroup.get('corId')?.hasError('apiError')) {
+						<mat-error>{{ formGroup.get('corId')?.getError('apiError') }}</mat-error>
+					}
+				</mat-form-field>
+
+				<mat-form-field appearance="outline" class="gb-col-6">
+					<mat-label>Tipo</mat-label>
+					<mat-select formControlName="tipoId">
+						@for (tipo of tipos(); track tipo.id) {
+							<mat-option [value]="tipo.id">{{ tipo.nome }}</mat-option>
+						}
+					</mat-select>
+					@if (formGroup.get('tipoId')?.hasError('required')) {
+						<mat-error>O tipo é obrigatório.</mat-error>
+					}
+					@if (formGroup.get('tipoId')?.hasError('apiError')) {
+						<mat-error>{{ formGroup.get('tipoId')?.getError('apiError') }}</mat-error>
+					}
+				</mat-form-field>
+
+				<mat-form-field appearance="outline" class="gb-col-6">
+					<mat-label>Material</mat-label>
+					<mat-select formControlName="materialId">
+						@for (material of materiais(); track material.id) {
+							<mat-option [value]="material.id">{{ material.nome }}</mat-option>
+						}
+					</mat-select>
+					@if (formGroup.get('materialId')?.hasError('required')) {
+						<mat-error>O material é obrigatório.</mat-error>
+					}
+					@if (formGroup.get('materialId')?.hasError('apiError')) {
+						<mat-error>{{ formGroup.get('materialId')?.getError('apiError') }}</mat-error>
+					}
+				</mat-form-field>
+
+				<mat-form-field appearance="outline" class="gb-col-6">
+					<mat-label>Diâmetro (cm)</mat-label>
+					<input matInput type="number" formControlName="diametroCm" min="0.01" step="0.01">
+					@if (formGroup.get('diametroCm')?.hasError('required')) {
+						<mat-error>O diâmetro é obrigatório.</mat-error>
+					}
+					@if (formGroup.get('diametroCm')?.hasError('min')) {
+						<mat-error>O diâmetro deve ser maior que zero.</mat-error>
+					}
+					@if (formGroup.get('diametroCm')?.hasError('apiError')) {
+						<mat-error>{{ formGroup.get('diametroCm')?.getError('apiError') }}</mat-error>
+					}
+				</mat-form-field>
+
+				<mat-form-field appearance="outline" class="gb-col-6">
+					<mat-label>Altura (cm)</mat-label>
+					<input matInput type="number" formControlName="alturaCm" min="0.01" step="0.01">
+					@if (formGroup.get('alturaCm')?.hasError('required')) {
+						<mat-error>A altura é obrigatória.</mat-error>
+					}
+					@if (formGroup.get('alturaCm')?.hasError('min')) {
+						<mat-error>A altura deve ser maior que zero.</mat-error>
+					}
+					@if (formGroup.get('alturaCm')?.hasError('apiError')) {
+						<mat-error>{{ formGroup.get('alturaCm')?.getError('apiError') }}</mat-error>
+					}
+				</mat-form-field>
+
+			</form>
+
+	<div class="gb-actions-bar">
+		<button mat-button type="button" (click)="voltar()">
+			<mat-icon>arrow_back</mat-icon> Voltar
+		</button>
+		<button mat-flat-button type="button" (click)="salvar()">
+			<mat-icon>save</mat-icon> Salvar peça
+		</button>
+	</div>
+</div>

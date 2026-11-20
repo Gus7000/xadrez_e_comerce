@@ -1,0 +1,105 @@
+<section class="gb-page">
+  <div class="gb-page-head">
+    <div>
+      <h1 class="gb-title">Conjuntos</h1>
+      <p class="gb-subtitle">O cliente só compra o conjunto completo: kit de peças + tabuleiro + relógio opcional.</p>
+    </div>
+    <a mat-flat-button class="gb-btn-ink" routerLink="/admin/conjuntos/new"><mat-icon>add</mat-icon> Novo conjunto</a>
+  </div>
+
+  <div class="gb-split">
+    <div class="gb-card">
+      <div class="gb-toolbar">
+        <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>Buscar conjunto ou componente</mat-label>
+          <input matInput (keyup)="filtrar($event)">
+        </mat-form-field>
+      </div>
+
+      @if (erroStatus() !== null) {
+        <app-estado-vazio [status]="erroStatus()" rota="/admin/jogo-xadrez" titulo="Erro ao carregar" texto="Não foi possível carregar os conjuntos." />
+      } @else {
+        <div class="gb-table-wrap">
+          <table mat-table [dataSource]="dataSource" class="gb-table">
+            <ng-container matColumnDef="nome">
+              <th mat-header-cell *matHeaderCellDef>Conjunto</th>
+              <td mat-cell *matCellDef="let j"><span class="gb-serif nome">{{ j.nome }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="composicao">
+              <th mat-header-cell *matHeaderCellDef>Composição</th>
+              <td mat-cell *matCellDef="let j" class="composicao">
+                Kit {{ j.kitPeca?.fabricante?.nome }} · Tabuleiro {{ j.tabuleiro?.tamanho }} {{ j.tabuleiro?.material?.nome }}
+                · {{ j.relogio ? 'Relógio ' + j.relogio.modelo : 'Sem relógio' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="preco">
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Preço</th>
+              <td mat-cell *matCellDef="let j" class="gb-num">{{ j.preco | currency: 'BRL' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="margem">
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Margem</th>
+              <td mat-cell *matCellDef="let j" class="gb-num">{{ margem(j) | percent: '1.1-1' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estoque">
+              <th mat-header-cell *matHeaderCellDef class="gb-num">Estoque</th>
+              <td mat-cell *matCellDef="let j" class="gb-num">
+                <span class="gb-chip" [class.gb-chip-danger]="j.estoqueDisponivel === 0"
+                      [class.gb-chip-warn]="j.estoqueDisponivel > 0 && j.estoqueDisponivel <= 5"
+                      [class.gb-chip-neutral]="j.estoqueDisponivel > 5">{{ j.estoqueDisponivel }} un</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="acao">
+              <th mat-header-cell *matHeaderCellDef class="gb-col-actions">Ações</th>
+              <td mat-cell *matCellDef="let j" class="gb-col-actions">
+                <a mat-icon-button aria-label="Editar" [routerLink]="['/admin/conjuntos/edit', j.id]" (click)="$event.stopPropagation()"><mat-icon>edit</mat-icon></a>
+                <button mat-icon-button class="gb-btn-danger" aria-label="Excluir" (click)="$event.stopPropagation(); excluir(j)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+            <tr mat-row *matRowDef="let row; columns: colunas" class="linha" [class.selecionada]="selecionado()?.id === row.id"
+                (click)="selecionado.set(row)"></tr>
+            <tr class="mat-mdc-row gb-empty-row" *matNoDataRow>
+              <td class="mat-mdc-cell" [attr.colspan]="colunas.length">
+                {{ carregando() ? 'Carregando...' : (filtro() ? 'Nenhum conjunto para "' + filtro() + '".' : 'Nenhum conjunto cadastrado.') }}
+              </td>
+            </tr>
+          </table>
+        </div>
+        <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[5, 10, 25]"
+                       (page)="paginar($event)" showFirstLastButtons aria-label="Páginas de conjuntos" />
+      }
+    </div>
+
+    <aside class="gb-card detalhe" aria-label="Detalhe do conjunto">
+      @if (selecionado(); as j) {
+        <div class="capa"><span class="peca" aria-hidden="true">♞</span><span class="gb-chip" [class.gb-chip-ok]="j.estoqueDisponivel > 0" [class.gb-chip-danger]="j.estoqueDisponivel === 0">{{ j.estoqueDisponivel > 0 ? 'Disponível' : 'Esgotado' }}</span></div>
+        <div class="gb-card-pad">
+          <h2 class="gb-serif titulo">{{ j.nome }}</h2>
+          <p class="gb-muted descricao">{{ j.descricao }}</p>
+          <a mat-flat-button class="gb-btn-ink largo" [routerLink]="['/admin/conjuntos/edit', j.id]"><mat-icon>edit</mat-icon> Editar</a>
+
+          <div class="metricas">
+            <div><span class="gb-caps">Preço de venda</span><strong class="gb-serif">{{ j.preco | currency: 'BRL' }}</strong></div>
+            <div><span class="gb-caps">Custo</span><strong class="gb-serif">{{ (j.custoProducao ?? custoSelecionado()) | currency: 'BRL' }}</strong></div>
+            <div><span class="gb-caps">Margem</span><strong class="gb-serif">{{ margem(j) | percent: '1.1-1' }}</strong></div>
+            <div><span class="gb-caps">Estoque</span><strong class="gb-serif">{{ j.estoqueDisponivel }} un.</strong></div>
+          </div>
+
+          <h3 class="gb-caps">Composição</h3>
+          <ul class="composicao-lista">
+            <li><mat-icon>grid_view</mat-icon><div><strong>Kit de peças</strong><span>{{ j.kitPeca?.itens?.length ?? 0 }} tipos de peça · {{ j.kitPeca?.fabricante?.nome }}</span></div><span class="gb-mono">{{ j.kitPeca?.custoProducao | currency: 'BRL' }}</span></li>
+            <li><mat-icon>apps</mat-icon><div><strong>Tabuleiro {{ j.tabuleiro?.tamanho }}</strong><span>{{ j.tabuleiro?.material?.nome }} · {{ j.tabuleiro?.fabricante?.nome }}</span></div><span class="gb-mono">{{ j.tabuleiro?.custoProducao | currency: 'BRL' }}</span></li>
+            @if (j.relogio) {
+              <li><mat-icon>timer</mat-icon><div><strong>{{ j.relogio.modelo }}</strong><span>{{ j.relogio.relogioDigital ? 'Digital' : 'Analógico' }} · {{ j.relogio.fabricante?.nome }}</span></div><span class="gb-mono">{{ j.relogio.custoProducao | currency: 'BRL' }}</span></li>
+            } @else {
+              <li class="gb-muted"><mat-icon>timer_off</mat-icon><div><strong>Sem relógio</strong><span>Relógio é opcional no conjunto</span></div></li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <app-estado-vazio icone="touch_app" titulo="Selecione um conjunto" texto="Clique em uma linha para ver custo, margem e composição." />
+      }
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,104 @@
+import { Routes } from '@angular/router';
+import { fabricanteResolver } from './resolvers/fabricante-resolver';
+import { pecaResolver } from './resolvers/peca-resolver';
+import { AdminLayout } from './admin/layout/admin-layout';
+import { SecaoAbas } from './admin/shared/secao-abas';
+import { adminGuard } from './core/admin.guard';
+import { clienteGuard } from './core/cliente.guard';
+
+// Telas carregadas sob demanda (loadComponent) para manter o bundle inicial pequeno.
+export const routes: Routes = [
+  { path: '', redirectTo: 'acesso', pathMatch: 'full' },
+
+  {
+    path: 'acesso',
+    loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso),
+    canActivate: [clienteGuard],
+    title: 'Escolha de acesso | Gambito',
+  },
+
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [adminGuard],
+    data: { breadcrumb: 'Admin' },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', loadComponent: () => import('./admin/dashboard/dashboard').then((m) => m.Dashboard), title: 'Dashboard | Gambito', data: { breadcrumb: 'Dashboard' } },
+
+      // Conjunto = JogoXadrez (único produto vendável)
+      { path: 'conjuntos', loadComponent: () => import('./admin/produtos/conjunto-list').then((m) => m.ConjuntoList), title: 'Conjuntos | Gambito', data: { breadcrumb: 'Conjuntos' } },
+      { path: 'conjuntos/new', loadComponent: () => import('./admin/produtos/conjunto-form').then((m) => m.ConjuntoForm), title: 'Montagem de conjunto | Gambito', data: { breadcrumb: 'Montagem de conjunto' } },
+      { path: 'conjuntos/edit/:id', loadComponent: () => import('./admin/produtos/conjunto-form').then((m) => m.ConjuntoForm), title: 'Editar conjunto | Gambito', data: { breadcrumb: 'Editar conjunto' } },
+
+      // Componentes: não são vendidos separadamente
+      {
+        path: 'componentes',
+        component: SecaoAbas,
+        data: {
+          breadcrumb: 'Componentes',
+          titulo: 'Componentes',
+          subtitulo: 'Componentes são usados para montar conjuntos e não são vendidos separadamente.',
+          abas: [
+            { rota: 'pecas', rotulo: 'Peças' },
+            { rota: 'kits', rotulo: 'Kits de peças' },
+            { rota: 'tabuleiros', rotulo: 'Tabuleiros' },
+            { rota: 'relogios', rotulo: 'Relógios' },
+          ],
+        },
+        children: [
+          { path: '', redirectTo: 'pecas', pathMatch: 'full' },
+          { path: 'pecas', loadComponent: () => import('./components/peca/peca-list/peca-list').then((m) => m.PecaList), title: 'Peças | Gambito', data: { breadcrumb: 'Peças' } },
+          { path: 'pecas/new', loadComponent: () => import('./components/peca/peca-form/peca-form').then((m) => m.PecaForm), title: 'Nova peça | Gambito', data: { breadcrumb: 'Nova peça' } },
+          { path: 'pecas/edit/:id', loadComponent: () => import('./components/peca/peca-form/peca-form').then((m) => m.PecaForm), title: 'Editar peça | Gambito', data: { breadcrumb: 'Editar peça' },
+            resolve: { peca: pecaResolver } },
+          { path: 'kits', loadComponent: () => import('./admin/componentes/kit-list').then((m) => m.KitList), title: 'Kits | Gambito', data: { breadcrumb: 'Kits de peças' } },
+          { path: 'kits/new', loadComponent: () => import('./admin/componentes/kit-form').then((m) => m.KitForm), title: 'Novo kit | Gambito', data: { breadcrumb: 'Novo kit' } },
+          { path: 'kits/edit/:id', loadComponent: () => import('./admin/componentes/kit-form').then((m) => m.KitForm), title: 'Editar kit | Gambito', data: { breadcrumb: 'Editar kit' } },
+          { path: 'tabuleiros', loadComponent: () => import('./admin/componentes/tabuleiro-list').then((m) => m.TabuleiroList), title: 'Tabuleiros | Gambito', data: { breadcrumb: 'Tabuleiros' } },
+          { path: 'tabuleiros/new', loadComponent: () => import('./admin/componentes/tabuleiro-form').then((m) => m.TabuleiroForm), title: 'Novo tabuleiro | Gambito', data: { breadcrumb: 'Novo tabuleiro' } },
+          { path: 'tabuleiros/edit/:id', loadComponent: () => import('./admin/componentes/tabuleiro-form').then((m) => m.TabuleiroForm), title: 'Editar tabuleiro | Gambito', data: { breadcrumb: 'Editar tabuleiro' } },
+          { path: 'relogios', loadComponent: () => import('./admin/componentes/relogio-list').then((m) => m.RelogioList), title: 'Relógios | Gambito', data: { breadcrumb: 'Relógios' } },
+          { path: 'relogios/new', loadComponent: () => import('./admin/componentes/relogio-form').then((m) => m.RelogioForm), title: 'Novo relógio | Gambito', data: { breadcrumb: 'Novo relógio' } },
+          { path: 'relogios/edit/:id', loadComponent: () => import('./admin/componentes/relogio-form').then((m) => m.RelogioForm), title: 'Editar relógio | Gambito', data: { breadcrumb: 'Editar relógio' } },
+        ],
+      },
+
+      { path: 'pedidos', loadComponent: () => import('./admin/pedidos/pedido-board').then((m) => m.PedidoBoard), title: 'Pedidos | Gambito', data: { breadcrumb: 'Pedidos' } },
+      { path: 'cupons', loadComponent: () => import('./admin/cupons/cupom-list').then((m) => m.CupomList), title: 'Cupons | Gambito', data: { breadcrumb: 'Cupons' } },
+      { path: 'usuarios', loadComponent: () => import('./admin/usuarios/usuario-list').then((m) => m.UsuarioList), title: 'Usuários | Gambito', data: { breadcrumb: 'Usuários' } },
+
+      {
+        path: 'auxiliares',
+        component: SecaoAbas,
+        data: {
+          breadcrumb: 'Cadastros auxiliares',
+          titulo: 'Cadastros auxiliares',
+          abas: [
+            { rota: 'fabricantes', rotulo: 'Fabricantes' },
+            { rota: 'materiais', rotulo: 'Materiais' },
+            { rota: 'dominios', rotulo: 'Tipos, cores e mecanismos' },
+          ],
+        },
+        children: [
+          { path: '', redirectTo: 'fabricantes', pathMatch: 'full' },
+          { path: 'fabricantes', loadComponent: () => import('./components/fabricantes/fabricante-list/fabricante-list').then((m) => m.FabricanteList), title: 'Fabricantes | Gambito', data: { breadcrumb: 'Fabricantes' } },
+          { path: 'fabricantes/new', loadComponent: () => import('./components/fabricantes/fabricante-form/fabricante-form').then((m) => m.FabricanteForm), title: 'Novo fabricante | Gambito', data: { breadcrumb: 'Novo fabricante' } },
+          { path: 'fabricantes/edit/:id', loadComponent: () => import('./components/fabricantes/fabricante-form/fabricante-form').then((m) => m.FabricanteForm), title: 'Editar fabricante | Gambito', data: { breadcrumb: 'Editar fabricante' },
+            resolve: { fabricante: fabricanteResolver } },
+          { path: 'materiais', loadComponent: () => import('./admin/auxiliares/material-list').then((m) => m.MaterialList), title: 'Materiais | Gambito', data: { breadcrumb: 'Materiais' } },
+          { path: 'dominios', loadComponent: () => import('./admin/auxiliares/dominio-list').then((m) => m.DominioList), title: 'Domínios | Gambito', data: { breadcrumb: 'Tipos, cores e mecanismos' } },
+        ],
+      },
+    ],
+  },
+
+  // Rotas antigas (Trabalhos 02/03) redirecionam para dentro do painel
+  { path: 'fabricantes', redirectTo: 'admin/auxiliares/fabricantes', pathMatch: 'full' },
+  { path: 'pecas', redirectTo: 'admin/componentes/pecas', pathMatch: 'full' },
+
+  // Tela do cliente (Trabalho 04 - ViaCEP), fora do painel admin
+  { path: 'enderecos', loadComponent: () => import('./components/enderecos/endereco-form/endereco-form').then((m) => m.EnderecoForm), canActivate: [clienteGuard], title: 'Meus Endereços' },
+
+  { path: '**', redirectTo: 'acesso' },
+];

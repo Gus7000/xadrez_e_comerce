@@ -1,0 +1,122 @@
+<section class="gb-page gb-page-full">
+  <div class="gb-page-head">
+    <div>
+      <h1 class="gb-title">Pedidos</h1>
+      <p class="gb-subtitle">Acompanhe os pedidos por status. Os pagamentos são simulados pelo backend.</p>
+    </div>
+    <div class="controles">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Buscar pedido, cliente ou conjunto</mat-label>
+        <input matInput [value]="busca()" (input)="busca.set($any($event.target).value)">
+      </mat-form-field>
+      <mat-button-toggle-group hideSingleSelectionIndicator [value]="visao()" (change)="visao.set($event.value)" aria-label="Modo de visualização">
+        <mat-button-toggle value="quadro" aria-label="Quadro"><mat-icon>view_kanban</mat-icon></mat-button-toggle>
+        <mat-button-toggle value="lista" aria-label="Lista"><mat-icon>view_list</mat-icon></mat-button-toggle>
+      </mat-button-toggle-group>
+      <button mat-stroked-button type="button" (click)="carregar()"><mat-icon>refresh</mat-icon> Atualizar</button>
+    </div>
+  </div>
+
+  @if (erroStatus() !== null) {
+    <div class="gb-card"><app-estado-vazio [status]="erroStatus()" rota="/admin/pedidos" titulo="Erro ao carregar" texto="Não foi possível carregar os pedidos." /></div>
+  } @else {
+    <div class="area" [class.com-detalhe]="selecionado()">
+      @if (visao() === 'quadro') {
+        <div class="quadro">
+          @for (col of colunas(); track col.status) {
+            <div class="coluna">
+              <header>
+                <span class="titulo">
+                  <span class="ponto" [style.background]="status[col.status].cor"></span>
+                  <span class="gb-serif nome" [title]="status[col.status].rotulo">{{ status[col.status].rotulo }}</span>
+                  <span class="contagem">{{ col.itens.length }}</span>
+                </span>
+                <span class="soma gb-mono">{{ col.total | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+              </header>
+              @for (p of col.itens; track p.id) {
+                <button type="button" class="cartao" [style.border-left-color]="status[col.status].cor"
+                        [class.ativo]="selecionado()?.id === p.id" (click)="selecionado.set(p)">
+                  <span class="topo"><span class="gb-mono">#{{ p.id }}</span><span class="gb-muted">{{ p.dataCadastro | date: 'dd/MM HH:mm' }}</span></span>
+                  <span class="cliente" [title]="p.usuarioEmail">{{ p.usuarioEmail }}</span>
+                  <span class="itens gb-muted">{{ quantidade(p) }} conjunto(s) · {{ p.items[0]?.jogoNome }}{{ p.items.length > 1 ? ' +' + (p.items.length - 1) : '' }}</span>
+                  <span class="valor gb-serif">{{ p.valorTotal | currency: 'BRL' }}</span>
+                </button>
+              } @empty {
+                <div class="vazio">{{ carregando() ? 'Carregando...' : 'Sem pedidos' }}</div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="gb-card gb-table-wrap">
+          <table class="lista">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Itens</th><th class="gb-num">Total</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (p of filtrados(); track p.id) {
+                <tr (click)="selecionado.set(p)" [class.ativo]="selecionado()?.id === p.id">
+                  <td>#{{ p.id }}</td><td>{{ p.usuarioEmail }}</td><td>{{ p.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ quantidade(p) }}</td><td class="gb-num">{{ p.valorTotal | currency: 'BRL' }}</td>
+                  <td><span class="gb-chip" [class]="status[p.status].chip">{{ status[p.status].rotulo }}</span></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="gb-muted">{{ carregando() ? 'Carregando...' : 'Nenhum pedido encontrado.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (selecionado(); as p) {
+        <aside class="gb-card detalhe" aria-label="Detalhe do pedido">
+          <div class="cab">
+            <div>
+              <h2 class="gb-serif">Pedido #{{ p.id }}</h2>
+              <span class="gb-chip" [class]="status[p.status].chip">{{ status[p.status].rotulo }}</span>
+            </div>
+            <button mat-icon-button type="button" aria-label="Fechar detalhe" (click)="selecionado.set(null)"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="gb-card-pad corpo">
+            <p class="gb-muted">{{ p.usuarioEmail }} · {{ p.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+            @if (p.status === 'AGUARDANDO_PAGAMENTO') {
+              <p class="situacao-pagamento" [class.pago]="pagamentoFoiConcluido(p)" [class.pendente]="pagamentoEstaPendente(p)">
+                <mat-icon>{{ pagamentoFoiConcluido(p) ? 'check_circle' : pagamentoEstaPendente(p) ? 'pending' : 'error_outline' }}</mat-icon>
+                {{ pagamentoFoiConcluido(p) ? 'Pago' : pagamentoEstaPendente(p) ? 'Aguardando Confirmação' : 'Não pago' }}
+              </p>
+            }
+
+            <h3 class="gb-caps">Itens</h3>
+            @for (i of p.items; track i.id) {
+              <div class="linha"><span>{{ i.quantidade }}× {{ i.jogoNome }}</span><span class="gb-mono">{{ i.totalItem | currency: 'BRL' }}</span></div>
+            }
+
+            <h3 class="gb-caps">Valores</h3>
+            <div class="linha"><span>Subtotal</span><span class="gb-mono">{{ p.subtotal | currency: 'BRL' }}</span></div>
+            <div class="linha"><span>Desconto{{ p.cupomId ? ' (cupom #' + p.cupomId + ')' : '' }}</span><span class="gb-mono">− {{ p.desconto | currency: 'BRL' }}</span></div>
+            <div class="linha"><span>Frete</span><span class="gb-mono">{{ p.frete | currency: 'BRL' }}</span></div>
+            <div class="linha"><span>Taxas</span><span class="gb-mono">{{ p.taxas | currency: 'BRL' }}</span></div>
+            <div class="linha total"><span>Total</span><span class="gb-serif">{{ p.valorTotal | currency: 'BRL' }}</span></div>
+
+            @if (p.endereco; as e) {
+              <h3 class="gb-caps">Entrega</h3>
+              <p class="endereco">{{ e.rua }}, {{ e.numero }}{{ e.complemento ? ' - ' + e.complemento : '' }}<br>{{ e.cidade }} - {{ e.estado }} · {{ e.cep }}</p>
+            }
+
+            @if (acoes(p.status).length) {
+              <h3 class="gb-caps">Ações do pedido</h3>
+              <p class="gb-muted dica">As transições são simuladas para a demonstração.</p>
+              <div class="acoes">
+                @for (a of acoes(p.status); track a.acao) {
+                  <button mat-stroked-button type="button" [disabled]="processando()" (click)="executar(p, a.acao, a.rotulo)">
+                    <mat-icon>{{ a.icone }}</mat-icon> {{ a.rotulo }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</section>

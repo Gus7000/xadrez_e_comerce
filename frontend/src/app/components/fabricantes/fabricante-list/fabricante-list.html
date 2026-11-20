@@ -1,0 +1,72 @@
+<div class="gb-card">
+  <div class="gb-toolbar">
+    <mat-form-field appearance="outline" class="gb-search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Buscar fabricantes</mat-label>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Nome do fabricante">
+    </mat-form-field>
+    <span class="spacer"></span>
+    <a mat-flat-button routerLink="/admin/auxiliares/fabricantes/new">
+      <mat-icon>add</mat-icon> Novo fabricante
+    </a>
+  </div>
+
+  <div class="gb-table-wrap">
+  <table mat-table [dataSource]="dataSource" class="gb-table">
+
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef> Nº </th>
+      <td mat-cell *matCellDef="let obj; let i = index"> {{pageIndex() * pageSize() + i + 1}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="nome">
+      <th mat-header-cell *matHeaderCellDef> Nome </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.nome}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="cnpj">
+      <th mat-header-cell *matHeaderCellDef> CNPJ </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.cnpj}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="telefone">
+      <th mat-header-cell *matHeaderCellDef> Telefone </th>
+      <td mat-cell *matCellDef="let obj"> {{obj.telefone}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acao">
+      <th mat-header-cell *matHeaderCellDef class="gb-col-actions"> Ações </th>
+      <td mat-cell *matCellDef="let obj" class="gb-col-actions">
+        <a mat-icon-button aria-label="Editar" routerLink="/admin/auxiliares/fabricantes/edit/{{obj.id}}">
+          <mat-icon>edit</mat-icon>
+        </a>
+        <button mat-icon-button color="warn" class="botao-excluir" aria-label="Excluir"
+                (click)="excluir(obj)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-mdc-row gb-empty-row" *matNoDataRow>
+      <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+        @if (filtro()) {
+          Nenhum fabricante encontrado para "{{filtro()}}"
+        } @else {
+          Nenhum fabricante cadastrado.
+        }
+      </td>
+    </tr>
+  </table>
+  </div>
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[5, 10, 25]"
+    (page)="paginar($event)"
+    aria-label="Páginas de fabricantes">
+  </mat-paginator>
+</div>
