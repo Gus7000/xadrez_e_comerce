@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { startWith, Observable } from 'rxjs';
+import { startWith, switchMap } from 'rxjs';
 import { Fabricante } from '../../models/fabricante.model';
 import { MaterialAdmin, ItemKit } from '../../models/admin.model';
 import { Peca } from '../../models/peca';
@@ -139,12 +139,12 @@ type ItemForm = FormGroup<{ pecaId: FormControl<number | null>; quantidade: Form
       }
       @if (itens.hasError('repetida')) { <p class="erro" role="alert">A mesma peça foi adicionada duas vezes; ajuste a quantidade.</p> }
 
-      @if (id(); as kitId) {
-        <app-galeria-imagens dono="kit-peca" [donoId]="+kitId" titulo="Imagens do kit" />
-      }
+      <app-galeria-imagens #galeria dono="kit-peca"
+        [donoId]="criadoId() ?? (id() ? +id()! : null)"
+        titulo="Imagens do kit" />
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/kits">Cancelar</a>
-        <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar kit</button>
+        <button mat-flat-button type="submit" [disabled]="salvando()"><mat-icon>save</mat-icon> Salvar kit</button>
       </div>
     </form>
   `,
@@ -176,6 +176,9 @@ export class KitForm implements OnInit {
   readonly pecas = signal<Peca[]>([]);
   readonly materiais = signal<MaterialAdmin[]>([]);
   readonly fabricantes = signal<Fabricante[]>([]);
+  readonly criadoId = signal<number | null>(null);
+  readonly salvando = signal(false);
+  @ViewChild(GaleriaImagens) private galeria?: GaleriaImagens;
   // Metadados de cada linha do FormArray (mesmo índice)
   readonly linhas = signal<LinhaKit[]>([...LINHAS_FIXAS]);
 
@@ -314,12 +317,22 @@ export class KitForm implements OnInit {
       itens: v.itens.map((i) => ({ pecaId: Number(i.pecaId), quantidade: Number(i.quantidade) })),
     };
     const id = this.id();
-    (id ? this.service.update(Number(id), dto) : (this.service.create(dto) as Observable<unknown>)).subscribe({
+    const donoId = this.criadoId() ?? (id ? Number(id) : null);
+    const salvar$ = donoId
+      ? this.service.update(donoId, dto).pipe(switchMap(() => this.galeria!.commit(donoId)))
+      : this.service.create(dto).pipe(switchMap((criado) => {
+          this.criadoId.set(criado.id);
+          return this.galeria!.commit(criado.id);
+        }));
+    this.salvando.set(true);
+    salvar$.subscribe({
       next: () => {
+        this.salvando.set(false);
         this.aviso('Kit salvo com sucesso.');
         this.router.navigateByUrl('/admin/componentes/kits');
       },
       error: (e: HttpErrorResponse) => {
+        this.salvando.set(false);
         aplicarErrosNoForm(this.form, e);
         this.aviso(mensagemErro(e, 'Erro ao salvar o kit.'));
       },

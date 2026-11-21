@@ -1,5 +1,5 @@
-import { Observable } from 'rxjs';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { switchMap } from 'rxjs';
+import { Component, OnInit, ViewChild, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -53,12 +53,12 @@ import { GaleriaImagens } from '../shared/galeria-imagens';
           @if (form.controls.fabricanteId.hasError('required')) { <mat-error>O fabricante é obrigatório.</mat-error> }
         </mat-form-field>
       </div>
-      @if (id(); as tabuleiroId) {
-        <app-galeria-imagens dono="tabuleiro" [donoId]="+tabuleiroId" titulo="Imagens do tabuleiro" />
-      }
+      <app-galeria-imagens #galeria dono="tabuleiro"
+        [donoId]="criadoId() ?? (id() ? +id()! : null)"
+        titulo="Imagens do tabuleiro" />
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/tabuleiros">Cancelar</a>
-        <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar tabuleiro</button>
+        <button mat-flat-button type="submit" [disabled]="salvando()"><mat-icon>save</mat-icon> Salvar tabuleiro</button>
       </div>
     </form>
   `,
@@ -75,6 +75,9 @@ export class TabuleiroForm implements OnInit {
   readonly id = input<string>();
   readonly materiais = signal<Material[]>([]);
   readonly fabricantes = signal<Fabricante[]>([]);
+  readonly criadoId = signal<number | null>(null);
+  readonly salvando = signal(false);
+  @ViewChild(GaleriaImagens) private galeria?: GaleriaImagens;
 
   readonly form = this.fb.group({
     tamanho: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -103,12 +106,22 @@ export class TabuleiroForm implements OnInit {
     const v = this.form.getRawValue();
     const dto = { tamanho: v.tamanho!.trim(), custoProducao: Number(v.custoProducao), materialId: Number(v.materialId), fabricanteId: Number(v.fabricanteId) };
     const id = this.id();
-    (id ? this.service.update(Number(id), dto) : this.service.create(dto) as Observable<unknown>).subscribe({
+    const donoId = this.criadoId() ?? (id ? Number(id) : null);
+    const salvar$ = donoId
+      ? this.service.update(donoId, dto).pipe(switchMap(() => this.galeria!.commit(donoId)))
+      : this.service.create(dto).pipe(switchMap((criado) => {
+          this.criadoId.set(criado.id);
+          return this.galeria!.commit(criado.id);
+        }));
+    this.salvando.set(true);
+    salvar$.subscribe({
       next: () => {
+        this.salvando.set(false);
         this.aviso('Tabuleiro salvo com sucesso.');
         this.router.navigateByUrl('/admin/componentes/tabuleiros');
       },
       error: (e: HttpErrorResponse) => {
+        this.salvando.set(false);
         aplicarErrosNoForm(this.form, e);
         this.aviso(mensagemErro(e, 'Erro ao salvar o tabuleiro.'));
       },

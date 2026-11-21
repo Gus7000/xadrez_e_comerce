@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { EMPTY, concatMap, from, finalize, catchError } from 'rxjs';
+import { Observable, concatMap, from, of, map, finalize, toArray } from 'rxjs';
 import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialog/confirm-dialog';
 import { mensagemErro } from '../../core/http-erro';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
@@ -27,7 +27,7 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
           <h2 id="titulo-galeria" class="gb-card-title">{{ titulo() }}</h2>
           <p class="gb-muted">JPG, PNG ou WebP · até 20 MB por imagem</p>
         </div>
-        <span class="gb-chip gb-chip-neutral">{{ imagens().length }}/5 imagens</span>
+        <span class="gb-chip gb-chip-neutral">{{ imagensVisiveis().length + pendentes().length }}/5 imagens</span>
       </div>
 
       <div class="dropzone" [class.arrastando]="arrastando()" [class.bloqueado]="enviando()"
@@ -45,19 +45,19 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
       @if (erroStatus() !== null) {
         <p class="erro" role="alert">Não foi possível carregar as imagens. Tente novamente.</p>
       }
-      @if (imagens().length) {
+      @if (imagensVisiveis().length || pendentes().length) {
         <div class="itens" aria-label="Imagens cadastradas">
-          @for (imagem of imagens(); track imagem.id) {
+          @for (imagem of imagensVisiveis(); track imagem.id) {
             <article class="item">
               <div class="miniatura">
                 @if (imagem.url | imagemUrl; as url) {
                   <img [src]="url" alt="Imagem cadastrada" loading="lazy">
                 }
-                @if (imagem.principal) { <span class="principal">Principal</span> }
+                @if (principalPendente() === 'existente:' + imagem.id) { <span class="principal">Principal</span> }
               </div>
               <span class="tamanho gb-muted">{{ tamanho(imagem.tamanho) }}</span>
               <div class="acoes">
-                @if (!imagem.principal) {
+                @if (principalPendente() !== 'existente:' + imagem.id) {
                   <button mat-icon-button type="button" aria-label="Definir como principal"
                           [disabled]="enviando()" (click)="definirPrincipal(imagem)">
                     <mat-icon>star_border</mat-icon>
@@ -76,8 +76,31 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
               </div>
             </article>
           }
+          @for (pendente of pendentes(); track pendente.chave) {
+            <article class="item">
+              <div class="miniatura">
+                <img [src]="pendente.preview" alt="Prévia da imagem selecionada">
+                @if (principalPendente() === pendente.chave) { <span class="principal">Principal</span> }
+              </div>
+              <span class="tamanho gb-muted">{{ tamanho(pendente.arquivo.size) }} · pendente</span>
+              <div class="acoes">
+                @if (principalPendente() !== pendente.chave) {
+                  <button mat-icon-button type="button" aria-label="Definir como principal"
+                          [disabled]="enviando()" (click)="definirPrincipalPendente(pendente.chave)">
+                    <mat-icon>star_border</mat-icon>
+                  </button>
+                } @else {
+                  <mat-icon class="estrela" aria-label="Imagem principal">star</mat-icon>
+                }
+                <button mat-icon-button class="gb-btn-danger" type="button" aria-label="Remover seleção"
+                        [disabled]="enviando()" (click)="removerPendente(pendente.chave)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </article>
+          }
         </div>
-      } @else if (!enviando() && erroStatus() === null) {
+      } @else if (!enviando() && erroStatus() === null && !pendentes().length) {
         <p class="vazio gb-muted">Nenhuma imagem cadastrada. A primeira enviada será a principal.</p>
       }
     </section>
@@ -107,7 +130,7 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
 })
 export class GaleriaImagens implements OnInit {
   readonly dono = input.required<DonoImagem>();
-  readonly donoId = input.required<number>();
+  readonly donoId = input<number | null>(null);
   readonly titulo = input('Imagens');
 
   private readonly service = inject(ImagemService);
@@ -118,16 +141,25 @@ export class GaleriaImagens implements OnInit {
   readonly enviando = signal(false);
   readonly arrastando = signal(false);
   readonly erroStatus = signal<number | null>(null);
+  readonly pendentes = signal<{ arquivo: File; preview: string; chave: string }[]>([]);
+  readonly excluidas = signal<Set<number>>(new Set());
+  readonly principalPendente = signal<string | null>(null);
+  private contadorPreview = 0;
 
   ngOnInit(): void {
-    this.carregar();
+    const id = this.donoId();
+    if (id) this.carregar();
   }
 
   carregar(): void {
-    this.service.listar(this.dono(), this.donoId()).subscribe({
+    const id = this.donoId();
+    if (!id) return;
+    this.service.listar(this.dono(), id).subscribe({
       next: (imagens) => {
         this.imagens.set(imagens);
         this.erroStatus.set(null);
+        const principal = imagens.find((imagem) => imagem.principal) ?? imagens[0] ?? null;
+        if (principal) this.principalPendente.set(`existente:${principal.id}`);
       },
       error: (e: HttpErrorResponse) => this.erroStatus.set(e.status),
     });
@@ -146,28 +178,21 @@ export class GaleriaImagens implements OnInit {
   soltar(event: DragEvent): void {
     event.preventDefault();
     this.arrastando.set(false);
-    if (!this.enviando()) this.enviar(Array.from(event.dataTransfer?.files ?? []));
+    if (!this.enviando()) this.adicionarPendentes(Array.from(event.dataTransfer?.files ?? []));
   }
 
   selecionar(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.enviar(Array.from(input.files ?? []));
+    this.adicionarPendentes(Array.from(input.files ?? []));
     input.value = '';
   }
 
   definirPrincipal(imagem: Imagem): void {
-    this.enviando.set(true);
-    this.service.definirPrincipal(this.dono(), this.donoId(), imagem.id).subscribe({
-      next: () => {
-        this.aviso('Imagem principal definida.');
-        this.carregar();
-        this.enviando.set(false);
-      },
-      error: (e: HttpErrorResponse) => {
-        this.enviando.set(false);
-        this.aviso(mensagemErro(e, 'Não foi possível definir a imagem principal.'));
-      },
-    });
+    this.principalPendente.set(`existente:${imagem.id}`);
+  }
+
+  definirPrincipalPendente(chave: string): void {
+    this.principalPendente.set(chave);
   }
 
   excluir(imagem: Imagem): void {
@@ -175,43 +200,89 @@ export class GaleriaImagens implements OnInit {
       data: { titulo: 'Excluir imagem', mensagem: 'Excluir esta imagem do produto?', confirmar: 'Excluir' },
     }).afterClosed().subscribe((ok) => {
       if (!ok) return;
-      this.enviando.set(true);
-      this.service.excluir(this.dono(), this.donoId(), imagem.id).subscribe({
-        next: () => {
-          this.aviso('Imagem excluída.');
-          this.carregar();
-          this.enviando.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.enviando.set(false);
-          this.aviso(mensagemErro(e, 'Não foi possível excluir a imagem.'));
-        },
-      });
+      this.excluidas.update((atuais) => new Set([...atuais, imagem.id]));
+      if (this.principalPendente() === `existente:${imagem.id}`) this.principalPendente.set(null);
     });
+  }
+
+  imagensVisiveis(): Imagem[] {
+    return this.imagens().filter((imagem) => !this.excluidas().has(imagem.id));
+  }
+
+  removerPendente(chave: string): void {
+    const pendente = this.pendentes().find((item) => item.chave === chave);
+    if (pendente && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(pendente.preview);
+    this.pendentes.update((atuais) => atuais.filter((item) => item.chave !== chave));
+    if (this.principalPendente() === chave) this.principalPendente.set(null);
+  }
+
+  adicionarPendentes(arquivos: File[]): void {
+    const validos = arquivos.filter((arquivo) => this.validar(arquivo));
+    if (!validos.length) return;
+    const limiteDisponivel = Math.max(0, 5 - this.imagensVisiveis().length);
+    const aceitos = validos.slice(0, Math.max(0, limiteDisponivel - this.pendentes().length));
+    if (!aceitos.length) {
+      this.aviso('O máximo é de 5 imagens por dono.');
+      return;
+    }
+    if (aceitos.length < validos.length) this.aviso('O máximo é de 5 imagens por dono.');
+    const novos = aceitos.map((arquivo) => ({
+      arquivo,
+      preview: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(arquivo) : '',
+      chave: `novo:${++this.contadorPreview}`,
+    }));
+    this.pendentes.update((atuais) => [...atuais, ...novos]);
+    if (!this.principalPendente() && this.pendentes().length) {
+      this.principalPendente.set(this.pendentes()[0].chave);
+    }
+  }
+
+  commit(donoId: number): Observable<void> {
+    this.enviando.set(true);
+    const chavePrincipal = this.principalPendente();
+    let principalImagemId: number | null = chavePrincipal?.startsWith('existente:')
+      ? Number(chavePrincipal.slice('existente:'.length))
+      : null;
+    const excluidas = [...this.excluidas()];
+    const pendentes = [...this.pendentes()];
+
+    const excluir$ = (excluidas.length
+      ? from(excluidas).pipe(concatMap((imagemId) => this.service.excluir(this.dono(), donoId, imagemId)))
+      : of(undefined)).pipe(toArray());
+    const enviar$ = from(pendentes).pipe(
+      concatMap((pendente) =>
+        this.service.enviar(this.dono(), donoId, pendente.arquivo).pipe(
+          map((imagem) => {
+            if (chavePrincipal === pendente.chave) principalImagemId = imagem.id;
+            if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(pendente.preview);
+            this.pendentes.update((atuais) => atuais.filter((item) => item.chave !== pendente.chave));
+            if (pendente.chave === chavePrincipal) this.principalPendente.set(`existente:${imagem.id}`);
+            return imagem;
+          })
+        )
+      ),
+      toArray()
+    );
+    const principal$ = () => principalImagemId
+      ? this.service.definirPrincipal(this.dono(), donoId, principalImagemId)
+      : of(null);
+
+    return excluir$.pipe(
+      concatMap(() => enviar$),
+      concatMap(() => principal$()),
+      map(() => {
+        this.excluidas.set(new Set());
+        this.carregar();
+        return;
+      }),
+      finalize(() => this.enviando.set(false))
+    );
   }
 
   tamanho(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  private enviar(arquivos: File[]): void {
-    const validos = arquivos.filter((arquivo) => this.validar(arquivo));
-    if (!validos.length) return;
-    this.enviando.set(true);
-    from(validos).pipe(
-      concatMap((arquivo) => this.service.enviar(this.dono(), this.donoId(), arquivo).pipe(
-        catchError((e: HttpErrorResponse) => {
-          this.aviso(e.status === 413 ? 'Arquivo muito grande.' : mensagemErro(e, 'Não foi possível enviar a imagem.'));
-          return EMPTY;
-        })
-      )),
-      finalize(() => {
-        this.enviando.set(false);
-        this.carregar();
-      }),
-    ).subscribe({ error: (e: HttpErrorResponse) => this.aviso(mensagemErro(e, 'Não foi possível enviar as imagens.')) });
   }
 
   private validar(arquivo: File): boolean {

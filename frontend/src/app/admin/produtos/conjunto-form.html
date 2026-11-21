@@ -83,10 +83,12 @@
           </div>
         </article>
 
-        @if (id(); as conjuntoId) {
-          <article class="gb-card gb-card-pad">
-            <app-galeria-imagens dono="jogo-xadrez" [donoId]="+conjuntoId" titulo="Imagens adicionais do conjunto" />
-          </article>
+        <article class="gb-card gb-card-pad">
+          <app-galeria-imagens #galeria dono="jogo-xadrez"
+            [donoId]="criadoId() ?? (id() ? +id()! : null)"
+            titulo="Imagens adicionais do conjunto" />
+        </article>
+        @if (id() || criadoId()) {
           <article class="gb-card gb-card-pad">
             <h2 class="gb-card-title">Imagens dos componentes</h2>
             <p class="gb-muted">As imagens dos componentes aparecem na galeria do conjunto e são somente para leitura.</p>

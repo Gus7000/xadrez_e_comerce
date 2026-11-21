@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { startWith, Observable } from 'rxjs';
+import { startWith, switchMap } from 'rxjs';
 import { EnumItem, RelogioRequest } from '../../models/admin.model';
 import { Fabricante } from '../../models/fabricante.model';
 import { DominioService } from '../../services/dominio.service';
@@ -102,12 +102,12 @@ type TipoRelogio = 'DIGITAL' | 'ANALOGICO';
         </div>
       }
 
-      @if (id(); as relogioId) {
-        <app-galeria-imagens dono="relogio" [donoId]="+relogioId" titulo="Imagens do relógio" />
-      }
+      <app-galeria-imagens #galeria dono="relogio"
+        [donoId]="criadoId() ?? (id() ? +id()! : null)"
+        titulo="Imagens do relógio" />
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/relogios">Cancelar</a>
-        <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar relógio</button>
+        <button mat-flat-button type="submit" [disabled]="salvando()"><mat-icon>save</mat-icon> Salvar relógio</button>
       </div>
     </form>
   `,
@@ -132,6 +132,9 @@ export class RelogioForm implements OnInit {
   readonly fabricantes = signal<Fabricante[]>([]);
   readonly modos = signal<EnumItem[]>([]);
   readonly mecanismos = signal<EnumItem[]>([]);
+  readonly criadoId = signal<number | null>(null);
+  readonly salvando = signal(false);
+  @ViewChild(GaleriaImagens) private galeria?: GaleriaImagens;
 
   readonly form = this.fb.group({
     tipo: ['ANALOGICO' as TipoRelogio, Validators.required],
@@ -206,12 +209,22 @@ export class RelogioForm implements OnInit {
         ? { tipo: 'DIGITAL', ...base, incremento: Number(v.incremento), modoTempo: v.modoTempo ?? [], displayDuplo: !!v.displayDuplo, temBuzzer: !!v.temBuzzer }
         : { tipo: 'ANALOGICO', ...base, mecanismo: Number(v.mecanismo), temBandeira: !!v.temBandeira, necessitaPilha: !!v.necessitaPilha };
     const id = this.id();
-    (id ? this.service.update(Number(id), dto) : this.service.create(dto) as Observable<unknown>).subscribe({
+    const donoId = this.criadoId() ?? (id ? Number(id) : null);
+    const salvar$ = donoId
+      ? this.service.update(donoId, dto).pipe(switchMap(() => this.galeria!.commit(donoId)))
+      : this.service.create(dto).pipe(switchMap((criado) => {
+          this.criadoId.set(criado.id);
+          return this.galeria!.commit(criado.id);
+        }));
+    this.salvando.set(true);
+    salvar$.subscribe({
       next: () => {
+        this.salvando.set(false);
         this.aviso('Relógio salvo com sucesso.');
         this.router.navigateByUrl('/admin/componentes/relogios');
       },
       error: (e: HttpErrorResponse) => {
+        this.salvando.set(false);
         aplicarErrosNoForm(this.form, e);
         this.aviso(mensagemErro(e, 'Erro ao salvar o relógio.'));
       },
