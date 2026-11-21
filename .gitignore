@@ -1,0 +1,10 @@
+# Segredos locais
+.env
+
+# Ferramentas / IDE locais
+graphify-out/
+frontend/.vscode/
+issues/
+
+# Build Maven
+target/
