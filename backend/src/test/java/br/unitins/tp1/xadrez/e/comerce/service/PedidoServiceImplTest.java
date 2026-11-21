@@ -15,7 +15,12 @@ import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.model.Imagem;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
+import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
@@ -105,6 +110,77 @@ class PedidoServiceImplTest {
         assertEquals(new BigDecimal("20.00"), pedido.getSubtotal());
         assertEquals(new BigDecimal("20.00"), pedido.getFrete());
         assertEquals(new BigDecimal("41.00"), pedido.getValorTotal());
+    }
+
+    @Test
+    void checkoutGuardaORetratoDoConjuntoEmCadaItem() {
+        when(usuarioRepository.findById(1L)).thenReturn(buildUsuarioCompleto());
+
+        // 1: principal ativa das adicionais (ganha da do tabuleiro).
+        JogoXadrez comAdicional = jogoComImagens(1L, "Conjunto A",
+                List.of(imagem(10L, 1, false, true), imagem(11L, 2, true, true)), List.of(imagem(20L, 1, true, true)));
+        // 2: adicional principal desativada -> cai na principal ativa do tabuleiro.
+        JogoXadrez soTabuleiro = jogoComImagens(2L, "Conjunto B",
+                List.of(imagem(12L, 1, true, false)), List.of(imagem(21L, 1, true, true)));
+        // 3: sem nenhuma -> null.
+        JogoXadrez semImagem = jogoComImagens(3L, "Conjunto C", List.of(), List.of());
+        when(jogoXadrezRepository.findById(1L)).thenReturn(comAdicional);
+        when(jogoXadrezRepository.findById(2L)).thenReturn(soTabuleiro);
+        when(jogoXadrezRepository.findById(3L)).thenReturn(semImagem);
+
+        Pedido pedido = pedidoService.create(new PedidoRequestDTO(1L, List.of(
+                new PedidoItemRequestDTO(1L, 1), new PedidoItemRequestDTO(2L, 1), new PedidoItemRequestDTO(3L, 1)),
+                null, null));
+
+        List<PedidoItem> itens = pedido.getItems();
+        assertEquals(11L, itens.get(0).getImagem().getId());
+        assertEquals(21L, itens.get(1).getImagem().getId());
+        assertEquals(null, itens.get(2).getImagem());
+        assertEquals(List.of("Conjunto A", "Conjunto B", "Conjunto C"),
+                itens.stream().map(PedidoItem::getJogoNome).toList());
+
+        // Mudanças posteriores no conjunto não alteram o pedido.
+        comAdicional.setNome("Conjunto A renomeado");
+        comAdicional.getImagensAdicionais().clear();
+        PedidoItemResponseDTO dto = PedidoMapper.toItemResponseDTO(itens.get(0));
+        assertEquals("Conjunto A", dto.jogoNome());
+        assertEquals("/imagens/11", dto.imagemUrl());
+        assertEquals(null, PedidoMapper.toItemResponseDTO(itens.get(2)).imagemUrl());
+    }
+
+    @Test
+    void itemAntigoSemRetratoUsaONomeAtualDoConjunto() {
+        PedidoItem antigo = new PedidoItem();
+        antigo.setJogo(buildJogo(10.0));
+        antigo.getJogo().setNome("Nome atual");
+        antigo.setQuantidade(1);
+        antigo.setPrecoUnitario(BigDecimal.TEN);
+
+        PedidoItemResponseDTO dto = PedidoMapper.toItemResponseDTO(antigo);
+
+        assertEquals("Nome atual", dto.jogoNome());
+        assertEquals(null, dto.imagemUrl());
+    }
+
+    private static JogoXadrez jogoComImagens(Long id, String nome, List<Imagem> adicionais, List<Imagem> doTabuleiro) {
+        JogoXadrez jogo = new JogoXadrez();
+        jogo.setId(id);
+        jogo.setNome(nome);
+        jogo.setPreco(10.0);
+        jogo.setImagensAdicionais(new java.util.ArrayList<>(adicionais));
+        Tabuleiro tabuleiro = new Tabuleiro();
+        tabuleiro.setImagens(new java.util.ArrayList<>(doTabuleiro));
+        jogo.setTabuleiro(tabuleiro);
+        return jogo;
+    }
+
+    private static Imagem imagem(Long id, int ordem, boolean principal, boolean ativa) {
+        Imagem imagem = new Imagem();
+        imagem.setId(id);
+        imagem.setOrdem(ordem);
+        imagem.setPrincipal(principal);
+        imagem.setAtiva(ativa);
+        return imagem;
     }
 
     @Test

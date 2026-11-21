@@ -9,13 +9,16 @@ import br.unitins.tp1.xadrez.e.comerce.model.Relogio;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.repository.KitPecaRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.ListaDesejosRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.RelogioRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.TabuleiroRepository;
 import br.unitins.tp1.xadrez.e.comerce.mapper.JogoXadrezMapper;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class JogoXadrezServiceImpl implements JogoXadrezService {
@@ -32,9 +35,19 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
     @Inject
     RelogioRepository relogioRepository;
 
+    @Inject
+    PedidoItemRepository pedidoItemRepository;
+
+    @Inject
+    ListaDesejosRepository listaDesejosRepository;
+
+    @Inject
+    ImagemService imagemService;
+
     @Override
     public List<JogoXadrez> findAll() {
-        return repository.listAll(Sort.by("id"));
+        // Mesma consulta da listagem do admin: componentes vêm no mesmo SELECT (sem N+1).
+        return repository.buscar(null).list();
     }
 
     @Override
@@ -115,6 +128,16 @@ public class JogoXadrezServiceImpl implements JogoXadrezService {
             throw new NotFoundException("Jogo Completo não encontrado");
         }
 
+        if (pedidoItemRepository.existePorJogo(id)) {
+            throw new WebApplicationException("Não é possível excluir o conjunto: ele já foi vendido em pedido(s)."
+                    + " Para tirá-lo da loja, zere o estoque.", Response.Status.CONFLICT);
+        }
+
+        // Lista de desejos não é venda: o conjunto sai das listas na mesma transação.
+        listaDesejosRepository.findByJogoIdWithJogos(id).forEach(lista -> lista.getJogos().remove(entidade));
+
+        imagemService.descartar(entidade.getImagensAdicionais());
+        entidade.getImagensAdicionais().clear();
         repository.delete(entidade);
     }
 

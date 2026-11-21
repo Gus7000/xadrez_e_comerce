@@ -15,15 +15,24 @@ import br.unitins.tp1.xadrez.e.comerce.model.ModoTempo;
 import br.unitins.tp1.xadrez.e.comerce.model.Mecanismo;
 import jakarta.ws.rs.BadRequestException;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.RelogioRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class RelogioServiceImpl implements RelogioService {
+
+    @Inject
+    JogoXadrezRepository jogoXadrezRepository;
+
+    @Inject
+    ImagemService imagemService;
 
     @Inject 
     RelogioRepository repository;
@@ -196,6 +205,14 @@ public class RelogioServiceImpl implements RelogioService {
             throw new NotFoundException("Relógio não encontrado");
         }
 
+        long conjuntos = jogoXadrezRepository.contarPorRelogio(id);
+        if (conjuntos > 0) {
+            throw new WebApplicationException("Não é possível excluir o relógio: ele é usado por " + conjuntos
+                    + " conjunto(s). Troque o relógio desses conjuntos ou exclua-os antes.", Response.Status.CONFLICT);
+        }
+
+        imagemService.descartar(existente.getImagens());
+        existente.getImagens().clear();
         repository.delete(existente);
     }
 

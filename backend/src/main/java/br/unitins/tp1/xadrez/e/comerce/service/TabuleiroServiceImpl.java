@@ -5,12 +5,15 @@ import java.util.List;
 import br.unitins.tp1.xadrez.e.comerce.DTO.TabuleiroRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.MaterialRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.TabuleiroRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class TabuleiroServiceImpl implements TabuleiroService {
@@ -23,6 +26,12 @@ public class TabuleiroServiceImpl implements TabuleiroService {
 
     @Inject
     FabricanteRepository fabricanteRepository;
+
+    @Inject
+    JogoXadrezRepository jogoXadrezRepository;
+
+    @Inject
+    ImagemService imagemService;
 
     @Override
     public List<Tabuleiro> findAll() {
@@ -104,6 +113,14 @@ public class TabuleiroServiceImpl implements TabuleiroService {
             throw new NotFoundException("Tabuleiro não encontrado");
         }
 
+        long conjuntos = jogoXadrezRepository.contarPorTabuleiro(id);
+        if (conjuntos > 0) {
+            throw new WebApplicationException("Não é possível excluir o tabuleiro: ele é usado por " + conjuntos
+                    + " conjunto(s). Troque o tabuleiro desses conjuntos ou exclua-os antes.", Response.Status.CONFLICT);
+        }
+
+        imagemService.descartar(entidade.getImagens());
+        entidade.getImagens().clear();
         repository.delete(entidade);
     }
 

@@ -1,5 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
+import java.util.Comparator;
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -36,6 +39,22 @@ public class Imagem extends DefaultEntity {
 
     @Column(nullable = false)
     private boolean ativa = true;
+
+    /** Só as ativas, na ordem de exibição (lista nula vira vazia). */
+    public static List<Imagem> ativasEmOrdem(List<Imagem> imagens) {
+        if (imagens == null) {
+            return List.of();
+        }
+        return imagens.stream()
+                .filter(Imagem::isAtiva)
+                .sorted(Comparator.comparingInt(Imagem::getOrdem))
+                .toList();
+    }
+
+    /** A imagem marcada como principal entre as ativas, ou null. */
+    public static Imagem principalAtiva(List<Imagem> imagens) {
+        return ativasEmOrdem(imagens).stream().filter(Imagem::isPrincipal).findFirst().orElse(null);
+    }
 
     public String getChave() {
         return chave;

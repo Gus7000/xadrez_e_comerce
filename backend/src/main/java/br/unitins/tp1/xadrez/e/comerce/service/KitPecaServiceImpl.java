@@ -6,15 +6,24 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.ItemKit;
 import br.unitins.tp1.xadrez.e.comerce.model.KitPeca;
 import br.unitins.tp1.xadrez.e.comerce.repository.FabricanteRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PecaRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.KitPecaRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class KitPecaServiceImpl implements KitPecaService {
+
+    @Inject
+    JogoXadrezRepository jogoXadrezRepository;
+
+    @Inject
+    ImagemService imagemService;
 
     @Inject
     KitPecaRepository repository;
@@ -109,6 +118,14 @@ public class KitPecaServiceImpl implements KitPecaService {
             throw new NotFoundException("Kit de Peças não encontrado");
         }
 
+        long conjuntos = jogoXadrezRepository.contarPorKitPeca(id);
+        if (conjuntos > 0) {
+            throw new WebApplicationException("Não é possível excluir o kit de peças: ele é usado por " + conjuntos
+                    + " conjunto(s). Troque o kit desses conjuntos ou exclua-os antes.", Response.Status.CONFLICT);
+        }
+
+        imagemService.descartar(entidade.getImagens());
+        entidade.getImagens().clear();
         repository.delete(entidade);
     }
 

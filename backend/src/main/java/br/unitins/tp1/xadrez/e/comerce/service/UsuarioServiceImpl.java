@@ -5,6 +5,8 @@ import java.util.stream.Collectors;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.EnderecoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.EnderecoMapper;
+import br.unitins.tp1.xadrez.e.comerce.mapper.UsuarioMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.Imagem;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
@@ -38,6 +40,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Inject
     KeycloakAdminService keycloakAdminService;
+
+    @Inject
+    ImagemService imagemService;
 
     @Override
     public List<Usuario> findAll() {
@@ -190,16 +195,7 @@ public class UsuarioServiceImpl implements UsuarioService {
             nome = extrairNomeDoJwt();
         }
 
-        return new MeResponseDTO(
-                usuario.getId(),
-                usuario.getEmail(),
-                usuario.getKeycloakId(),
-                nome,
-                usuario.getTelefone(),
-                usuario.getCpf(),
-                usuario.isCadastroCompleto(),
-                enderecos,
-                usuario.getDataCadastro());
+        return UsuarioMapper.toMeResponseDTO(usuario, nome, enderecos);
     }
 
     @Override
@@ -256,7 +252,12 @@ public class UsuarioServiceImpl implements UsuarioService {
             keycloakAdminService.deletarUsuario(usuario.getKeycloakId());
         }
 
+        // A foto sai junto (banco agora, storage depois do commit): nada de imagem órfã.
+        Imagem foto = usuario.getFoto();
         repository.delete(usuario);
+        if (foto != null) {
+            imagemService.descartar(List.of(foto));
+        }
     }
 
     @Override

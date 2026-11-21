@@ -99,6 +99,18 @@ public class JogoXadrez extends DefaultEntity {
         this.relogio = relogio;
     }
 
+    /**
+     * Foto que representa o conjunto (vitrine e retrato no pedido): a principal
+     * ativa das adicionais; sem ela, a principal ativa do tabuleiro; senão null.
+     */
+    public Imagem imagemPrincipal() {
+        Imagem principal = Imagem.principalAtiva(imagensAdicionais);
+        if (principal == null && tabuleiro != null) {
+            principal = Imagem.principalAtiva(tabuleiro.getImagens());
+        }
+        return principal;
+    }
+
     public List<Imagem> getImagensAdicionais() {
         return imagensAdicionais;
     }

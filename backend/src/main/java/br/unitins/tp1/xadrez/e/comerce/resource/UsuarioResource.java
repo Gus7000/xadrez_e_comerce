@@ -89,12 +89,9 @@ public class UsuarioResource {
             return UsuarioMapper.toResponseDTO(usuario);
         }
 
-        return new UsuarioResponseDTO(
-                usuario.getId(),
+        return UsuarioMapper.toResponseDTO(usuario,
                 keycloakUser.getEmail() != null ? keycloakUser.getEmail() : usuario.getEmail(),
-                extrairNomeKeycloak(keycloakUser, usuario.getNome()),
-                usuario.getKeycloakId(),
-                usuario.getDataCadastro());
+                extrairNomeKeycloak(keycloakUser, usuario.getNome()));
     }
 
     private UsuarioResponseDTO toAdminResponseDTO(UserRepresentation keycloakUser) {
@@ -102,20 +99,12 @@ public class UsuarioResource {
 
         String nome = extrairNomeKeycloak(keycloakUser, usuarioLocal != null ? usuarioLocal.getNome() : null);
         if (usuarioLocal == null) {
-            return new UsuarioResponseDTO(
-                    null,
-                    keycloakUser.getEmail(),
-                    nome,
-                    keycloakUser.getId(),
-                    null);
+            return UsuarioMapper.toResponseDTONaoSincronizado(keycloakUser.getId(), keycloakUser.getEmail(), nome);
         }
 
-        return new UsuarioResponseDTO(
-                usuarioLocal.getId(),
+        return UsuarioMapper.toResponseDTO(usuarioLocal,
                 keycloakUser.getEmail() != null ? keycloakUser.getEmail() : usuarioLocal.getEmail(),
-                nome,
-                usuarioLocal.getKeycloakId(),
-                usuarioLocal.getDataCadastro());
+                nome);
     }
 
     private String extrairNomeKeycloak(UserRepresentation keycloakUser, String nomeFallback) {

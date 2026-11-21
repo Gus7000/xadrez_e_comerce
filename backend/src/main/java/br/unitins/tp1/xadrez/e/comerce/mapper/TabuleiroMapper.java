@@ -23,6 +23,11 @@ public class TabuleiroMapper {
     }
 
     public static TabuleiroResponseDTO toResponseDTO(Tabuleiro tabuleiro) {
+        return toResponseDTO(tabuleiro, true);
+    }
+
+    /** comImagens=false: dentro de um conjunto, onde as fotos vão na galeria. */
+    public static TabuleiroResponseDTO toResponseDTO(Tabuleiro tabuleiro, boolean comImagens) {
         if (tabuleiro == null)
             return null;
         
@@ -40,11 +45,16 @@ public class TabuleiroMapper {
             tabuleiro.getCustoProducao(),
             materialDTO,
             fabricanteDTO,
-            tabuleiro.getDataCadastro()
+            tabuleiro.getDataCadastro(),
+            comImagens ? ImagemMapper.ativas(tabuleiro.getImagens()) : null
         );
     }
 
     public static TabuleiroClienteResponseDTO toClienteResponseDTO(Tabuleiro tabuleiro) {
+        return toClienteResponseDTO(tabuleiro, true);
+    }
+
+    public static TabuleiroClienteResponseDTO toClienteResponseDTO(Tabuleiro tabuleiro, boolean comImagens) {
         if (tabuleiro == null)
             return null;
 
@@ -60,7 +70,8 @@ public class TabuleiroMapper {
             tabuleiro.getId(),
             tabuleiro.getTamanho(),
             materialDTO,
-            fabricanteDTO
+            fabricanteDTO,
+            comImagens ? ImagemMapper.ativas(tabuleiro.getImagens()) : null
         );
     }
 }

@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.DTO;
 
+import java.util.List;
+
 public record JogoXadrezClienteResponseDTO(
     Long id,
     String nome,
@@ -7,6 +9,10 @@ public record JogoXadrezClienteResponseDTO(
     String descricao,
     KitPecaClienteResponseDTO kitPeca,
     TabuleiroClienteResponseDTO tabuleiro,
-    RelogioClienteResponseDTO relogio
+    RelogioClienteResponseDTO relogio,
+    /** Foto principal do conjunto (adicional principal; senão a do tabuleiro), ou null. */
+    String imagemPrincipalUrl,
+    /** Adicionais do conjunto, depois tabuleiro, kit e relógio (só ativas, cada grupo em ordem). */
+    List<GaleriaImagemResponseDTO> galeria
 ) {
 }

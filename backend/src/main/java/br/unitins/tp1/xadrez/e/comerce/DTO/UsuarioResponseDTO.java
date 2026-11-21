@@ -10,5 +10,7 @@ public record UsuarioResponseDTO(
         String email,
         String nome,
         String keycloakId,
-        LocalDateTime dataCadastro) {
+        LocalDateTime dataCadastro,
+        /** null sem foto ou quando o usuário ainda não está sincronizado no banco. */
+        String fotoUrl) {
 }

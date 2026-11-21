@@ -16,6 +16,11 @@ import org.hibernate.Hibernate;
 public class RelogioMapper {
     
     public static RelogioResponseDTO toResponseDTO(Relogio relogio) {
+        return toResponseDTO(relogio, true);
+    }
+
+    /** comImagens=false: dentro de um conjunto, onde as fotos vão na galeria. */
+    public static RelogioResponseDTO toResponseDTO(Relogio relogio, boolean comImagens) {
         if (relogio == null)
             return null;
 
@@ -43,11 +48,16 @@ public class RelogioMapper {
             fabricanteDTO,
             relogioDigitalDTO,
             relogioAnalogicoDTO,
-            relogio.getDataCadastro()
+            relogio.getDataCadastro(),
+            comImagens ? ImagemMapper.ativas(relogio.getImagens()) : null
         );
     }
 
     public static RelogioClienteResponseDTO toClienteResponseDTO(Relogio relogio) {
+        return toClienteResponseDTO(relogio, true);
+    }
+
+    public static RelogioClienteResponseDTO toClienteResponseDTO(Relogio relogio, boolean comImagens) {
         if (relogio == null)
             return null;
 
@@ -73,7 +83,8 @@ public class RelogioMapper {
             relogio.getDimensoes(),
             fabricanteDTO,
             relogioDigitalDTO,
-            relogioAnalogicoDTO
+            relogioAnalogicoDTO,
+            comImagens ? ImagemMapper.ativas(relogio.getImagens()) : null
         );
     }
 }

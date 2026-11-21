@@ -16,6 +16,18 @@ public class JogoXadrezRepository implements PanacheRepository<JogoXadrez> {
         return find("tabuleiro.id = ?1 order by id", tabuleiroId);
     }
 
+    public long contarPorTabuleiro(Long tabuleiroId) {
+        return count("tabuleiro.id", tabuleiroId);
+    }
+
+    public long contarPorKitPeca(Long kitPecaId) {
+        return count("kitPeca.id", kitPecaId);
+    }
+
+    public long contarPorRelogio(Long relogioId) {
+        return count("relogio.id", relogioId);
+    }
+
     // Listagem do admin: carrega os @ManyToOne de uma vez (evita N+1) e busca no nome do
     // conjunto e nos componentes (tamanho/material do tabuleiro, fabricante do kit, modelo do relógio)
     private static final String SELECT_ADMIN = "select j from JogoXadrez j"

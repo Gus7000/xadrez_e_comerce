@@ -48,9 +48,9 @@ public class JogoXadrezMapper {
         if (jogoXadrez.getKitPeca() == null || jogoXadrez.getTabuleiro() == null)
             return null;
 
-        KitPecaResponseDTO kitPecaDTO = KitPecaMapper.toResponseDTO(jogoXadrez.getKitPeca());
-        TabuleiroResponseDTO tabuleiroDTO = TabuleiroMapper.toResponseDTO(jogoXadrez.getTabuleiro());
-        RelogioResponseDTO relogioDTO = jogoXadrez.getRelogio() != null ? RelogioMapper.toResponseDTO(jogoXadrez.getRelogio()) : null;
+        KitPecaResponseDTO kitPecaDTO = KitPecaMapper.toResponseDTO(jogoXadrez.getKitPeca(), false);
+        TabuleiroResponseDTO tabuleiroDTO = TabuleiroMapper.toResponseDTO(jogoXadrez.getTabuleiro(), false);
+        RelogioResponseDTO relogioDTO = jogoXadrez.getRelogio() != null ? RelogioMapper.toResponseDTO(jogoXadrez.getRelogio(), false) : null;
 
         return new JogoXadrezResponseDTO(
             jogoXadrez.getId(),
@@ -62,7 +62,9 @@ public class JogoXadrezMapper {
             kitPecaDTO,
             tabuleiroDTO,
             relogioDTO,
-            jogoXadrez.getDataCadastro()
+            jogoXadrez.getDataCadastro(),
+            ImagemMapper.url(jogoXadrez.imagemPrincipal()),
+            ImagemMapper.galeria(jogoXadrez)
         );
     }
 
@@ -72,9 +74,9 @@ public class JogoXadrezMapper {
         if (jogoXadrez.getKitPeca() == null || jogoXadrez.getTabuleiro() == null)
             return null;
 
-        KitPecaClienteResponseDTO kitPecaDTO = KitPecaMapper.toClienteResponseDTO(jogoXadrez.getKitPeca());
-        TabuleiroClienteResponseDTO tabuleiroDTO = TabuleiroMapper.toClienteResponseDTO(jogoXadrez.getTabuleiro());
-        RelogioClienteResponseDTO relogioDTO = jogoXadrez.getRelogio() != null ? RelogioMapper.toClienteResponseDTO(jogoXadrez.getRelogio()) : null;
+        KitPecaClienteResponseDTO kitPecaDTO = KitPecaMapper.toClienteResponseDTO(jogoXadrez.getKitPeca(), false);
+        TabuleiroClienteResponseDTO tabuleiroDTO = TabuleiroMapper.toClienteResponseDTO(jogoXadrez.getTabuleiro(), false);
+        RelogioClienteResponseDTO relogioDTO = jogoXadrez.getRelogio() != null ? RelogioMapper.toClienteResponseDTO(jogoXadrez.getRelogio(), false) : null;
 
         return new JogoXadrezClienteResponseDTO(
             jogoXadrez.getId(),
@@ -83,7 +85,9 @@ public class JogoXadrezMapper {
             jogoXadrez.getDescricao(),
             kitPecaDTO,
             tabuleiroDTO,
-            relogioDTO
+            relogioDTO,
+            ImagemMapper.url(jogoXadrez.imagemPrincipal()),
+            ImagemMapper.galeria(jogoXadrez)
         );
     }
 }

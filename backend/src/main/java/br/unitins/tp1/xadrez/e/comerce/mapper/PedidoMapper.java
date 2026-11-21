@@ -51,10 +51,19 @@ public class PedidoMapper {
         return new PedidoItemResponseDTO(
                 item.getId(),
                 item.getJogo() != null ? item.getJogo().getId() : null,
-                item.getJogo() != null ? item.getJogo().getNome() : null,
+                nomeDoJogo(item),
                 item.getQuantidade(),
                 item.getPrecoUnitario(),
-                totalItem);
+                totalItem,
+                ImagemMapper.url(item.getImagem()));
+    }
+
+    /** O nome guardado no checkout; pedidos antigos (e o seed) caem no nome atual. */
+    private static String nomeDoJogo(PedidoItem item) {
+        if (item.getJogoNome() != null) {
+            return item.getJogoNome();
+        }
+        return item.getJogo() != null ? item.getJogo().getNome() : null;
     }
 
     public static EnderecoPedidoResponseDTO toEnderecoPedidoResponseDTO(EnderecoPedido endereco) {

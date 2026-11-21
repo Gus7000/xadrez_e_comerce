@@ -70,6 +70,9 @@ class ImagemResourceTest {
     void limparImagens() {
         reset(armazenamento, imagemRepository);
         QuarkusTransaction.requiringNew().run(() -> {
+            // Referências a imagem de outros testes (retrato de pedido e foto de perfil).
+            em.createNativeQuery("delete from pedido_item where pedido_id is null").executeUpdate();
+            em.createNativeQuery("update usuario set id_foto = null").executeUpdate();
             for (String tabela : new String[] { "tabuleiro_imagem", "kit_peca_imagem", "relogio_imagem",
                     "jogo_xadrez_imagem" }) {
                 em.createNativeQuery("delete from " + tabela).executeUpdate();

@@ -75,6 +75,38 @@ class UsuarioResourceTest {
     }
 
     @Test
+    void fotoUrlVemDoUsuarioLocalENullQuandoNaoSincronizado() {
+        when(keycloakAdminService.contarUsuarios(null)).thenReturn(2L);
+        when(keycloakAdminService.listarUsuarios(0, 10, null)).thenReturn(List.of(
+            buildKeycloakUser("kc-com-foto", "foto@mail.com", "Com Foto"),
+            buildKeycloakUser("kc-so-keycloak", "kc@mail.com", "So Keycloak")));
+        when(usuarioService.localizarOuCriarPorKeycloak(org.mockito.ArgumentMatchers.any(UserRepresentation.class))).thenAnswer(invocation -> {
+            UserRepresentation user = invocation.getArgument(0);
+            if (!"kc-com-foto".equals(user.getId())) {
+                return null;
+            }
+            Usuario usuario = buildUsuario(5L, "foto@mail.com", "kc-com-foto");
+            br.unitins.tp1.xadrez.e.comerce.model.Imagem foto = new br.unitins.tp1.xadrez.e.comerce.model.Imagem();
+            foto.setId(77L);
+            usuario.setFoto(foto);
+            return usuario;
+        });
+
+        given()
+                .when()
+                .get("/admin/usuarios")
+                .then()
+                .statusCode(200)
+                .body("items[0].fotoUrl", is("/imagens/77"))
+                .body("items[1].id", org.hamcrest.Matchers.nullValue())
+                .body("items[1].fotoUrl", org.hamcrest.Matchers.nullValue());
+
+        when(usuarioService.findById(5L)).thenReturn(buildUsuario(5L, "foto@mail.com", "kc-sem-foto"));
+        given().when().get("/admin/usuarios/5").then().statusCode(200)
+                .body("fotoUrl", org.hamcrest.Matchers.nullValue());
+    }
+
+    @Test
     void shouldReturnUsuarioById() {
         when(usuarioService.findById(1L)).thenReturn(buildUsuario(1L, "admin@mail.com", "kc-admin-1"));
         when(keycloakAdminService.obterUsuario("kc-admin-1")).thenReturn(buildKeycloakUser("kc-admin-1", "admin@mail.com", "Admin Keycloak"));
