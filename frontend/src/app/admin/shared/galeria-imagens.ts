@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, concatMap, from, of, map, finalize, toArray } from 'rxjs';
 import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialog/confirm-dialog';
@@ -15,11 +16,12 @@ import { DonoImagem, ImagemService } from '../../services/imagem.service';
 
 const TIPOS_ACEITOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const LIMITE_BYTES = 20 * 1024 * 1024;
+const TEMPO_MINIMO_PREVIEW_MS = 100;
 
 @Component({
   selector: 'app-galeria-imagens',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressBarModule, ImagemUrlPipe],
+  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatProgressSpinnerModule, ImagemUrlPipe],
   template: `
     <section class="galeria" aria-labelledby="titulo-galeria">
       <div class="cabecalho">
@@ -79,7 +81,15 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
           @for (pendente of pendentes(); track pendente.chave) {
             <article class="item">
               <div class="miniatura">
-                <img [src]="pendente.preview" alt="Prévia da imagem selecionada">
+                @if (pendente.carregando) {
+                  <div class="preparando" role="status" aria-live="polite">
+                    <mat-spinner diameter="28" aria-label="Preparando prévia"></mat-spinner>
+                    <span>Preparando prévia...</span>
+                  </div>
+                }
+                <img [src]="pendente.preview" alt="Prévia da imagem selecionada"
+                     [class.oculta]="pendente.carregando" (load)="pendenteCarregado(pendente.chave)"
+                     (error)="pendenteComErro(pendente.chave)">
                 @if (principalPendente() === pendente.chave) { <span class="principal">Principal</span> }
               </div>
               <span class="tamanho gb-muted">{{ tamanho(pendente.arquivo.size) }} · pendente</span>
@@ -121,6 +131,9 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
     .item { min-width: 0; border: 1px solid var(--gb-line); border-radius: 4px; overflow: hidden; background: var(--gb-surface); }
     .miniatura { position: relative; aspect-ratio: 1; background: var(--gb-surface-high); }
     .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .miniatura img.oculta { visibility: hidden; }
+    .preparando { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--gb-ink-2); background: var(--gb-surface-high); font-size: 12px; }
+    .preparando mat-spinner { --mdc-circular-progress-active-indicator-color: var(--gb-brass); }
     .principal { position: absolute; left: 6px; top: 6px; padding: 3px 6px; color: var(--gb-brass); background: var(--gb-surface); border: 1px solid var(--gb-brass-soft); font-size: 11px; font-weight: 600; }
     .tamanho { display: block; padding: 8px 8px 0; font-size: 12px; }
     .acoes { display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 2px 4px 4px; }
@@ -128,7 +141,7 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
     @media (max-width: 600px) { .itens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   `,
 })
-export class GaleriaImagens implements OnInit {
+export class GaleriaImagens implements OnInit, OnDestroy {
   readonly dono = input.required<DonoImagem>();
   readonly donoId = input<number | null>(null);
   readonly titulo = input('Imagens');
@@ -141,14 +154,20 @@ export class GaleriaImagens implements OnInit {
   readonly enviando = signal(false);
   readonly arrastando = signal(false);
   readonly erroStatus = signal<number | null>(null);
-  readonly pendentes = signal<{ arquivo: File; preview: string; chave: string }[]>([]);
+  readonly pendentes = signal<{ arquivo: File; preview: string; chave: string; carregando: boolean }[]>([]);
   readonly excluidas = signal<Set<number>>(new Set());
   readonly principalPendente = signal<string | null>(null);
   private contadorPreview = 0;
+  private temporizadoresPreview = new Map<string, ReturnType<typeof setTimeout>>();
 
   ngOnInit(): void {
     const id = this.donoId();
     if (id) this.carregar();
+  }
+
+  ngOnDestroy(): void {
+    for (const temporizador of this.temporizadoresPreview.values()) clearTimeout(temporizador);
+    this.temporizadoresPreview.clear();
   }
 
   carregar(): void {
@@ -212,8 +231,27 @@ export class GaleriaImagens implements OnInit {
   removerPendente(chave: string): void {
     const pendente = this.pendentes().find((item) => item.chave === chave);
     if (pendente && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(pendente.preview);
+    this.cancelarTemporizadorPreview(chave);
     this.pendentes.update((atuais) => atuais.filter((item) => item.chave !== chave));
     if (this.principalPendente() === chave) this.principalPendente.set(null);
+  }
+
+  pendenteCarregado(chave: string): void {
+    if (this.temporizadoresPreview.has(chave)) return;
+    const temporizador = setTimeout(() => {
+      this.pendentes.update((atuais) =>
+        atuais.map((item) => item.chave === chave ? { ...item, carregando: false } : item)
+      );
+      this.temporizadoresPreview.delete(chave);
+    }, TEMPO_MINIMO_PREVIEW_MS);
+    this.temporizadoresPreview.set(chave, temporizador);
+  }
+
+  pendenteComErro(chave: string): void {
+    this.cancelarTemporizadorPreview(chave);
+    this.pendentes.update((atuais) =>
+      atuais.map((item) => item.chave === chave ? { ...item, carregando: false } : item)
+    );
   }
 
   adicionarPendentes(arquivos: File[]): void {
@@ -230,6 +268,7 @@ export class GaleriaImagens implements OnInit {
       arquivo,
       preview: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(arquivo) : '',
       chave: `novo:${++this.contadorPreview}`,
+      carregando: true,
     }));
     this.pendentes.update((atuais) => [...atuais, ...novos]);
     if (!this.principalPendente() && this.pendentes().length) {
@@ -255,6 +294,7 @@ export class GaleriaImagens implements OnInit {
           map((imagem) => {
             if (chavePrincipal === pendente.chave) principalImagemId = imagem.id;
             if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(pendente.preview);
+            this.cancelarTemporizadorPreview(pendente.chave);
             this.pendentes.update((atuais) => atuais.filter((item) => item.chave !== pendente.chave));
             if (pendente.chave === chavePrincipal) this.principalPendente.set(`existente:${imagem.id}`);
             return imagem;
@@ -295,6 +335,12 @@ export class GaleriaImagens implements OnInit {
       return false;
     }
     return true;
+  }
+
+  private cancelarTemporizadorPreview(chave: string): void {
+    const temporizador = this.temporizadoresPreview.get(chave);
+    if (temporizador) clearTimeout(temporizador);
+    this.temporizadoresPreview.delete(chave);
   }
 
   private aviso(mensagem: string): void {

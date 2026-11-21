@@ -30,7 +30,16 @@ describe('GaleriaImagens', () => {
     expect(component.pendentes().length).toBe(1);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.item').length).toBe(1);
-    expect(fixture.nativeElement.querySelector('.item img')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.preparando')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.preparando mat-spinner')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.item img.oculta')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.preparando')?.textContent).toContain('Preparando prévia');
+
+    fixture.nativeElement.querySelector('.item img').dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.preparando')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.item img.oculta')).not.toBeNull();
     http.expectNone(() => true);
   });
 
