@@ -6,11 +6,12 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../services/auth.service';
+import { FotoPerfil } from './foto-perfil';
 
 // Sessão do painel: login e logout pelo Keycloak.
 @Component({
   selector: 'app-sessao-dialog',
-  imports: [DatePipe, MatDialogModule, MatButtonModule, MatFormFieldModule, MatIconModule],
+  imports: [DatePipe, MatDialogModule, MatButtonModule, MatFormFieldModule, MatIconModule, FotoPerfil],
   template: `
     <h2 mat-dialog-title class="gb-serif">Sessão administrativa</h2>
     <mat-dialog-content>
@@ -42,6 +43,7 @@ import { AuthService } from '../../services/auth.service';
       } @else if (!auth.viaKeycloak()) {
         <p class="aviso"><mat-icon inline>cloud_off</mat-icon> Keycloak não respondeu em http://localhost:8180.</p>
       }
+      @if (auth.sessao()) { <app-foto-perfil /> }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       @if (auth.sessao()) {

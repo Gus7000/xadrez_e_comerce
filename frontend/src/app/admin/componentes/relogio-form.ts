@@ -18,6 +18,7 @@ import { DominioService } from '../../services/dominio.service';
 import { FabricanteService } from '../../services/fabricante.service';
 import { RelogioService } from '../../services/relogio.service';
 import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
+import { GaleriaImagens } from '../shared/galeria-imagens';
 
 type TipoRelogio = 'DIGITAL' | 'ANALOGICO';
 
@@ -25,7 +26,7 @@ type TipoRelogio = 'DIGITAL' | 'ANALOGICO';
 @Component({
   selector: 'app-relogio-form',
   imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
-    MatButtonToggleModule, MatCheckboxModule, MatIconModule],
+    MatButtonToggleModule, MatCheckboxModule, MatIconModule, GaleriaImagens],
   template: `
     <form class="gb-card gb-card-pad gb-card-accent formulario" [formGroup]="form" (ngSubmit)="salvar()">
       <h2 class="gb-card-title">{{ id() ? 'Editar relógio' : 'Novo relógio' }}</h2>
@@ -101,6 +102,9 @@ type TipoRelogio = 'DIGITAL' | 'ANALOGICO';
         </div>
       }
 
+      @if (id(); as relogioId) {
+        <app-galeria-imagens dono="relogio" [donoId]="+relogioId" titulo="Imagens do relógio" />
+      }
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/relogios">Cancelar</a>
         <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar relógio</button>

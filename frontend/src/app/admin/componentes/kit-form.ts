@@ -19,6 +19,7 @@ import { MaterialAdminService } from '../../services/material-admin.service';
 import { PecaService } from '../../services/peca.service';
 import { PAGE_SIZE_TODOS } from '../../core/paginacao';
 import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
+import { GaleriaImagens } from '../shared/galeria-imagens';
 
 // ---------- Jogo completo de xadrez: 12 linhas fixas (tipo × cor) ----------
 type Tipo = 'REI' | 'RAINHA' | 'TORRE' | 'BISPO' | 'CAVALO' | 'PEAO';
@@ -70,7 +71,7 @@ type ItemForm = FormGroup<{ pecaId: FormControl<number | null>; quantidade: Form
 // Kit de peças = jogo completo: 12 linhas fixas (6 tipos × 2 cores) com as quantidades oficiais (32 peças).
 @Component({
   selector: 'app-kit-form',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule, GaleriaImagens],
   template: `
     <form class="gb-card gb-card-pad gb-card-accent formulario" [formGroup]="form" (ngSubmit)="salvar()">
       <h2 class="gb-card-title">{{ id() ? 'Editar kit de peças' : 'Novo kit de peças' }}</h2>
@@ -138,6 +139,9 @@ type ItemForm = FormGroup<{ pecaId: FormControl<number | null>; quantidade: Form
       }
       @if (itens.hasError('repetida')) { <p class="erro" role="alert">A mesma peça foi adicionada duas vezes; ajuste a quantidade.</p> }
 
+      @if (id(); as kitId) {
+        <app-galeria-imagens dono="kit-peca" [donoId]="+kitId" titulo="Imagens do kit" />
+      }
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/kits">Cancelar</a>
         <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar kit</button>

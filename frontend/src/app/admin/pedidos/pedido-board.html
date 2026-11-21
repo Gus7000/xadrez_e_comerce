@@ -88,7 +88,11 @@
 
             <h3 class="gb-caps">Itens</h3>
             @for (i of p.items; track i.id) {
-              <div class="linha"><span>{{ i.quantidade }}× {{ i.jogoNome }}</span><span class="gb-mono">{{ i.totalItem | currency: 'BRL' }}</span></div>
+              <div class="linha item-pedido">
+                @if (i.imagemUrl | imagemUrl; as imagem) { <img [src]="imagem" [alt]="'Imagem de ' + i.jogoNome"> }
+                @else { <img src="assets/fallback-imagem.svg" alt=""> }
+                <span>{{ i.quantidade }}× {{ i.jogoNome }}</span><span class="gb-mono">{{ i.totalItem | currency: 'BRL' }}</span>
+              </div>
             }
 
             <h3 class="gb-caps">Valores</h3>

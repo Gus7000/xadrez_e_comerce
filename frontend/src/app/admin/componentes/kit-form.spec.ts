@@ -46,6 +46,7 @@ describe('KitForm', () => {
     http.expectOne((r) => r.url === `${API}/admin/peca`).flush({ items: catalogo() });
     http.expectOne((r) => r.url === `${API}/admin/material`).flush({ items: MATERIAIS });
     http.expectOne((r) => r.url === `${API}/admin/fabricante`).flush({ items: [{ id: 1, nome: 'Fab' }] });
+    if (id) http.expectOne(`${API}/admin/kit-peca/${id}/imagens`).flush([]);
   }
 
   afterEach(() => http?.verify());

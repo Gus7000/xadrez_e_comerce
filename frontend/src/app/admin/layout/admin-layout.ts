@@ -9,6 +9,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { MeService } from '../../services/me.service';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { abrirSessaoERecarregar } from '../shared/estado-vazio';
 
 interface ItemMenu {
@@ -21,7 +23,7 @@ interface ItemMenu {
 // Segue as telas *_admin do protótipo Stitch.
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule, ImagemUrlPipe],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
 })
@@ -29,6 +31,7 @@ export class AdminLayout {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   protected readonly auth = inject(AuthService);
+  protected readonly me = inject(MeService);
 
   readonly menu: ItemMenu[] = [
     { rota: '/admin/dashboard', rotulo: 'Dashboard', icone: 'space_dashboard' },
@@ -39,6 +42,10 @@ export class AdminLayout {
     { rota: '/admin/usuarios', rotulo: 'Usuários', icone: 'group' },
     { rota: '/admin/auxiliares', rotulo: 'Cadastros auxiliares', icone: 'category' },
   ];
+
+  constructor() {
+    this.me.carregar();
+  }
 
   // Em telas estreitas a sidebar vira gaveta (modo "over")
   readonly compacto = toSignal(

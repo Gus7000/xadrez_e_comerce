@@ -24,7 +24,7 @@
           <table mat-table [dataSource]="dataSource" class="gb-table">
             <ng-container matColumnDef="nome">
               <th mat-header-cell *matHeaderCellDef>Conjunto</th>
-              <td mat-cell *matCellDef="let j"><span class="gb-serif nome">{{ j.nome }}</span></td>
+              <td mat-cell *matCellDef="let j"><div class="nome-cell"><img [src]="(j.imagemPrincipalUrl | imagemUrl) ?? 'assets/fallback-imagem.svg'" [alt]="'Imagem do conjunto ' + j.nome"><span class="gb-serif nome">{{ j.nome }}</span></div></td>
             </ng-container>
             <ng-container matColumnDef="composicao">
               <th mat-header-cell *matHeaderCellDef>Composição</th>

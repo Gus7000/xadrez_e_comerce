@@ -31,6 +31,8 @@
 .corpo h3 { margin: 20px 0 8px; }
 .corpo > p { margin: 0; font-size: 13px; }
 .situacao-pagamento { display: flex; align-items: center; gap: 6px; color: var(--gb-danger); font-weight: 600; }
+.item-pedido { align-items: center; }
+.item-pedido img { width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; }
 .situacao-pagamento.pago { color: var(--gb-ok); }
 .situacao-pagamento.pendente { color: var(--gb-warn); }
 .situacao-pagamento mat-icon { font-size: 18px; width: 18px; height: 18px; }

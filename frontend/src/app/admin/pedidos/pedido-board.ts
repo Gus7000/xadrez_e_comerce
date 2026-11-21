@@ -14,13 +14,14 @@ import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialo
 import { mensagemErro } from '../../core/http-erro';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ORDEM_STATUS, STATUS_PEDIDO } from '../shared/pedido-status';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 type Acao = 'confirmar' | 'recusar' | 'estornar' | 'envio' | 'entrega';
 
 // Kanban de pedidos por status (somente leitura do status: a mudança acontece pelo pagamento simulado).
 @Component({
   selector: 'app-pedido-board',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  imports: [CurrencyPipe, DatePipe, ImagemUrlPipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   templateUrl: './pedido-board.html',
   styleUrl: './pedido-board.css',
 })

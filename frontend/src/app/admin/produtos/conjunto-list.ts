@@ -11,10 +11,11 @@ import { JogoXadrez } from '../../models/admin.model';
 import { JogoXadrezService } from '../../services/jogo-xadrez.service';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ListaBase } from '../shared/lista-base';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 @Component({
   selector: 'app-conjunto-list',
-  imports: [RouterLink, CurrencyPipe, PercentPipe, MatTableModule, MatPaginatorModule, MatButtonModule,
+  imports: [RouterLink, CurrencyPipe, PercentPipe, ImagemUrlPipe, MatTableModule, MatPaginatorModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   templateUrl: './conjunto-list.html',
   styleUrl: './conjunto-list.css',

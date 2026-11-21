@@ -18,14 +18,16 @@ import { KitPecaService } from '../../services/kit-peca.service';
 import { RelogioService } from '../../services/relogio.service';
 import { TabuleiroService } from '../../services/tabuleiro.service';
 import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { EstadoVazio } from '../shared/estado-vazio';
+import { GaleriaImagens } from '../shared/galeria-imagens';
 
 // "Montagem de conjunto" do protótipo: escolhe kit + tabuleiro + relógio opcional,
 // mostra o custo dos componentes e a margem bruta conforme o preço de venda.
 @Component({
   selector: 'app-conjunto-form',
   imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, PercentPipe, MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatCheckboxModule, MatButtonModule, MatIconModule, EstadoVazio],
+    MatCheckboxModule, MatButtonModule, MatIconModule, EstadoVazio, GaleriaImagens, ImagemUrlPipe],
   templateUrl: './conjunto-form.html',
   styleUrl: './conjunto-form.css',
 })

@@ -15,10 +15,11 @@ import { FabricanteService } from '../../services/fabricante.service';
 import { MaterialService } from '../../services/material.service';
 import { TabuleiroService } from '../../services/tabuleiro.service';
 import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
+import { GaleriaImagens } from '../shared/galeria-imagens';
 
 @Component({
   selector: 'app-tabuleiro-form',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule, MatIconModule, GaleriaImagens],
   template: `
     <form class="gb-card gb-card-pad gb-card-accent formulario" [formGroup]="form" (ngSubmit)="salvar()">
       <h2 class="gb-card-title">{{ id() ? 'Editar tabuleiro' : 'Novo tabuleiro' }}</h2>
@@ -52,6 +53,9 @@ import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
           @if (form.controls.fabricanteId.hasError('required')) { <mat-error>O fabricante é obrigatório.</mat-error> }
         </mat-form-field>
       </div>
+      @if (id(); as tabuleiroId) {
+        <app-galeria-imagens dono="tabuleiro" [donoId]="+tabuleiroId" titulo="Imagens do tabuleiro" />
+      }
       <div class="gb-actions-bar">
         <a mat-button routerLink="/admin/componentes/tabuleiros">Cancelar</a>
         <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar tabuleiro</button>

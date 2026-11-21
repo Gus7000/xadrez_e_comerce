@@ -48,7 +48,11 @@
       @if (auth.sessao(); as s) {
         <button type="button" class="sessao" (click)="abrirSessao()"
                 [matTooltip]="s.expirado ? 'Token expirado' : 'Roles: ' + s.roles.join(', ')">
-          <span class="avatar">{{ iniciais() }}</span>
+          <span class="avatar">
+            @if (me.fotoUrl() | imagemUrl; as foto) {
+              <img [src]="foto" alt="Foto de perfil">
+            } @else { {{ iniciais() }} }
+          </span>
           <span class="quem">
             <strong>{{ s.usuario }}</strong>
             @if (s.expirado) {

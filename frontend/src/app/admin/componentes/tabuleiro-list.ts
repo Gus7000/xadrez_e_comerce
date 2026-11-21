@@ -11,10 +11,11 @@ import { Tabuleiro } from '../../models/admin.model';
 import { TabuleiroService } from '../../services/tabuleiro.service';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ListaBase } from '../shared/lista-base';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 @Component({
   selector: 'app-tabuleiro-list',
-  imports: [RouterLink, CurrencyPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  imports: [RouterLink, CurrencyPipe, ImagemUrlPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   template: `
     <div class="gb-card">
       <div class="gb-toolbar">
@@ -35,6 +36,7 @@ import { ListaBase } from '../shared/lista-base';
             <ng-container matColumnDef="material"><th mat-header-cell *matHeaderCellDef>Material</th><td mat-cell *matCellDef="let t">{{ t.material?.nome }}</td></ng-container>
             <ng-container matColumnDef="fabricante"><th mat-header-cell *matHeaderCellDef>Fabricante</th><td mat-cell *matCellDef="let t">{{ t.fabricante?.nome }}</td></ng-container>
             <ng-container matColumnDef="custo"><th mat-header-cell *matHeaderCellDef class="gb-num">Custo de produção</th><td mat-cell *matCellDef="let t" class="gb-num">{{ t.custoProducao | currency: 'BRL' }}</td></ng-container>
+            <ng-container matColumnDef="imagem"><th mat-header-cell *matHeaderCellDef>Imagem</th><td mat-cell *matCellDef="let t" class="mini"><img [src]="(capa(t)?.url | imagemUrl) ?? 'assets/fallback-imagem.svg'" [alt]="'Imagem do tabuleiro ' + t.tamanho"></td></ng-container>
             <ng-container matColumnDef="acao">
               <th mat-header-cell *matHeaderCellDef class="gb-col-actions">Ações</th>
               <td mat-cell *matCellDef="let t" class="gb-col-actions">
@@ -51,10 +53,11 @@ import { ListaBase } from '../shared/lista-base';
       }
     </div>
   `,
+  styles: `.mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
 })
 export class TabuleiroList extends ListaBase<Tabuleiro> implements OnInit {
   private readonly service = inject(TabuleiroService);
-  readonly colunas = ['tamanho', 'material', 'fabricante', 'custo', 'acao'];
+  readonly colunas = ['imagem', 'tamanho', 'material', 'fabricante', 'custo', 'acao'];
   protected override mensagemVinculo = 'Não é possível excluir: este tabuleiro é usado em algum conjunto.';
 
   ngOnInit(): void {
@@ -64,4 +67,5 @@ export class TabuleiroList extends ListaBase<Tabuleiro> implements OnInit {
   protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(t: Tabuleiro) { return this.service.delete(t.id); }
   protected descrever(t: Tabuleiro) { return `o tabuleiro ${t.tamanho} (${t.material?.nome})`; }
+  capa(t: Tabuleiro) { return t.imagens?.find((i) => i.principal) ?? t.imagens?.[0] ?? null; }
 }
