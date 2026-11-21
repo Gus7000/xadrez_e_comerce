@@ -1,0 +1,48 @@
+# Uso diário (só o object storage):  docker compose up -d garage
+# Stack completa (Postgres + Keycloak + Garage), só se você NÃO estiver usando
+# os containers criados à mão:      docker compose --profile completo up -d
+name: gambito
+
+services:
+  garage:
+    image: dxflrs/garage:v2.5.0
+    restart: unless-stopped
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?defina GARAGE_RPC_SECRET no .env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?defina GARAGE_ADMIN_TOKEN no .env}
+    volumes:
+      - ./infra/garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    ports:
+      - "127.0.0.1:3900:3900" # API S3
+      - "127.0.0.1:3903:3903" # API admin
+
+  postgres:
+    profiles: ["completo"]
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-topicos1db}
+      POSTGRES_USER: ${POSTGRES_USER:-topicos1}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  keycloak:
+    profiles: ["completo"]
+    image: quay.io/keycloak/keycloak:25.0.2
+    command: start-dev
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:8180:8080"
+
+volumes:
+  garage-meta:
+  garage-data:
+  postgres-data:

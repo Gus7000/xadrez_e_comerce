@@ -7,6 +7,73 @@ Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos e
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
 Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.cole o secret da api backend-api nas proprietis do codigo
+## 🚀 Subindo o ambiente
+
+Passo a passo para rodar tudo do zero em desenvolvimento. **Nada usa AWS**: o S3 é o
+[Garage](https://garagehq.deuxfleurs.fr/) local, em `localhost:3900`. Não crie conta AWS nem rode `aws configure`.
+
+Pré-requisitos: Docker (com Compose), Java 25, Node 24 e `psql` (para o seed).
+
+**1. Variáveis de ambiente (fora do Git).** Os dois arquivos saem do `.env.example` da raiz:
+
+```bash
+cp .env.example .env                 # lido pelo docker compose
+sed -i "s|^GARAGE_RPC_SECRET=.*|GARAGE_RPC_SECRET=$(openssl rand -hex 32)|; s|^GARAGE_ADMIN_TOKEN=.*|GARAGE_ADMIN_TOKEN=$(openssl rand -base64 32)|" .env
+```
+
+Crie também o `backend/.env` (lido pelo Quarkus) com `KEYCLOAK_API_SECRET`, `S3_ACCESS_KEY` e `S3_SECRET_KEY`.
+O modelo, com valores falsos, está no final do `.env.example`. Os dois `.env` são ignorados pelo Git.
+
+**2. Garage (object storage S3).**
+
+```bash
+docker compose up -d garage          # só o Garage; não mexe em outros containers
+./infra/garage-init.sh               # layout do nó, bucket gambito-imagens e chave gambito-app (pode repetir)
+docker compose exec -T garage /garage key info --secret-key gambito-app
+```
+
+O `garage-init.sh` mostra o Access Key ID. O último comando mostra o secret: copie os dois para
+`S3_ACCESS_KEY`/`S3_SECRET_KEY` no `backend/.env` (e no `.env` da raiz, se quiser usar o aws-cli).
+
+**3. PostgreSQL e Keycloak.** Use os que você já tem (PostgreSQL em `localhost:5432` com o banco do
+`application.properties`, Keycloak em `localhost:8180`) ou suba os do compose, se as portas estiverem livres:
+
+```bash
+docker compose --profile completo up -d postgres keycloak
+```
+
+No Keycloak, importe o `backend/realm-export.json` (realm `xadrez-e-comerce`), copie o *Client secret* do
+client `backend-api` (Clients → backend-api → Credentials) para `KEYCLOAK_API_SECRET` no `backend/.env`,
+e crie os usuários/roles e o client `frontend-app` como descrito na seção **Painel administrativo (Angular)**, mais abaixo.
+
+**4. Backend.**
+
+```bash
+cd backend && ./mvnw quarkus:dev     # http://localhost:8080 (Swagger em /q/swagger-ui)
+```
+
+O banco é recriado a cada subida (`drop-and-create`) e o `import.sql` repõe o catálogo de exemplo.
+O `pom.xml` já passa `--enable-native-access=ALL-UNNAMED` para o dev mode e os testes (exigido pela lib
+WebP no Java 25); fora do Maven, `java -jar target/quarkus-app/quarkus-run.jar` já recebe isso pelo manifesto.
+
+**5. Frontend.**
+
+```bash
+cd frontend && npm install && npx ng serve   # http://localhost:4200/admin
+```
+
+**6. Usuários e pedidos de demonstração.** Entre no painel como ADMIN e abra **Usuários** (isso chama
+`/admin/usuarios` e sincroniza os usuários do Keycloak na tabela `usuario`). Depois rode o seed, na pasta `backend/`:
+
+```bash
+PGPASSWORD='sua_senha' psql -h localhost -U topicos1 -d topicos1db -f scripts/seed-demo-pedidos.sql
+```
+
+O seed exige os usuários `janio@gmail.com`, `neto@joao.com` e `samuel@gmail.com` já sincronizados e é
+idempotente. Como o banco é recriado a cada `quarkus:dev`, repita o passo 6 depois de reiniciar o backend.
+
+**Testes:** `cd backend && ./mvnw test`. Eles usam H2 e um storage mockado, sem Docker, Garage nem Keycloak.
+
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
 
 Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
@@ -186,6 +253,29 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 - Validacao de Bean Validation retorna status `422`
 - Recurso nao encontrado retorna status `404`
 - Detalhes completos em `RFC7807.md`
+
+### Imagens (S3/Garage)
+
+Os bytes ficam no bucket `gambito-imagens` (Garage local) e os metadados na tabela `imagem`. Toda imagem
+enviada é validada pelo conteúdo (JPG, PNG ou WebP), tem a orientação EXIF aplicada, é reduzida até
+1200×1200 e convertida para **WebP**. O bucket nunca é exposto: o conteúdo é servido pela API.
+
+Rotas do admin (role `ADMIN`), onde `{recurso}` é `tabuleiro`, `kit-peca`, `relogio` ou `jogo-xadrez`:
+
+| Método | Rota | Resultado |
+|---|---|---|
+| `POST` | `/admin/{recurso}/{id}/imagens` | multipart, campo `arquivo`, 1 imagem → `201` + `ImagemResponseDTO` |
+| `GET` | `/admin/{recurso}/{id}/imagens` | imagens ativas, na ordem |
+| `PATCH` | `/admin/{recurso}/{id}/imagens/{imagemId}/principal` | define a principal → `200` |
+| `DELETE` | `/admin/{recurso}/{id}/imagens/{imagemId}` | exclui → `204` (se era a principal, a próxima assume) |
+
+Rota pública (sem token): `GET /imagens/{id}` devolve `image/webp` com cache longo (`max-age` de 1 ano,
+`immutable`). Com `?download=true`, vem como anexo com nome legível (ex.: `foto-do-tabuleiro-1.webp`).
+
+Regras: a primeira imagem do dono vira principal; máximo de **5 imagens ativas** por dono (`409`); original
+até **20 MB** (`413`) e **8000×8000 px** (`400`); formato fora de JPG/PNG/WebP (`415`); WebP final até
+**5 MB** (`400`). Dono ou imagem inexistente, ou imagem de outro dono, devolve `404`. No bucket, a chave é
+`tabuleiros/`, `kits/`, `relogios/` ou `conjuntos/` + `{id}/{uuid}.webp`.
 
 ## 🛡️ Painel administrativo (Angular)
 

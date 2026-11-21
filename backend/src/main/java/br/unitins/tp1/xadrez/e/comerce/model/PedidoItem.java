@@ -14,6 +14,15 @@ import jakarta.persistence.Table;
 @Table(name = "pedido_item")
 public class PedidoItem extends DefaultEntity {
 
+    // Retrato do conjunto no momento da compra (preenchidos no checkout, em
+    // outra tarefa). Nullable por enquanto: pedidos antigos e o seed não têm.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_imagem")
+    private Imagem imagem;
+
+    @Column(name = "jogo_nome")
+    private String jogoNome;
+
     @Column(nullable = false)
     private int quantidade;
 
@@ -57,5 +66,21 @@ public class PedidoItem extends DefaultEntity {
 
     public void setPedido(Pedido pedido) {
         this.pedido = pedido;
+    }
+
+    public Imagem getImagem() {
+        return imagem;
+    }
+
+    public void setImagem(Imagem imagem) {
+        this.imagem = imagem;
+    }
+
+    public String getJogoNome() {
+        return jogoNome;
+    }
+
+    public void setJogoNome(String jogoNome) {
+        this.jogoNome = jogoNome;
     }
 }

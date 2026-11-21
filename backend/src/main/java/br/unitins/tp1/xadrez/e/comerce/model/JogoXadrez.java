@@ -1,18 +1,35 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.BatchSize;
 
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "jogo_xadrez")
 public class JogoXadrez extends DefaultEntity {
+
+    // Fotos próprias do conjunto, além das dos componentes.
+    // Tabela de ligação; a ordem de exibição vem de Imagem.ordem.
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "jogo_xadrez_imagem",
+            joinColumns = @JoinColumn(name = "id_jogo_xadrez"),
+            inverseJoinColumns = @JoinColumn(name = "id_imagem", unique = true))
+    @OrderBy("ordem")
+    @BatchSize(size = 50)
+    private List<Imagem> imagensAdicionais = new ArrayList<>();
     private String nome;
     private double preco;
     @Column(name = "custo_producao")
@@ -80,5 +97,13 @@ public class JogoXadrez extends DefaultEntity {
     }
     public void setRelogio(Relogio relogio) {
         this.relogio = relogio;
+    }
+
+    public List<Imagem> getImagensAdicionais() {
+        return imagensAdicionais;
+    }
+
+    public void setImagensAdicionais(List<Imagem> imagensAdicionais) {
+        this.imagensAdicionais = imagensAdicionais;
     }
 }

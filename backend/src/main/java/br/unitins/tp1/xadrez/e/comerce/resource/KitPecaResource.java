@@ -25,6 +25,16 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PageResponse;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.QueryParam;
+import br.unitins.tp1.xadrez.e.comerce.DTO.ImagemResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.mapper.ImagemMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.DonoImagem;
+import br.unitins.tp1.xadrez.e.comerce.model.Imagem;
+import br.unitins.tp1.xadrez.e.comerce.service.ImagemService;
+import jakarta.ws.rs.PATCH;
+import java.net.URI;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @Path("/admin/kit-peca")
 @Tag(name = "Admin - Kit Peca")
@@ -35,6 +45,9 @@ public class KitPecaResource {
 
     @Inject
     KitPecaService service;
+
+    @Inject
+    ImagemService imagemService;
 
     @GET
     public Response findAll(@QueryParam("page") @DefaultValue("0") int page,
@@ -75,6 +88,42 @@ public class KitPecaResource {
     @Transactional
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        return Response.noContent().build();
+    }
+
+    // ---------------------------------------------------------------- imagens
+
+    @POST
+    @Path("/{id}/imagens")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Operation(summary = "Envia 1 imagem (JPG, PNG ou WebP) para o kit de peças; vira WebP até 1200px")
+    public Response enviarImagem(@PathParam("id") Long id,
+            @RestForm(UploadImagem.CAMPO) List<FileUpload> arquivos) {
+        FileUpload arquivo = UploadImagem.unico(arquivos);
+        Imagem imagem = imagemService.enviar(DonoImagem.KIT_PECA, id, UploadImagem.bytes(arquivo), arquivo.fileName());
+        ImagemResponseDTO dto = ImagemMapper.toResponseDTO(imagem);
+        return Response.created(URI.create(dto.url())).entity(dto).build();
+    }
+
+    @GET
+    @Path("/{id}/imagens")
+    public Response listarImagens(@PathParam("id") Long id) {
+        return Response.ok(imagemService.listar(DonoImagem.KIT_PECA, id).stream()
+                .map(ImagemMapper::toResponseDTO)
+                .toList()).build();
+    }
+
+    @PATCH
+    @Path("/{id}/imagens/{imagemId}/principal")
+    public Response definirImagemPrincipal(@PathParam("id") Long id, @PathParam("imagemId") Long imagemId) {
+        return Response.ok(ImagemMapper.toResponseDTO(
+                imagemService.definirPrincipal(DonoImagem.KIT_PECA, id, imagemId))).build();
+    }
+
+    @DELETE
+    @Path("/{id}/imagens/{imagemId}")
+    public Response excluirImagem(@PathParam("id") Long id, @PathParam("imagemId") Long imagemId) {
+        imagemService.excluir(DonoImagem.KIT_PECA, id, imagemId);
         return Response.noContent().build();
     }
 }
