@@ -3,6 +3,7 @@ package br.unitins.tp1.xadrez.e.comerce.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -13,6 +14,11 @@ import java.util.List;
 @Entity
 @Table(name = "usuario")
 public class Usuario extends DefaultEntity {
+
+    // Foto de perfil (opcional).
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_foto", unique = true)
+    private Imagem foto;
 
     @Column(nullable = false, unique = true, length = 80)
     private String email;
@@ -112,5 +118,13 @@ public class Usuario extends DefaultEntity {
 
     public void setListaDesejos(ListaDesejos listaDesejos) {
         this.listaDesejos = listaDesejos;
+    }
+
+    public Imagem getFoto() {
+        return foto;
+    }
+
+    public void setFoto(Imagem foto) {
+        this.foto = foto;
     }
 }

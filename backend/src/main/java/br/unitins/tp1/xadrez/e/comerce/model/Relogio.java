@@ -1,17 +1,36 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.BatchSize;
+
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Relogio extends DefaultEntity {
+
+    // Fotos do relógio (componente; vale para analógico e digital).
+    // Tabela de ligação; a ordem de exibição vem de Imagem.ordem.
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "relogio_imagem",
+            joinColumns = @JoinColumn(name = "id_relogio"),
+            inverseJoinColumns = @JoinColumn(name = "id_imagem", unique = true))
+    @OrderBy("ordem")
+    @BatchSize(size = 50)
+    private List<Imagem> imagens = new ArrayList<>();
     
     private String modelo;
     private String dimensoes;
@@ -52,5 +71,13 @@ public abstract class Relogio extends DefaultEntity {
 
     public void setCustoProducao(BigDecimal custoProducao) {
         this.custoProducao = MoneyUtil.scale(custoProducao);
+    }
+
+    public List<Imagem> getImagens() {
+        return imagens;
+    }
+
+    public void setImagens(List<Imagem> imagens) {
+        this.imagens = imagens;
     }
 }

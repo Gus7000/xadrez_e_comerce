@@ -9,7 +9,7 @@ set -euo pipefail
 BUCKET="${GARAGE_BUCKET:-gambito-imagens}"
 KEY_NAME="${GARAGE_KEY_NAME:-gambito-app}"
 ZONE="${GARAGE_ZONE:-dc1}"
-CAPACITY="${GARAGE_CAPACITY:-10G}"
+CAPACITY="${GARAGE_CAPACITY:-5G}"   # sufixos K/M/G/T em base 1000, como o Garage
 
 # Roda a partir da raiz do repo para o compose achar o docker-compose.yml/.env
 cd "$(dirname "$0")/.."
@@ -31,17 +31,35 @@ for i in $(seq 1 30); do
 done
 
 # 1. Layout do nó
+# Converte "5G" em bytes (o Garage usa base 1000: 5G = 5000000000).
+para_bytes() {
+  local n="${1%[KkMmGgTt]}" suf="${1: -1}"
+  case "$suf" in
+    K|k) echo $((n * 1000)) ;;
+    M|m) echo $((n * 1000 ** 2)) ;;
+    G|g) echo $((n * 1000 ** 3)) ;;
+    T|t) echo $((n * 1000 ** 4)) ;;
+    *)   echo "$1" ;;
+  esac
+}
 NODE_ID="$(garage node id -q | cut -d@ -f1)"
-if garage status | grep -q "NO ROLE ASSIGNED"; then
-  echo "==> Atribuindo papel ao nó ${NODE_ID:0:16} (zona $ZONE, capacidade $CAPACITY)"
-  garage layout assign -z "$ZONE" -c "$CAPACITY" "$NODE_ID"
+DESEJADA="$(para_bytes "$CAPACITY")"
+# Capacidade já aplicada no layout (vazio = nó ainda sem papel). Só olha o
+# trecho "roles", antes de "stagedRoleChanges".
+ATUAL="$(garage json-api GetClusterLayout \
+  | sed '/"stagedRoleChanges"/,$d' \
+  | grep -o '"capacity": [0-9]*' | head -n1 | grep -o '[0-9]*' || true)"
+
+if [ "$ATUAL" != "$DESEJADA" ]; then
+  echo "==> Definindo papel do nó ${NODE_ID:0:16}: zona $ZONE, capacidade $CAPACITY (antes: ${ATUAL:-sem papel})"
+  garage layout assign -z "$ZONE" -c "$CAPACITY" "$NODE_ID" >/dev/null
 fi
 if garage layout show | grep -q "garage layout apply"; then
-  CURRENT="$(garage layout show | sed -n 's/^Current cluster layout version: \([0-9]\+\).*/\1/p')"
-  echo "==> Aplicando layout versão $((CURRENT + 1))"
-  garage layout apply --version "$((CURRENT + 1))"
+  VERSAO="$(garage layout show | sed -n 's/^Current cluster layout version: \([0-9]\+\).*/\1/p')"
+  echo "==> Aplicando layout versão $((VERSAO + 1))"
+  garage layout apply --version "$((VERSAO + 1))" >/dev/null
 else
-  echo "==> Layout já aplicado."
+  echo "==> Layout já aplicado (capacidade $CAPACITY)."
 fi
 
 # 2. Bucket
