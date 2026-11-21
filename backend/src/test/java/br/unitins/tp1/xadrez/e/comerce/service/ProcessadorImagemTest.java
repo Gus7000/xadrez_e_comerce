@@ -168,7 +168,126 @@ class ProcessadorImagemTest {
                 + "Escolha uma imagem com menor resolução.", e.getMessage());
     }
 
+    // ---------- orientação EXIF (fotos de celular) ----------
+
+    @Test
+    void orientacao6GiraNoventaGrausNoSentidoHorario() throws IOException {
+        // 400x200: metade esquerda vermelha, direita azul. Girando 90° horário,
+        // a esquerda vai para cima: fica 200x400, vermelho em cima, azul embaixo.
+        byte[] jpg = comExif(codificar(metades(400, 200), "jpg"), 6, true);
+
+        ImagemProcessada r = processador.processar(jpg);
+
+        assertEquals(200, r.largura());
+        assertEquals(400, r.altura());
+        BufferedImage lida = ImageIO.read(new ByteArrayInputStream(r.bytes()));
+        assertCor(lida, 100, 20, Color.RED);
+        assertCor(lida, 100, 380, Color.BLUE);
+    }
+
+    @Test
+    void orientacao8GiraNoventaGrausAntiHorarioComExifLittleEndian() throws IOException {
+        byte[] jpg = comExif(codificar(metades(400, 200), "jpg"), 8, false);
+
+        ImagemProcessada r = processador.processar(jpg);
+
+        assertEquals(200, r.largura());
+        assertEquals(400, r.altura());
+        BufferedImage lida = ImageIO.read(new ByteArrayInputStream(r.bytes()));
+        assertCor(lida, 100, 20, Color.BLUE);   // a direita foi para cima
+        assertCor(lida, 100, 380, Color.RED);
+    }
+
+    @Test
+    void orientacao3GiraCentoEOitentaGraus() throws IOException {
+        ImagemProcessada r = processador.processar(comExif(codificar(metades(400, 200), "jpg"), 3, true));
+
+        assertEquals(400, r.largura());
+        assertEquals(200, r.altura());
+        BufferedImage lida = ImageIO.read(new ByteArrayInputStream(r.bytes()));
+        assertCor(lida, 20, 100, Color.BLUE);
+        assertCor(lida, 380, 100, Color.RED);
+    }
+
+    @Test
+    void orientacaoAplicadaAntesDoRedimensionamento() throws IOException {
+        // 2400x1200 com orientação 6 vira retrato: deve sair 600x1200, não 1200x600.
+        ImagemProcessada r = processador.processar(comExif(codificar(metades(2400, 1200), "jpg"), 6, true));
+
+        assertEquals(600, r.largura());
+        assertEquals(1200, r.altura());
+    }
+
+    @Test
+    void todasAsOitoOrientacoesMapeiamOsCantosCorretamente() {
+        // 3x2, pixel (0,0) marcado. Onde ele deve parar em cada orientação:
+        BufferedImage img = new BufferedImage(3, 2, BufferedImage.TYPE_INT_RGB);
+        img.setRGB(0, 0, 0xFFFFFF);
+        int[][] esperado = { null, { 0, 0 }, { 2, 0 }, { 2, 1 }, { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 2 }, { 0, 2 } };
+        for (int o = 1; o <= 8; o++) {
+            BufferedImage r = ProcessadorImagem.aplicarOrientacao(img, o);
+            assertEquals(o >= 5 ? 2 : 3, r.getWidth(), "largura na orientação " + o);
+            assertEquals(0xFFFFFF, r.getRGB(esperado[o][0], esperado[o][1]) & 0xFFFFFF, "orientação " + o);
+        }
+    }
+
+    @Test
+    void exifAusenteOuCorrompidoNaoGiraNemQuebra() throws IOException {
+        byte[] semExif = codificar(metades(400, 200), "jpg");
+        assertEquals(400, processador.processar(semExif).largura());
+
+        byte[] corrompido = comExif(semExif, 6, true);
+        corrompido[2 + 4 + 6] = 'X'; // estraga o "MM" do cabeçalho TIFF
+        assertEquals(400, processador.processar(corrompido).largura());
+
+        assertEquals(1, OrientacaoExif.ler(new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE1, 0x7F }));
+    }
+
     // ---------- utilitários ----------
+
+    private static BufferedImage metades(int l, int a) {
+        BufferedImage img = new BufferedImage(l, a, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setColor(Color.RED);
+        g.fillRect(0, 0, l / 2, a);
+        g.setColor(Color.BLUE);
+        g.fillRect(l / 2, 0, l - l / 2, a);
+        g.dispose();
+        return img;
+    }
+
+    /** Compara pela cor dominante (JPEG/WebP são com perdas). */
+    private static void assertCor(BufferedImage img, int x, int y, Color esperada) {
+        Color c = new Color(img.getRGB(x, y));
+        boolean ok = esperada.equals(Color.RED) ? c.getRed() > 180 && c.getBlue() < 80
+                : c.getBlue() > 180 && c.getRed() < 80;
+        assertTrue(ok, "pixel (" + x + "," + y + ") = " + c + ", esperado " + esperada);
+    }
+
+    /** Insere um APP1/Exif mínimo com a tag Orientation logo após o SOI. */
+    private static byte[] comExif(byte[] jpeg, int orientacao, boolean bigEndian) {
+        java.nio.ByteOrder ordem = bigEndian ? java.nio.ByteOrder.BIG_ENDIAN : java.nio.ByteOrder.LITTLE_ENDIAN;
+        ByteBuffer tiff = ByteBuffer.allocate(8 + 2 + 12 + 4).order(ordem);
+        tiff.put(bigEndian ? (byte) 'M' : (byte) 'I').put(bigEndian ? (byte) 'M' : (byte) 'I')
+                .putShort((short) 42).putInt(8)            // cabeçalho TIFF, IFD0 no offset 8
+                .putShort((short) 1)                        // 1 entrada
+                .putShort((short) 0x0112).putShort((short) 3).putInt(1) // Orientation, SHORT, 1 valor
+                .putShort((short) orientacao).putShort((short) 0)
+                .putInt(0);                                 // sem próximo IFD
+        byte[] exif = "Exif\0\0".getBytes(StandardCharsets.ISO_8859_1);
+        int tamanho = 2 + exif.length + tiff.capacity();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(jpeg, 0, 2);                              // SOI
+        out.write(0xFF);
+        out.write(0xE1);
+        out.write(tamanho >> 8);
+        out.write(tamanho & 0xFF);
+        out.writeBytes(exif);
+        out.writeBytes(tiff.array());
+        out.write(jpeg, 2, jpeg.length - 2);
+        return out.toByteArray();
+    }
+
 
     private static void assertWebpValido(byte[] b) {
         assertTrue(b.length > 12, "WebP vazio");

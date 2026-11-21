@@ -72,6 +72,11 @@ public class ProcessadorImagem {
         }
 
         BufferedImage imagem = ler(original, formato);
+        if (formato == Formato.JPEG) {
+            // Fotos de celular vêm "deitadas" com a orientação só no EXIF; como a
+            // recodificação descarta o EXIF, a rotação precisa ir para os pixels.
+            imagem = aplicarOrientacao(imagem, OrientacaoExif.ler(original));
+        }
         BufferedImage redimensionada = redimensionar(imagem, MAX_DIMENSAO_FINAL);
         byte[] webp = gravarWebp(redimensionada);
 
@@ -144,6 +149,44 @@ public class ProcessadorImagem {
 
     private static BadRequestException imagemIlegivel() {
         return new BadRequestException("Não foi possível ler a imagem. O arquivo pode estar corrompido ou incompleto.");
+    }
+
+    /**
+     * Aplica a orientação EXIF (1 a 8) aos pixels. 1 (ou desconhecida) devolve
+     * a própria imagem; 5 a 8 trocam largura e altura.
+     */
+    static BufferedImage aplicarOrientacao(BufferedImage origem, int orientacao) {
+        if (orientacao < 2 || orientacao > 8) {
+            return origem;
+        }
+        int w = origem.getWidth();
+        int h = origem.getHeight();
+        boolean troca = orientacao >= 5;
+        int tipo = origem.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
+        BufferedImage destino = new BufferedImage(troca ? h : w, troca ? w : h, tipo);
+        int dw = destino.getWidth();
+
+        int[] linha = new int[w];
+        int[] saida = new int[dw * destino.getHeight()];
+        for (int y = 0; y < h; y++) {
+            origem.getRGB(0, y, w, 1, linha, 0, w);
+            for (int x = 0; x < w; x++) {
+                int nx;
+                int ny;
+                switch (orientacao) {
+                    case 2 -> { nx = w - 1 - x; ny = y; }              // espelhado na horizontal
+                    case 3 -> { nx = w - 1 - x; ny = h - 1 - y; }      // girado 180°
+                    case 4 -> { nx = x; ny = h - 1 - y; }              // espelhado na vertical
+                    case 5 -> { nx = y; ny = x; }                      // transposta
+                    case 6 -> { nx = h - 1 - y; ny = x; }              // girar 90° horário
+                    case 7 -> { nx = h - 1 - y; ny = w - 1 - x; }      // transversa
+                    default -> { nx = y; ny = w - 1 - x; }             // 8: girar 90° anti-horário
+                }
+                saida[ny * dw + nx] = linha[x];
+            }
+        }
+        destino.setRGB(0, 0, dw, destino.getHeight(), saida, 0, dw);
+        return destino;
     }
 
     /**
