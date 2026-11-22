@@ -11,10 +11,11 @@ import { Relogio } from '../../models/admin.model';
 import { RelogioService } from '../../services/relogio.service';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ListaBase } from '../shared/lista-base';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 @Component({
   selector: 'app-relogio-list',
-  imports: [RouterLink, CurrencyPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  imports: [RouterLink, CurrencyPipe, ImagemUrlPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   template: `
     <div class="gb-card">
       <div class="gb-toolbar">
@@ -50,6 +51,7 @@ import { ListaBase } from '../shared/lista-base';
             </ng-container>
             <ng-container matColumnDef="fabricante"><th mat-header-cell *matHeaderCellDef>Fabricante</th><td mat-cell *matCellDef="let r">{{ r.fabricante?.nome }}</td></ng-container>
             <ng-container matColumnDef="custo"><th mat-header-cell *matHeaderCellDef class="gb-num">Custo</th><td mat-cell *matCellDef="let r" class="gb-num">{{ r.custoProducao | currency: 'BRL' }}</td></ng-container>
+            <ng-container matColumnDef="imagem"><th mat-header-cell *matHeaderCellDef>Imagem</th><td mat-cell *matCellDef="let r" class="mini"><img [src]="(capa(r)?.url | imagemUrl) ?? 'assets/fallback-imagem.svg'" [alt]="'Imagem do relógio ' + r.modelo"></td></ng-container>
             <ng-container matColumnDef="acao">
               <th mat-header-cell *matHeaderCellDef class="gb-col-actions">Ações</th>
               <td mat-cell *matCellDef="let r" class="gb-col-actions">
@@ -66,11 +68,11 @@ import { ListaBase } from '../shared/lista-base';
       }
     </div>
   `,
-  styles: `.modelo { font-size: 17px; }`,
+  styles: `.modelo { font-size: 17px; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
 })
 export class RelogioList extends ListaBase<Relogio> implements OnInit {
   private readonly service = inject(RelogioService);
-  readonly colunas = ['modelo', 'tipo', 'detalhes', 'fabricante', 'custo', 'acao'];
+  readonly colunas = ['imagem', 'modelo', 'tipo', 'detalhes', 'fabricante', 'custo', 'acao'];
   protected override mensagemVinculo = 'Não é possível excluir: este relógio é usado em algum conjunto.';
 
   ngOnInit(): void {
@@ -80,4 +82,5 @@ export class RelogioList extends ListaBase<Relogio> implements OnInit {
   protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(r: Relogio) { return this.service.delete(r.id); }
   protected descrever(r: Relogio) { return `o relógio "${r.modelo}"`; }
+  capa(r: Relogio) { return r.imagens?.find((i) => i.principal) ?? r.imagens?.[0] ?? null; }
 }

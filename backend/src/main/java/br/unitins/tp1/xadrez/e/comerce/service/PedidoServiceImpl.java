@@ -156,6 +156,9 @@ public class PedidoServiceImpl implements PedidoService {
             item.setJogo(jogo);
             item.setQuantidade(itemDto.quantidade());
             item.setPrecoUnitario(precoUnitario);
+            // Retrato do conjunto no momento da compra (não muda se o admin trocar depois).
+            item.setJogoNome(jogo.getNome());
+            item.setImagem(jogo.imagemPrincipal());
 
             pedidoItemRepository.persist(item);
             items.add(item);

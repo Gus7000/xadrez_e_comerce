@@ -2,7 +2,7 @@
 --
 -- Pre-requisito: os usuarios precisam existir no Keycloak e estar sincronizados
 -- na tabela usuario. A sincronizacao pode ser feita acessando /admin/usuarios.
--- Execute a partir da raiz do projeto:
+-- Execute a partir da pasta backend do projeto:
 --  sed -n '1,$p' scripts/seed-demo-pedidos.sql | \
 -- PGPASSWORD="sua_senha" psql \
 --  -h localhost \

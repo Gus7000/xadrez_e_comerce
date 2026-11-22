@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,21 +11,23 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { forkJoin, startWith, Observable } from 'rxjs';
+import { forkJoin, startWith, switchMap } from 'rxjs';
 import { JogoXadrezRequest, KitPeca, Relogio, Tabuleiro } from '../../models/admin.model';
 import { JogoXadrezService } from '../../services/jogo-xadrez.service';
 import { KitPecaService } from '../../services/kit-peca.service';
 import { RelogioService } from '../../services/relogio.service';
 import { TabuleiroService } from '../../services/tabuleiro.service';
 import { aplicarErrosNoForm, mensagemErro } from '../../core/http-erro';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { EstadoVazio } from '../shared/estado-vazio';
+import { GaleriaImagens } from '../shared/galeria-imagens';
 
 // "Montagem de conjunto" do protótipo: escolhe kit + tabuleiro + relógio opcional,
 // mostra o custo dos componentes e a margem bruta conforme o preço de venda.
 @Component({
   selector: 'app-conjunto-form',
   imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, PercentPipe, MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatCheckboxModule, MatButtonModule, MatIconModule, EstadoVazio],
+    MatCheckboxModule, MatButtonModule, MatIconModule, EstadoVazio, GaleriaImagens, ImagemUrlPipe],
   templateUrl: './conjunto-form.html',
   styleUrl: './conjunto-form.css',
 })
@@ -46,6 +48,8 @@ export class ConjuntoForm implements OnInit {
   readonly relogios = signal<Relogio[]>([]);
   readonly erroStatus = signal<number | null>(null);
   readonly salvando = signal(false);
+  readonly criadoId = signal<number | null>(null);
+  @ViewChild(GaleriaImagens) private galeria?: GaleriaImagens;
 
   readonly form = this.fb.group({
     nome: ['', [Validators.required, Validators.maxLength(100)]],
@@ -137,7 +141,13 @@ export class ConjuntoForm implements OnInit {
       relogioId: v.semRelogio || v.relogioId == null ? null : Number(v.relogioId),
     };
     const id = this.id();
-    const req: Observable<unknown> = id ? this.jogoService.update(Number(id), dto) : this.jogoService.create(dto);
+    const donoId = this.criadoId() ?? (id ? Number(id) : null);
+    const req = donoId
+      ? this.jogoService.update(donoId, dto).pipe(switchMap(() => this.galeria!.commit(donoId)))
+      : this.jogoService.create(dto).pipe(switchMap((criado) => {
+          this.criadoId.set(criado.id);
+          return this.galeria!.commit(criado.id);
+        }));
     this.salvando.set(true);
     req.subscribe({
       next: () => {

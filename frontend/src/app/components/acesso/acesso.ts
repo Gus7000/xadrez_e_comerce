@@ -16,7 +16,7 @@ export class Acesso implements OnInit {
 
   ngOnInit(): void {
     if (this.auth.getToken() && !this.auth.isAdmin()) {
-      void this.router.navigateByUrl('/enderecos', { replaceUrl: true });
+      void this.router.navigateByUrl('/conta', { replaceUrl: true });
     }
   }
 

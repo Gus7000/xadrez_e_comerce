@@ -23,6 +23,12 @@ public class ListaDesejosRepository implements PanacheRepository<ListaDesejos> {
 				usuarioId).list();
 	}
 
+	/** Listas que contêm o conjunto (com os jogos carregados, para poder removê-lo). */
+	public List<ListaDesejos> findByJogoIdWithJogos(Long jogoId) {
+		return find("SELECT DISTINCT l FROM ListaDesejos l LEFT JOIN FETCH l.jogos"
+				+ " WHERE l.id IN (SELECT l2.id FROM ListaDesejos l2 JOIN l2.jogos j WHERE j.id = ?1)", jogoId).list();
+	}
+
 	public ListaDesejos findFirstByUsuarioIdWithJogos(Long usuarioId) {
 		return find("SELECT DISTINCT l FROM ListaDesejos l LEFT JOIN FETCH l.jogos WHERE l.usuario.id = ?1 ORDER BY l.id",
 				usuarioId).firstResult();

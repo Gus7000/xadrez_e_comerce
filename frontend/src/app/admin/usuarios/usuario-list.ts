@@ -17,6 +17,7 @@ import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialo
 import { mensagemErro } from '../../core/http-erro';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ListaBase } from '../shared/lista-base';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 type UsuarioLinha = Usuario & { id: number };
 
@@ -24,7 +25,7 @@ type UsuarioLinha = Usuario & { id: number };
 // por isso a tela oferece promover/remover ADMIN pelo menu de ações.
 @Component({
   selector: 'app-usuario-list',
-  imports: [DatePipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule, EstadoVazio],
+  imports: [DatePipe, ImagemUrlPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatMenuModule, MatTooltipModule, EstadoVazio],
   template: `
     <section class="gb-page">
       <div class="gb-page-head">
@@ -49,7 +50,9 @@ type UsuarioLinha = Usuario & { id: number };
                 <th mat-header-cell *matHeaderCellDef>Usuário</th>
                 <td mat-cell *matCellDef="let u">
                   <div class="pessoa">
-                    <span class="avatar">{{ iniciais(u) }}</span>
+                    <span class="avatar">
+                      @if (u.fotoUrl | imagemUrl; as foto) { <img [src]="foto" alt="Foto de perfil"> } @else { {{ iniciais(u) }} }
+                    </span>
                     <div><strong>{{ u.nome || '—' }}</strong><span class="gb-muted">{{ u.email }}</span></div>
                   </div>
                 </td>
@@ -84,7 +87,8 @@ type UsuarioLinha = Usuario & { id: number };
     .pessoa { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
     .pessoa div { display: flex; flex-direction: column; }
     .pessoa span.gb-muted { font-size: 12px; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #ece5e1; color: var(--gb-ink-2); font-weight: 700; font-size: 13px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #ece5e1; color: var(--gb-ink-2); font-weight: 700; font-size: 13px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
     code { background: var(--gb-surface-high); padding: 1px 6px; border-radius: 2px; }
     .perigo, .perigo mat-icon { color: var(--gb-danger); }
   `,

@@ -1,5 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.util.Collection;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.DonoImagem;
@@ -19,6 +20,20 @@ public interface ImagemService {
     Imagem definirPrincipal(DonoImagem tipo, Long donoId, Long imagemId);
 
     void excluir(DonoImagem tipo, Long donoId, Long imagemId);
+
+    /**
+     * Para a exclusão do dono (tabuleiro, kit, relógio ou conjunto), dentro da
+     * transação de quem chama: a imagem usada em pedido só é desativada; as
+     * demais saem do banco e são apagadas do storage depois do commit. Quem
+     * chama desvincula as imagens do dono (ou exclui o dono).
+     */
+    void descartar(Collection<Imagem> imagens);
+
+    /** Foto de perfil: grava a nova e apaga a antiga (banco primeiro, storage depois do commit). */
+    Imagem enviarFotoUsuario(Long usuarioId, byte[] original, String nomeOriginal);
+
+    /** Remove a foto de perfil, se houver (idempotente). */
+    void removerFotoUsuario(Long usuarioId);
 
     /** Para a rota pública: metadados + bytes, inclusive de imagem desativada. */
     ConteudoImagem buscarConteudo(Long imagemId);

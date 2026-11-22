@@ -46,7 +46,8 @@ class MeResourceTest {
                 .body("cadastroCompleto", is(true))
                 .body("enderecos.size()", equalTo(1))
                 .body("enderecos[0].rua", is("Rua Teste"))
-                .body("dataCadastro", notNullValue());
+                .body("dataCadastro", notNullValue())
+                .body("fotoUrl", is("/imagens/9"));
     }
 
     private MeResponseDTO buildPerfil() {
@@ -72,6 +73,7 @@ class MeResourceTest {
                 "12345678900",
                 true,
                 List.of(endereco),
-                LocalDateTime.of(2026, 5, 8, 10, 0));
+                LocalDateTime.of(2026, 5, 8, 10, 0),
+                "/imagens/9");
     }
 }

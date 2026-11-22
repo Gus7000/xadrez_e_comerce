@@ -32,6 +32,11 @@ public class KitPecaMapper {
     }
 
     public static KitPecaResponseDTO toResponseDTO(KitPeca kitPeca) {
+        return toResponseDTO(kitPeca, true);
+    }
+
+    /** comImagens=false: dentro de um conjunto, onde as fotos vão na galeria. */
+    public static KitPecaResponseDTO toResponseDTO(KitPeca kitPeca, boolean comImagens) {
         if (kitPeca == null)
             return null;
         
@@ -44,11 +49,16 @@ public class KitPecaMapper {
             kitPeca.getItens().stream().map(ItemKitMapper::toResponseDTO).collect(Collectors.toList()),
             kitPeca.getCustoProducao(),
             fabricanteDTO,
-            kitPeca.getDataCadastro()
+            kitPeca.getDataCadastro(),
+            comImagens ? ImagemMapper.ativas(kitPeca.getImagens()) : null
         );
     }
 
     public static KitPecaClienteResponseDTO toClienteResponseDTO(KitPeca kitPeca) {
+        return toClienteResponseDTO(kitPeca, true);
+    }
+
+    public static KitPecaClienteResponseDTO toClienteResponseDTO(KitPeca kitPeca, boolean comImagens) {
         if (kitPeca == null)
             return null;
 
@@ -59,7 +69,8 @@ public class KitPecaMapper {
         return new KitPecaClienteResponseDTO(
             kitPeca.getId(),
             kitPeca.getItens().stream().map(ItemKitMapper::toClienteResponseDTO).collect(Collectors.toList()),
-            fabricanteDTO
+            fabricanteDTO,
+            comImagens ? ImagemMapper.ativas(kitPeca.getImagens()) : null
         );
     }
 }

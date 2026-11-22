@@ -15,5 +15,7 @@ public record MeResponseDTO(
         String cpf,
         boolean cadastroCompleto,
         List<EnderecoResponseDTO> enderecos,
-        LocalDateTime dataCadastro) {
+        LocalDateTime dataCadastro,
+        /** "/imagens/{id}" da foto de perfil, ou null. */
+        String fotoUrl) {
 }

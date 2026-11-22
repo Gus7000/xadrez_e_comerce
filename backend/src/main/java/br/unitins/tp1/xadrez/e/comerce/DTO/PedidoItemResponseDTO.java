@@ -8,5 +8,7 @@ public record PedidoItemResponseDTO(
         String jogoNome,
         int quantidade,
         BigDecimal precoUnitario,
-        BigDecimal totalItem) {
+        BigDecimal totalItem,
+        /** Foto do conjunto no momento da compra ("/imagens/{id}"), ou null. */
+        String imagemUrl) {
 }

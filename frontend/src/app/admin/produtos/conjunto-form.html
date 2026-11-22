@@ -82,6 +82,32 @@
             </mat-form-field>
           </div>
         </article>
+
+        <article class="gb-card gb-card-pad">
+          <app-galeria-imagens #galeria dono="jogo-xadrez"
+            [donoId]="criadoId() ?? (id() ? +id()! : null)"
+            titulo="Imagens adicionais do conjunto" />
+        </article>
+        @if (id() || criadoId()) {
+          <article class="gb-card gb-card-pad">
+            <h2 class="gb-card-title">Imagens dos componentes</h2>
+            <p class="gb-muted">As imagens dos componentes aparecem na galeria do conjunto e são somente para leitura.</p>
+            <div class="componentes-imagens">
+              @for (imagem of (tabuleiro()?.imagens ?? []); track imagem.id) {
+                @if (imagem.url | imagemUrl; as url) { <img [src]="url" alt="Imagem do tabuleiro" loading="lazy"> }
+              }
+              @for (imagem of (kit()?.imagens ?? []); track imagem.id) {
+                @if (imagem.url | imagemUrl; as url) { <img [src]="url" alt="Imagem do kit de peças" loading="lazy"> }
+              }
+              @for (imagem of (relogio()?.imagens ?? []); track imagem.id) {
+                @if (imagem.url | imagemUrl; as url) { <img [src]="url" alt="Imagem do relógio" loading="lazy"> }
+              }
+              @if (!(tabuleiro()?.imagens?.length || kit()?.imagens?.length || relogio()?.imagens?.length)) {
+                <span class="gb-muted">Nenhuma imagem dos componentes selecionados.</span>
+              }
+            </div>
+          </article>
+        }
       </div>
 
       <aside class="lateral">

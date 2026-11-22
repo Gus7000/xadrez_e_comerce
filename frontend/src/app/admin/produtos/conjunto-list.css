@@ -1,4 +1,6 @@
 .nome { font-size: 18px; }
+.nome-cell { display: flex; align-items: center; gap: 10px; }
+.nome-cell img { width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid var(--gb-line); background: var(--gb-surface-high); }
 .composicao { color: var(--gb-ink-2); font-size: 13px; max-width: 320px; }
 .linha { cursor: pointer; }
 .linha.selecionada td { background: var(--gb-surface-high); }

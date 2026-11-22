@@ -11,10 +11,11 @@ import { KitPeca } from '../../models/admin.model';
 import { KitPecaService } from '../../services/kit-peca.service';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ListaBase } from '../shared/lista-base';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 @Component({
   selector: 'app-kit-list',
-  imports: [RouterLink, CurrencyPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  imports: [RouterLink, CurrencyPipe, ImagemUrlPipe, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   template: `
     <div class="gb-card">
       <div class="gb-toolbar">
@@ -41,6 +42,7 @@ import { ListaBase } from '../shared/lista-base';
               </td>
             </ng-container>
             <ng-container matColumnDef="custo"><th mat-header-cell *matHeaderCellDef class="gb-num">Custo de produção</th><td mat-cell *matCellDef="let k" class="gb-num">{{ k.custoProducao | currency: 'BRL' }}</td></ng-container>
+            <ng-container matColumnDef="imagem"><th mat-header-cell *matHeaderCellDef>Imagem</th><td mat-cell *matCellDef="let k" class="mini"><img [src]="(capa(k)?.url | imagemUrl) ?? 'assets/fallback-imagem.svg'" [alt]="'Imagem do kit ' + k.id"></td></ng-container>
             <ng-container matColumnDef="acao">
               <th mat-header-cell *matHeaderCellDef class="gb-col-actions">Ações</th>
               <td mat-cell *matCellDef="let k" class="gb-col-actions">
@@ -57,11 +59,11 @@ import { ListaBase } from '../shared/lista-base';
       }
     </div>
   `,
-  styles: `.pecas { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; } .pecas span { color: var(--gb-muted); font-size: 12px; }`,
+  styles: `.pecas { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; } .pecas span { color: var(--gb-muted); font-size: 12px; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
 })
 export class KitList extends ListaBase<KitPeca> implements OnInit {
   private readonly service = inject(KitPecaService);
-  readonly colunas = ['id', 'fabricante', 'pecas', 'custo', 'acao'];
+  readonly colunas = ['imagem', 'id', 'fabricante', 'pecas', 'custo', 'acao'];
   protected override mensagemVinculo = 'Não é possível excluir: este kit é usado em algum conjunto.';
 
   ngOnInit(): void {
@@ -79,4 +81,5 @@ export class KitList extends ListaBase<KitPeca> implements OnInit {
   protected buscar(page: number, pageSize: number, q: string) { return this.service.findPage(page, pageSize, q); }
   protected remover(k: KitPeca) { return this.service.delete(k.id); }
   protected descrever(k: KitPeca) { return `o kit #${k.id} (${k.fabricante?.nome})`; }
+  capa(k: KitPeca) { return k.imagens?.find((i) => i.principal) ?? k.imagens?.[0] ?? null; }
 }

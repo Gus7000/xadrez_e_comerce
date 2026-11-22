@@ -8,13 +8,30 @@ import { clienteGuard } from './core/cliente.guard';
 
 // Telas carregadas sob demanda (loadComponent) para manter o bundle inicial pequeno.
 export const routes: Routes = [
-  { path: '', redirectTo: 'acesso', pathMatch: 'full' },
+  { path: '', redirectTo: 'catalogo', pathMatch: 'full' },
 
   {
-    path: 'acesso',
-    loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso),
-    canActivate: [clienteGuard],
-    title: 'Escolha de acesso | Gambito',
+    path: '',
+    loadComponent: () => import('./cliente/cliente-layout').then((m) => m.ClienteLayout),
+    children: [
+      { path: 'acesso', loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso), title: 'Escolha de acesso | Gambito' },
+      { path: 'catalogo', loadComponent: () => import('./cliente/catalogo/catalogo').then((m) => m.Catalogo), title: 'Catálogo | Gambito' },
+      { path: 'catalogo/:id', loadComponent: () => import('./cliente/catalogo/conjunto-detalhe').then((m) => m.ConjuntoDetalhe), title: 'Conjunto | Gambito' },
+      {
+        path: 'conta',
+        canActivate: [clienteGuard],
+        children: [
+          { path: '', loadComponent: () => import('./cliente/conta/conta').then((m) => m.Conta),
+            children: [
+              { path: '', loadComponent: () => import('./cliente/conta/conta-resumo').then((m) => m.ContaResumo), title: 'Minha conta | Gambito' },
+              { path: 'enderecos', loadComponent: () => import('./cliente/conta/enderecos-cliente').then((m) => m.EnderecosCliente), title: 'Meus endereços | Gambito' },
+              { path: 'pedidos', loadComponent: () => import('./cliente/conta/pedidos-cliente').then((m) => m.PedidosCliente), title: 'Meus pedidos | Gambito' },
+              { path: 'desejos', loadComponent: () => import('./cliente/conta/desejos-cliente').then((m) => m.DesejosCliente), title: 'Lista de desejos | Gambito' },
+            ],
+          },
+        ],
+      },
+    ],
   },
 
   {
@@ -98,7 +115,7 @@ export const routes: Routes = [
   { path: 'pecas', redirectTo: 'admin/componentes/pecas', pathMatch: 'full' },
 
   // Tela do cliente (Trabalho 04 - ViaCEP), fora do painel admin
-  { path: 'enderecos', loadComponent: () => import('./components/enderecos/endereco-form/endereco-form').then((m) => m.EnderecoForm), canActivate: [clienteGuard], title: 'Meus Endereços' },
+  { path: 'enderecos', redirectTo: 'conta/enderecos', pathMatch: 'full' },
 
-  { path: '**', redirectTo: 'acesso' },
+  { path: '**', redirectTo: 'catalogo' },
 ];

@@ -56,6 +56,10 @@ class ReconciliacaoArmazenamentoServiceTest {
         // O mock "apaga" tudo o que recebe.
         when(armazenamento.excluirVarios(anyCollection())).thenAnswer(i -> ((Collection<?>) i.getArgument(0)).size());
         QuarkusTransaction.requiringNew().run(() -> {
+            // O H2 é compartilhado entre as classes de teste: solta as referências a imagem
+            // deixadas por outros testes (retrato de pedido e foto de perfil) antes de apagar.
+            em.createNativeQuery("delete from pedido_item where pedido_id is null").executeUpdate();
+            em.createNativeQuery("update usuario set id_foto = null").executeUpdate();
             for (String tabela : new String[] { "tabuleiro_imagem", "kit_peca_imagem", "relogio_imagem",
                     "jogo_xadrez_imagem" }) {
                 em.createNativeQuery("delete from " + tabela).executeUpdate();

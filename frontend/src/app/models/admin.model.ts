@@ -9,6 +9,18 @@ export interface EnumItem {
   nome: string;
 }
 
+export interface Imagem {
+  id: number;
+  url: string;
+  principal: boolean;
+  ordem: number;
+  tamanho: number;
+}
+
+export interface GaleriaImagem extends Imagem {
+  origem: 'jogo-xadrez' | 'tabuleiro' | 'kit-peca' | 'relogio';
+}
+
 // ---------- Componentes ----------
 export interface ItemKit {
   id: number;
@@ -21,6 +33,7 @@ export interface KitPeca {
   custoProducao: number;
   fabricante: Fabricante;
   dataCadastro?: string;
+  imagens?: Imagem[];
 }
 export interface KitPecaRequest {
   itens: { pecaId: number; quantidade: number }[];
@@ -35,6 +48,7 @@ export interface Tabuleiro {
   material: Material;
   fabricante: Fabricante;
   dataCadastro?: string;
+  imagens?: Imagem[];
 }
 export interface TabuleiroRequest {
   tamanho: string;
@@ -52,6 +66,7 @@ export interface Relogio {
   relogioDigital: { incremento: number; displayDuplo: boolean; temBuzzer: boolean; modoTempo: string[] } | null;
   relogioAnalogico: { temBandeira: boolean; necessitaPilha: boolean; mecanismo: EnumItem } | null;
   dataCadastro?: string;
+  imagens?: Imagem[];
 }
 // Polimórfico no backend: o campo "tipo" escolhe DIGITAL ou ANALOGICO
 export type RelogioRequest =
@@ -89,6 +104,8 @@ export interface JogoXadrez {
   tabuleiro: Tabuleiro;
   relogio: Relogio | null;
   dataCadastro?: string;
+  imagemPrincipalUrl?: string | null;
+  galeria?: GaleriaImagem[];
 }
 export interface JogoXadrezRequest {
   nome: string;
@@ -146,6 +163,7 @@ export interface PedidoItem {
   id: number;
   jogoId: number;
   jogoNome: string;
+  imagemUrl: string | null;
   quantidade: number;
   precoUnitario: number;
   totalItem: number;
@@ -174,4 +192,5 @@ export interface Usuario {
   nome: string;
   keycloakId: string;
   dataCadastro: string | null;
+  fotoUrl?: string | null;
 }

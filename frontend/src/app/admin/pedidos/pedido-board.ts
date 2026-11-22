@@ -10,22 +10,26 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Pedido, PedidoStatus } from '../../models/admin.model';
 import { PedidoService } from '../../services/pedido.service';
+import { JogoXadrezService } from '../../services/jogo-xadrez.service';
+import { forkJoin, of } from 'rxjs';
 import { ConfirmDialog, ConfirmDialogData } from '../../components/confirm-dialog/confirm-dialog';
 import { mensagemErro } from '../../core/http-erro';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { ORDEM_STATUS, STATUS_PEDIDO } from '../shared/pedido-status';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 type Acao = 'confirmar' | 'recusar' | 'estornar' | 'envio' | 'entrega';
 
 // Kanban de pedidos por status (somente leitura do status: a mudança acontece pelo pagamento simulado).
 @Component({
   selector: 'app-pedido-board',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
+  imports: [CurrencyPipe, DatePipe, ImagemUrlPipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatFormFieldModule, MatInputModule, EstadoVazio],
   templateUrl: './pedido-board.html',
   styleUrl: './pedido-board.css',
 })
 export class PedidoBoard implements OnInit {
   private readonly service = inject(PedidoService);
+  private readonly jogoService = inject(JogoXadrezService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -37,6 +41,7 @@ export class PedidoBoard implements OnInit {
   readonly visao = signal<'quadro' | 'lista'>('quadro');
   readonly selecionado = signal<Pedido | null>(null);
   readonly processando = signal(false);
+  readonly imagensPrincipais = signal<Map<number, string | null>>(new Map());
 
   readonly filtrados = computed(() => {
     const termo = this.busca().trim().toLowerCase();
@@ -63,6 +68,7 @@ export class PedidoBoard implements OnInit {
     this.service.findTodos().subscribe({
       next: (lista) => {
         this.pedidos.set(lista);
+        this.carregarImagensPrincipais(lista);
         this.erroStatus.set(null);
         this.carregando.set(false);
         const atual = this.selecionado();
@@ -77,6 +83,34 @@ export class PedidoBoard implements OnInit {
 
   quantidade(p: Pedido): number {
     return p.items?.reduce((s, i) => s + i.quantidade, 0) ?? 0;
+  }
+
+  imagemDoItem(item: Pedido['items'][number]): string | null {
+    return item.imagemUrl ?? this.imagensPrincipais().get(item.jogoId) ?? null;
+  }
+
+  private carregarImagensPrincipais(pedidos: Pedido[]): void {
+    const ids = [...new Set(
+      pedidos.flatMap((pedido) =>
+        pedido.items
+          .filter((item) => !item.imagemUrl)
+          .map((item) => item.jogoId)
+      )
+    )];
+    if (!ids.length) return;
+
+    forkJoin(ids.map((id) => this.jogoService.findById(id))).subscribe({
+      next: (jogos) => {
+        const mapa = new Map(this.imagensPrincipais());
+        jogos.forEach((jogo) => mapa.set(jogo.id, jogo.imagemPrincipalUrl ?? null));
+        this.imagensPrincipais.set(mapa);
+      },
+      error: () => {
+        const mapa = new Map(this.imagensPrincipais());
+        ids.forEach((id) => mapa.set(id, null));
+        this.imagensPrincipais.set(mapa);
+      },
+    });
   }
 
   pagamentoFoiConcluido(p: Pedido): boolean {

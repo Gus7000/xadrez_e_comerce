@@ -1,6 +1,8 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 .coluna { display: flex; flex-direction: column; gap: 20px; }
 .componente mat-form-field { width: 100%; }
+.componentes-imagens { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.componentes-imagens img { width: 76px; height: 76px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; }
 .componente.opcional { border-style: dashed; background: var(--gb-surface-low); }
 .rotulo { display: block; color: var(--gb-brass); margin-bottom: 12px; }
 .resumo { margin: 0 0 8px; color: var(--gb-ink-2); font-size: 13px; }
