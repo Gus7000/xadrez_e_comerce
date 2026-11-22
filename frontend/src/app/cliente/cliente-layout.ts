@@ -48,8 +48,9 @@ import { ImagemUrlPipe } from '../core/imagem-url.pipe';
     nav { display: flex; align-items: center; }
     nav a { color: var(--gb-on-walnut-muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 27px 8px 24px; border-bottom: 3px solid transparent; }
     nav a.ativa { color: #e7c365; border-bottom-color: #c9a74d; }
-    .conta { justify-self: end; color: var(--gb-on-walnut); border: 1px solid rgba(245,240,230,.28); }
-    .conta img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    /* Sem o padding de 8px do mat-icon-button a foto (ou o ícone) fica no centro do círculo. */
+    .conta { justify-self: end; padding: 0; display: inline-grid; place-items: center; overflow: hidden; color: var(--gb-on-walnut); border: 1px solid rgba(245,240,230,.28); }
+    .conta img { display: block; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
     main { min-height: calc(100vh - 76px); }
     @media (max-width: 640px) { .topo { height: 68px; padding: 0 16px; } .marca small { display: none; } nav { display: none; } main { min-height: calc(100vh - 68px); } }
   `,

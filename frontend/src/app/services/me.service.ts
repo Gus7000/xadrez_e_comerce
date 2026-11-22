@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../core/api';
@@ -22,10 +22,15 @@ export class MeService {
     );
   }
 
+  // Estado compartilhado: as cascas (admin e cliente) só leem fotoUrl; recriar um
+  // componente não zera a foto. Só limpa quando a sessão não vale mais (401/403);
+  // falha passageira (rede, 5xx) mantém a última foto conhecida.
   carregar(): void {
     this.http.get<MeuPerfil>(`${API_URL}/me`).subscribe({
       next: (perfil) => this.fotoUrl.set(perfil.fotoUrl),
-      error: () => this.fotoUrl.set(null),
+      error: (e: HttpErrorResponse) => {
+        if (e.status === 401 || e.status === 403) this.fotoUrl.set(null);
+      },
     });
   }
 
