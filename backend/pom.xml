@@ -90,6 +90,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-orm</artifactId>
         </dependency>
+        <!-- Job diário de reconciliação do bucket -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-scheduler</artifactId>
+        </dependency>
         <!-- Object storage compatível com S3 (Garage local em desenvolvimento) -->
         <dependency>
             <groupId>io.quarkiverse.amazonservices</groupId>
