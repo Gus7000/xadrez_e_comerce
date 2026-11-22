@@ -201,6 +201,7 @@ Usar role `ADMIN`.
 - `/admin/pagamentos/{id}`
 - `/admin/utilizadores/{utilizadorId}/enderecos`
 - `/admin/lista-desejos`
+- `/admin/armazenamento/reconciliar` (limpeza do bucket)
 
 #### Cliente autenticado
 
@@ -276,6 +277,35 @@ Regras: a primeira imagem do dono vira principal; máximo de **5 imagens ativas*
 até **20 MB** (`413`) e **8000×8000 px** (`400`); formato fora de JPG/PNG/WebP (`415`); WebP final até
 **5 MB** (`400`). Dono ou imagem inexistente, ou imagem de outro dono, devolve `404`. No bucket, a chave é
 `tabuleiros/`, `kits/`, `relogios/` ou `conjuntos/` + `{id}/{uuid}.webp`.
+
+### Limpeza do armazenamento
+
+"Arquivo solto" é um objeto do bucket cuja chave **não existe** na tabela `imagem` (imagem desativada
+continua tendo registro e nunca é apagada). Isso acontece porque o banco de dev é `drop-and-create` e
+quando o Garage falha no meio de uma operação. A mesma reconciliação roda em três situações:
+
+- **Job diário** (`quarkus-scheduler`): `app.s3.reconciliacao.cron` (padrão `0 0 3 * * ?`, todo dia às 3h;
+  `off` no `%test`). Ignora objetos mais novos que `app.s3.reconciliacao.idade-minima` (padrão `24h`), para não
+  apagar upload em andamento, e apaga no máximo `app.s3.reconciliacao.max-por-execucao` (padrão `500`) por vez.
+- **Ao iniciar, só no dev**: com `app.s3.limpar-ao-iniciar=true` (só no `%dev`) **e** `LaunchMode` DEVELOPMENT,
+  roda com idade mínima zero logo depois do `import.sql`. Não esvazia o bucket: apaga só o que não tem registro.
+  Se o Garage estiver fora do ar, registra um aviso e a aplicação sobe normalmente.
+- **Manual (ADMIN)**: `POST /admin/armazenamento/reconciliar` usa a idade padrão (24h);
+  `?idadeMinimaMinutos=0` considera também os recentes.
+
+Todas devolvem/logam `{ verificados, ignorados, apagados }` (objetos listados, soltos que ficaram e soltos apagados).
+
+**Backup manual do bucket** (na raiz do repo; copia para `backup-garage/`, que está no `.gitignore`):
+
+```bash
+( set -a; . backend/.env; set +a
+  export AWS_ACCESS_KEY_ID="$S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$S3_SECRET_KEY"
+  mkdir -p backup-garage
+  docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_DEFAULT_REGION=garage \
+    -v "$PWD/backup-garage:/backup" amazon/aws-cli \
+    --endpoint-url http://localhost:3900 s3 sync s3://gambito-imagens /backup/gambito-imagens )
+```
 
 ## 🛡️ Painel administrativo (Angular)
 
