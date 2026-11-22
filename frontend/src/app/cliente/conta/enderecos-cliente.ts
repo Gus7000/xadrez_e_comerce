@@ -29,13 +29,21 @@ import { EnderecoService } from '../../services/endereco.service';
           <h2>{{ editandoId() === null ? 'Novo endereço' : 'Editar endereço' }}</h2>
           @if (consultandoCep()) { <mat-progress-bar mode="indeterminate" /> }
           <form [formGroup]="form" (ngSubmit)="salvar()">
-            <mat-form-field appearance="outline" class="cep">
-              <mat-label>CEP</mat-label>
-              <input matInput formControlName="cep" placeholder="00000-000" maxlength="9"
-                     (input)="mascaraCep($event)" (blur)="consultarCep()">
-              @if (form.controls.cep.hasError('required')) { <mat-error>O CEP é obrigatório.</mat-error> }
-              @if (form.controls.cep.hasError('pattern')) { <mat-error>Informe um CEP válido.</mat-error> }
-            </mat-form-field>
+            <div class="cep-linha">
+              <mat-form-field appearance="outline" class="cep" subscriptSizing="dynamic">
+                <mat-label>CEP</mat-label>
+                <input matInput formControlName="cep" placeholder="00000-000" maxlength="9"
+                       (input)="mascaraCep($event)">
+                @if (form.controls.cep.hasError('required')) { <mat-error>O CEP é obrigatório.</mat-error> }
+                @if (form.controls.cep.hasError('pattern')) { <mat-error>Informe um CEP válido.</mat-error> }
+              </mat-form-field>
+              <button mat-stroked-button type="button" class="buscar-cep"
+                      [disabled]="consultandoCep() || normalizarCep(form.controls.cep.value).length !== 8"
+                      (click)="consultarCep()">
+                <mat-icon>search</mat-icon>
+                {{ consultandoCep() ? 'Buscando...' : 'Buscar CEP' }}
+              </button>
+            </div>
             <div class="duas-colunas">
               <mat-form-field appearance="outline">
                 <mat-label>Rua</mat-label>
@@ -117,6 +125,8 @@ import { EnderecoService } from '../../services/endereco.service';
     .duas-colunas:first-of-type { grid-template-columns: minmax(0, 1fr) 180px; }
     .numero { min-width: 0; }
     .cep { max-width: 220px; }
+    .cep-linha { display: flex; align-items: center; gap: 12px; }
+    .buscar-cep { min-height: 56px; margin: 0; }
     .acoes { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
     .lista { padding: 24px 24px 12px; }
     .endereco { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--gb-line); }
@@ -128,7 +138,7 @@ import { EnderecoService } from '../../services/endereco.service';
     .vazio { min-height: 120px; display: grid; place-items: center; color: var(--gb-muted); text-align: center; }
     .vazio mat-icon { color: var(--gb-brass); }
     @media (max-width: 840px) { .conteudo { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .pagina { padding: 24px 16px 48px; } .duas-colunas { grid-template-columns: 1fr; } .cep { max-width: none; } }
+    @media (max-width: 600px) { .pagina { padding: 24px 16px 48px; } .duas-colunas { grid-template-columns: 1fr; } .cep-linha { align-items: stretch; } .cep { max-width: none; flex: 1; } .buscar-cep { align-self: center; } }
   `,
 })
 export class EnderecosCliente implements OnInit {
@@ -161,11 +171,14 @@ export class EnderecosCliente implements OnInit {
 
   consultarCep(): void {
     const cep = this.normalizarCep(this.form.controls.cep.value);
+    if (cep.length !== 8) {
+      this.form.controls.cep.setErrors({ pattern: true });
+      return;
+    }
     this.form.controls.cep.setValue(this.formatarCep(cep), { emitEvent: false });
     this.form.controls.estadoId.reset();
     this.form.controls.cidadeId.reset();
     this.cidades.set([]);
-    if (cep.length !== 8) return;
     this.consultandoCep.set(true);
     this.service.consultarCep(cep).subscribe({
       next: (resposta) => {
@@ -208,7 +221,7 @@ export class EnderecosCliente implements OnInit {
       numero: endereco.numero,
       complemento: endereco.complemento,
       bairro: endereco.bairro,
-      cep: endereco.cep,
+      cep: this.formatarCep(this.normalizarCep(endereco.cep)),
       estadoId: endereco.estado?.id,
       cidadeId: endereco.cidadeId,
     });
@@ -232,7 +245,7 @@ export class EnderecosCliente implements OnInit {
       numero: valor.numero!,
       complemento: valor.complemento || '',
       bairro: valor.bairro!,
-      cep: this.normalizarCep(valor.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2'),
+      cep: this.formatarCep(this.normalizarCep(valor.cep)),
       cidadeId: valor.cidadeId!,
     };
     this.salvando.set(true);
@@ -288,12 +301,13 @@ export class EnderecosCliente implements OnInit {
     });
   }
 
-  private normalizarCep(valor: unknown): string {
+  protected normalizarCep(valor: unknown): string {
     return String(valor ?? '').replace(/\D/g, '').slice(0, 8);
   }
 
   private formatarCep(cep: string): string {
-    return cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep;
+    const digitos = this.normalizarCep(cep);
+    return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
   }
 
   private aviso(mensagem: string): void {

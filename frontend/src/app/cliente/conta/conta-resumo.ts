@@ -43,8 +43,6 @@ export class ContaResumo {
   private readonly me = inject(MeService);
 
   constructor() {
-    this.me.perfil().subscribe({
-      next: (perfil) => this.me.fotoUrl.set(perfil.fotoUrl),
-    });
+    this.me.perfil().subscribe();
   }
 }

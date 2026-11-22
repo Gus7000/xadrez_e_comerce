@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
 
-  const endpointRequiresToken = ['/admin/', '/me/', '/ceps/', '/cliente/'].some(
+  const endpointRequiresToken = ['/admin/', '/me/', '/ceps/'].some(
     endpoint => req.url.includes(endpoint)
   );
 

@@ -6,11 +6,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { JogoDesejo, ListaDesejosService } from '../../services/lista-desejos.service';
+import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 
 @Component({
   selector: 'app-desejos-cliente',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CurrencyPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, ImagemUrlPipe],
   template: `
     <section class="pagina">
       <a class="voltar" routerLink="/conta"><mat-icon>arrow_back</mat-icon> Minha conta</a>
@@ -37,7 +38,13 @@ import { JogoDesejo, ListaDesejosService } from '../../services/lista-desejos.se
         <div class="grid">
           @for (jogo of jogos(); track jogo.id) {
             <article class="card">
-              <div class="capa"><mat-icon>chess</mat-icon></div>
+              <div class="capa">
+                @if (jogo.imagemPrincipalUrl | imagemUrl; as imagem) {
+                  <img [src]="imagem" [alt]="jogo.nome">
+                } @else {
+                  <mat-icon>chess</mat-icon>
+                }
+              </div>
               <div class="conteudo">
                 <h2>{{ jogo.nome }}</h2>
                 <strong>{{ jogo.preco | currency:'BRL' }}</strong>
@@ -63,6 +70,7 @@ import { JogoDesejo, ListaDesejosService } from '../../services/lista-desejos.se
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .card { border: 1px solid var(--gb-line); background: var(--gb-surface); }
     .capa { aspect-ratio: 16 / 10; display: grid; place-items: center; background: var(--gb-surface-high); }
+    .capa img { width: 100%; height: 100%; object-fit: cover; }
     .capa mat-icon { width: 52px; height: 52px; font-size: 52px; color: var(--gb-brass); }
     .conteudo { display: grid; gap: 10px; padding: 18px; }
     h2 { margin: 0; font-family: var(--gb-serif); font-size: 22px; font-weight: 500; }
