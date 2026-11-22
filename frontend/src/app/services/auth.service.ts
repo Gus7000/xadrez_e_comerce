@@ -55,7 +55,7 @@ export class AuthService {
 
   logout(): void {
     if (this.viaKeycloak()) {
-      void this.keycloak.logout({ redirectUri: window.location.origin + '/admin' });
+      void this.keycloak.logout({ redirectUri: window.location.origin + '/catalogo' });
       return;
     }
     this.limpar();
