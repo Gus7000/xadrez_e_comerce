@@ -33,9 +33,10 @@ docker run -d \
 ```
 
 O tema `gambito-login` é selecionado no `realm-export.json` e montado no Keycloak pelo Compose.
-Para um realm já existente, selecione-o em Realm settings → Themes → Login theme. O provedor Google
-já está no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de
-redirecionamento exibida pelo provedor. Não armazene client secrets no repositório.
+Para um realm já existente, selecione-o em Realm settings → Themes → Login theme e Email theme. O e-mail
+de redefinição mantém o template padrão do Keycloak e usa mensagens em português. O provedor Google já está
+no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de redirecionamento
+exibida pelo provedor. Não armazene client secrets no repositório.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 

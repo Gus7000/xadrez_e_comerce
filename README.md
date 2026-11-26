@@ -46,8 +46,9 @@ No Keycloak, importe o `backend/realm-export.json` (realm `xadrez-e-comerce`), c
 client `backend-api` (Clients → backend-api → Credentials) para `KEYCLOAK_API_SECRET` no `backend/.env`,
 e crie os usuários/roles e o client `frontend-app` como descrito na seção **Painel administrativo (Angular)**, mais abaixo.
 O Compose monta o tema de login Gambito. Para um realm já existente, selecione `gambito-login` em
-Realm settings → Themes → Login theme. O provedor Google está no realm, mas suas credenciais de desenvolvimento
-devem ser configuradas diretamente no Keycloak e não salvas no export.
+Realm settings → Themes → Login theme. O tema de e-mail para redefinição de senha também é `gambito-login`;
+selecione-o em Realm settings → Themes → Email theme para realms existentes. O provedor Google está no realm,
+mas suas credenciais de desenvolvimento devem ser configuradas diretamente no Keycloak e não salvas no export.
 
 **4. Backend.**
 
