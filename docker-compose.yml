@@ -36,6 +36,8 @@ services:
     image: quay.io/keycloak/keycloak:25.0.2
     command: start-dev
     restart: unless-stopped
+    volumes:
+      - ./backend/themes/gambito-login:/opt/keycloak/themes/gambito-login:ro
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD no .env}

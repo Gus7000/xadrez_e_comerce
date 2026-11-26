@@ -1,6 +1,7 @@
 {
   "id": "35cfbb43-660a-4fb8-979b-fa0d5dc617b9",
   "realm": "xadrez-e-comerce",
+  "loginTheme": "gambito-login",
   "notBefore": 0,
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,
@@ -1647,7 +1648,7 @@
         "disableUserInfo": "false",
         "filteredByClaim": "false",
         "syncMode": "LEGACY",
-        "clientSecret": "**********",
+        "clientSecret": "",
         "caseSensitiveOriginalUsername": "false"
       }
     }

@@ -1,0 +1,230 @@
+:root {
+  color-scheme: dark;
+}
+
+.login-pf body {
+  min-height: 100vh;
+  margin: 0;
+  background: #141218;
+  color: #e6e0e9;
+  font-family: "Hanken Grotesk", "Helvetica Neue", sans-serif;
+}
+
+.login-pf-page {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+  align-items: center;
+  gap: clamp(48px, 9vw, 128px);
+  width: min(1120px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px;
+}
+
+#kc-header {
+  color: #e6e0e9;
+  white-space: normal;
+}
+
+#kc-header-wrapper {
+  padding: 0;
+  color: #e7c365;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+#kc-header-wrapper::after {
+  display: block;
+  max-width: 420px;
+  margin-top: 24px;
+  color: #cbc4d2;
+  content: "Tradição em cada peça. Precisão em cada jogada.";
+  font-family: "Hanken Grotesk", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.login-pf-page > .card-pf {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: clamp(28px, 5vw, 44px);
+  border: 1px solid #494551;
+  border-radius: 4px;
+  background: #211f24;
+  box-shadow: none;
+}
+
+#kc-page-title {
+  margin: 0;
+  color: #e6e0e9;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+#kc-content-wrapper {
+  margin-top: 28px;
+}
+
+#kc-form-wrapper {
+  margin-top: 0;
+}
+
+#kc-form-login .form-group {
+  margin-bottom: 20px;
+}
+
+#kc-form-login label {
+  display: block;
+  margin-bottom: 8px;
+  color: #cbc4d2;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#kc-form-login .pf-c-form-control {
+  box-sizing: border-box;
+  min-height: 48px;
+  border: 1px solid #494551;
+  border-radius: 2px;
+  background: #1d1b20;
+  color: #e6e0e9;
+  box-shadow: none;
+  font: inherit;
+}
+
+#kc-form-login .pf-c-form-control:focus {
+  border-color: #e7c365;
+  outline: 2px solid rgb(231 195 101 / 25%);
+  outline-offset: 1px;
+}
+
+#kc-form-options,
+#kc-form-options a,
+#kc-registration,
+#kc-registration a {
+  color: #cbc4d2;
+}
+
+#kc-form-options a,
+#kc-registration a {
+  text-decoration-color: #e7c365;
+  text-underline-offset: 3px;
+}
+
+#kc-form-buttons {
+  padding: 0;
+}
+
+#kc-login.pf-c-button.pf-m-primary {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #e7c365;
+  border-radius: 2px;
+  background: #e7c365;
+  color: #3e2e00;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#kc-login.pf-c-button.pf-m-primary:hover {
+  border-color: #ffdf93;
+  background: #ffdf93;
+}
+
+#kc-social-providers {
+  margin-top: 28px;
+  color: #cbc4d2;
+}
+
+#kc-social-providers h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#kc-social-providers ul {
+  padding: 0;
+  list-style: none;
+}
+
+#kc-social-providers .kc-social-item {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #494551;
+  border-radius: 2px;
+  background: #1d1b20;
+  color: #e6e0e9;
+  text-decoration: none;
+}
+
+#kc-social-providers .kc-social-item:hover {
+  border-color: #e7c365;
+  background: #2b292f;
+}
+
+#kc-social-providers .kc-social-provider-logo {
+  float: none;
+  margin-right: 10px;
+  color: #e7c365;
+}
+
+#kc-social-providers hr {
+  border-color: #494551;
+}
+
+#kc-content-wrapper .pf-c-alert {
+  border-radius: 2px;
+}
+
+a {
+  color: #e7c365;
+}
+
+a:hover {
+  color: #ffdf93;
+}
+
+@media (max-width: 760px) {
+  .login-pf-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-content: center;
+    padding: 28px 20px;
+  }
+
+  #kc-header-wrapper {
+    font-size: 44px;
+    text-align: center;
+  }
+
+  #kc-header-wrapper::after {
+    margin: 12px auto 0;
+    font-size: 14px;
+  }
+
+  .login-pf-page > .card-pf {
+    max-width: 480px;
+    justify-self: center;
+    padding: 28px 24px;
+  }
+}
