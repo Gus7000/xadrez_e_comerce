@@ -132,7 +132,7 @@ import { AuthService } from '../../services/auth.service';
     .card { border: 1px solid var(--gb-line); background: var(--gb-surface); overflow: hidden; }
     .imagem { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--gb-surface-high); }
     .card { position: relative; }
-    .desejo { position: absolute; right: 12px; top: 12px; z-index: 2; background: rgba(252,249,248,.94); color: var(--gb-brass); }
+    .desejo { position: absolute; right: 12px; top: 12px; z-index: 2; background: var(--gb-surface-high); color: var(--gb-brass); }
     .imagem img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
     .card:hover .imagem img { transform: scale(1.025); }
     .sem-imagem { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--gb-muted); }

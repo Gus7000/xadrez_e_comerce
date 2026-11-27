@@ -1,37 +1,52 @@
-<main class="acesso">
-  <section class="cabecalho">
-    <span class="sobretitulo">Gambito Store</span>
-    <h1 class="gb-title">Escolha seu acesso</h1>
-    <p>Selecione a área que deseja acessar nesta sessão.</p>
-  </section>
-
+<section class="acesso">
   @if (auth.isAdmin()) {
-    <section class="opcoes" aria-label="Opções de acesso">
-      <a class="opcao" routerLink="/conta">
-        <mat-icon aria-hidden="true">person</mat-icon>
-        <span>
-          <strong>Acesso cliente</strong>
-          <small>Cadastre e consulte seus endereços.</small>
-        </span>
-        <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
-      </a>
-      <a class="opcao opcao-admin" routerLink="/admin">
-        <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
-        <span>
-          <strong>Acesso admin</strong>
-          <small>Gerencie produtos, pedidos e usuários.</small>
-        </span>
-        <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
-      </a>
+    <section class="selecao" aria-labelledby="titulo-selecao">
+      <h1 id="titulo-selecao" class="sr-only">Escolha seu acesso</h1>
+      <section class="painel painel-cliente" aria-labelledby="titulo-cliente">
+        <div class="conteudo-painel">
+          <a class="marca" routerLink="/catalogo" aria-label="Gambito Store">
+            <mat-icon aria-hidden="true">chess</mat-icon>
+            <span>Gambito Store</span>
+          </a>
+          <span class="sobretitulo">STOREFRONT</span>
+          <h2 id="titulo-cliente">Área do cliente</h2>
+          <p>Explore os conjuntos e acompanhe seus endereços, pedidos e favoritos.</p>
+          <a class="opcao opcao-cliente" routerLink="/conta">
+            <mat-icon aria-hidden="true">person</mat-icon>
+            <span>Acesso cliente</span>
+            <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </div>
+        <span class="rodape-painel">Gambito Store · Xadrez para sua próxima partida</span>
+      </section>
+
+      <section class="painel painel-admin" aria-labelledby="titulo-admin">
+        <div class="conteudo-painel">
+          <span class="marca marca-admin">
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            <span>Gambito Store</span>
+          </span>
+          <span class="sobretitulo">WALNUT &amp; PAPER · ADMINISTRAÇÃO</span>
+          <h2 id="titulo-admin">Painel administrativo</h2>
+          <p>Gerencie produtos, pedidos e usuários.</p>
+          <a class="opcao opcao-admin" routerLink="/admin">
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            <span>Acesso admin</span>
+            <mat-icon class="seta" aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </div>
+        <span class="rodape-painel">Área administrativa · Acesso restrito</span>
+      </section>
     </section>
   } @else {
-    <section class="aguardando">
+    <section class="aguardando" aria-labelledby="titulo-acesso">
       <mat-icon aria-hidden="true">lock</mat-icon>
+      <h1 id="titulo-acesso">Escolha seu acesso</h1>
       <p>Conecte-se pelo Keycloak para continuar.</p>
-      <button mat-flat-button class="gb-btn-ink" type="button" (click)="entrar()">
+      <button mat-flat-button class="gb-btn-ink entrar" type="button" (click)="entrar()">
         <mat-icon>login</mat-icon>
         Entrar
       </button>
     </section>
   }
-</main>
+</section>
