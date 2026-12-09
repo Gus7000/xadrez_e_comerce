@@ -148,6 +148,8 @@ Usar role `CLIENTE`.
 - `/me`
 - `/me/historico`
 - `/me/pedidos`
+- `/me/pedidos/previa` (POST: totais e pendências do checkout, sem gravar nada)
+- `/me/cupons/validar` (POST: valida o cupom para o carrinho, sem gravar nada)
 - `/me/pedidos/{id}`
 - `/me/pedidos/{id}/cancelar`
 - `/me/pedidos/{idPedido}/pagamento`

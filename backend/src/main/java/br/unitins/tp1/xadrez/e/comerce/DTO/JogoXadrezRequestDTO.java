@@ -5,6 +5,7 @@ package br.unitins.tp1.xadrez.e.comerce.DTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record JogoXadrezRequestDTO(
@@ -18,7 +19,8 @@ public record JogoXadrezRequestDTO(
     @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
     String descricao,
     @NotNull(message = "O estoque é obrigatório")
-    @Positive(message = "O estoque deve ser positivo")
+    // Zero é permitido: é assim que o admin deixa o conjunto "Esgotado" na loja.
+    @PositiveOrZero(message = "O estoque não pode ser negativo")
     Integer estoqueDisponivel,
     @NotNull(message = "O kit de peças é obrigatório")
     Long kitPecaId,

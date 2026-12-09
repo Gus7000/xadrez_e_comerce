@@ -49,6 +49,9 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Inject
     CupomDescontoRepository cupomRepository;
 
+    @Inject
+    EstoqueService estoqueService;
+
     @Override
     public List<Pagamento> findAll() {
         return repository.listAll(Sort.by("id"));
@@ -307,6 +310,10 @@ public class PagamentoServiceImpl implements PagamentoService {
         }
 
         Pedido pedido = pagamento.getPedido();
+
+        // Devolve o estoque antes de mudar o status (só se o pedido ainda não foi enviado
+        // e não estava cancelado/estornado: estorno repetido não devolve duas vezes).
+        estoqueService.devolver(pedido);
 
         // Altera status do pagamento para estornado
         pagamento.setStatus(PagamentoStatus.ESTORNADO);
