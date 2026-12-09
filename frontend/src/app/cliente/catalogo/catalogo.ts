@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
+import { Intro } from '../intro/intro';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { JogoCliente } from '../../models/cliente.model';
 import { CatalogoService } from '../../services/catalogo.service';
@@ -16,8 +17,9 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [FormsModule, CurrencyPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSelectModule, ImagemUrlPipe],
+  imports: [Intro, FormsModule, CurrencyPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSelectModule, ImagemUrlPipe],
   template: `
+    <app-intro />
     <section class="catalogo">
       <header class="hero">
         <div>

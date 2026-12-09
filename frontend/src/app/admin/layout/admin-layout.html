@@ -2,8 +2,7 @@
   <mat-sidenav class="sidebar" [mode]="compacto() ? 'over' : 'side'" [opened]="!compacto() || menuAberto()"
                (closedStart)="menuAberto.set(false)" fixedInViewport>
     <div class="marca">
-      <span class="logo">GAMBITO</span>
-      <span class="sub">Painel administrativo</span>
+      <app-logo class="logo" subtitulo="Painel administrativo" />
     </div>
 
     <nav class="nav" aria-label="Menu administrativo">

@@ -66,15 +66,13 @@
   gap: 10px;
   margin-bottom: clamp(52px, 9vh, 104px);
   color: var(--gb-brass);
-  font-family: var(--gb-serif);
-  font-size: 24px;
+  font-size: 32px;
   text-decoration: none;
 }
 
-.marca mat-icon {
-  width: 32px;
-  height: 32px;
-  font-size: 32px;
+.marca:focus-visible {
+  outline: 2px solid var(--gb-brass);
+  outline-offset: 6px;
 }
 
 .marca-admin {
