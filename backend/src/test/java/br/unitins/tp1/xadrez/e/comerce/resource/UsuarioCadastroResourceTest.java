@@ -35,7 +35,7 @@ class UsuarioCadastroResourceTest {
 
         given()
                 .contentType(ContentType.JSON)
-                .body("{\"nome\":\"Usuario Teste\",\"cpf\":\"12345678900\",\"telefone\":\"62999990000\"}")
+                .body("{\"nome\":\"Usuario Teste\",\"cpf\":\"12345678909\",\"telefone\":\"62999990000\"}")
                 .when()
                 .put("/me/perfil")
                 .then()

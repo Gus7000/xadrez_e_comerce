@@ -13,6 +13,8 @@ public record JogoXadrezClienteResponseDTO(
     /** Foto principal do conjunto (adicional principal; senão a do tabuleiro), ou null. */
     String imagemPrincipalUrl,
     /** Adicionais do conjunto, depois tabuleiro, kit e relógio (só ativas, cada grupo em ordem). */
-    List<GaleriaImagemResponseDTO> galeria
+    List<GaleriaImagemResponseDTO> galeria,
+    /** Unidades à venda (>= 0). O front só exibe; quem decide a compra é a prévia e o POST /me/pedidos. */
+    Integer estoqueDisponivel
 ) {
 }
