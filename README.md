@@ -45,6 +45,10 @@ docker compose --profile completo up -d postgres keycloak
 No Keycloak, importe o `backend/realm-export.json` (realm `xadrez-e-comerce`), copie o *Client secret* do
 client `backend-api` (Clients → backend-api → Credentials) para `KEYCLOAK_API_SECRET` no `backend/.env`,
 e crie os usuários/roles e o client `frontend-app` como descrito na seção **Painel administrativo (Angular)**, mais abaixo.
+O Compose monta o tema de login Gambito. Para um realm já existente, selecione `gambito-login` em
+Realm settings → Themes → Login theme. O tema de e-mail para redefinição de senha também é `gambito-login`;
+selecione-o em Realm settings → Themes → Email theme para realms existentes. O provedor Google está no realm,
+mas suas credenciais de desenvolvimento devem ser configuradas diretamente no Keycloak e não salvas no export.
 
 **4. Backend.**
 
@@ -87,6 +91,7 @@ Este comando sobe o Keycloak na porta `8180` (para não conflitar com a porta pa
 docker run -d \
   --name keycloak \
   -p 8180:8080 \
+  -v "$PWD/backend/themes/gambito-login:/opt/keycloak/themes/gambito-login:ro" \
   -e KEYCLOAK_ADMIN=admin \
   -e KEYCLOAK_ADMIN_PASSWORD=admin \
   quay.io/keycloak/keycloak:25.0.2 \
@@ -98,6 +103,9 @@ docker run -d \
   mailhog/mailhog
 ```
 
+O tema personalizado é selecionado no `realm-export.json`. Para ativar o Google em um realm importado,
+configure as credenciais do provedor Google no Admin Console do Keycloak e cadastre no Google a URI de
+redirecionamento exibida pelo Keycloak para esse provedor. Não coloque client secrets no repositório.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
@@ -320,6 +328,7 @@ Todas devolvem/logam `{ verificados, ignorados, apagados }` (objetos listados, s
 4. `cd frontend && npm install && npx ng serve` e abra <http://localhost:4200/admin>: o painel redireciona
    para o login do Keycloak (Authorization Code + PKCE) e volta logado; o token é renovado sozinho.
    Se o Keycloak estiver fora do ar, o botão **Sessão** aceita colar um access token como alternativa.
+   A tela mantém usuário/senha e oferece a opção de entrar com Google no tema visual do storefront.
 
 Telas: Dashboard, Conjuntos (lista + montagem), Componentes (peças, kits, tabuleiros, relógios),
 Pedidos (kanban + pagamento simulado), Cupons, Usuários e Cadastros auxiliares (fabricantes, materiais, enums).

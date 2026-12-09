@@ -103,7 +103,7 @@ import { ListaDesejosService } from '../../services/lista-desejos.service';
     h1 { margin: 10px 0 12px; font-family: var(--gb-serif); font-size: clamp(38px, 5vw, 58px); line-height: 1; font-weight: 500; }
     .preco-destaque { display: grid; gap: 4px; margin: 18px 0 8px; padding: 14px 16px; border-left: 4px solid var(--gb-brass); background: var(--gb-surface-low); }
     .preco-destaque span { color: var(--gb-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .preco { display: block; font-family: var(--gb-serif); font-size: 34px; color: var(--gb-walnut); }
+    .preco { display: block; font-family: var(--gb-serif); font-size: 34px; color: var(--gb-ink); }
     .info > p { color: var(--gb-ink-2); line-height: 1.75; }
     dl { margin: 24px 0; border-top: 1px solid var(--gb-line); }
     dl div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--gb-line); }

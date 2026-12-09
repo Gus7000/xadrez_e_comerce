@@ -20,6 +20,7 @@ Este comando sobe o Keycloak na porta `8180` (para não conflitar com a porta pa
 docker run -d \
   --name keycloak \
   -p 8180:8080 \
+  -v "$PWD/backend/themes/gambito-login:/opt/keycloak/themes/gambito-login:ro" \
   -e KEYCLOAK_ADMIN=admin \
   -e KEYCLOAK_ADMIN_PASSWORD=admin \
   quay.io/keycloak/keycloak:25.0.2 \
@@ -31,6 +32,11 @@ docker run -d \
   mailhog/mailhog
 ```
 
+O tema `gambito-login` é selecionado no `realm-export.json` e montado no Keycloak pelo Compose.
+Para um realm já existente, selecione-o em Realm settings → Themes → Login theme e Email theme. O e-mail
+de redefinição mantém o template padrão do Keycloak e usa mensagens em português. O provedor Google já está
+no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de redirecionamento
+exibida pelo provedor. Não armazene client secrets no repositório.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
@@ -200,6 +206,7 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 4. `cd frontend && npm install && npx ng serve` e abra <http://localhost:4200/admin>: o painel redireciona
    para o login do Keycloak (Authorization Code + PKCE) e volta logado; o token é renovado sozinho.
    Se o Keycloak estiver fora do ar, o botão **Sessão** aceita colar um access token como alternativa.
+   A tela mantém usuário/senha e oferece a opção de entrar com Google no tema visual do storefront.
 
 Telas: Dashboard, Conjuntos (lista + montagem), Componentes (peças, kits, tabuleiros, relógios),
 Pedidos (kanban + pagamento simulado), Cupons, Usuários e Cadastros auxiliares (fabricantes, materiais, enums).
