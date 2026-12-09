@@ -13,14 +13,21 @@ import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
+import br.unitins.tp1.xadrez.e.comerce.validation.CpfValidator;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.persistence.PersistenceException;
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.TransactionSynchronizationRegistry;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.jwt.JsonWebToken;
+import org.hibernate.exception.ConstraintViolationException;
+import org.jboss.logging.Logger;
 import org.keycloak.representations.idm.UserRepresentation;
 
 @ApplicationScoped
@@ -43,6 +50,13 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Inject
     ImagemService imagemService;
+
+    @Inject
+    TransactionSynchronizationRegistry transactionRegistry;
+
+    private static final Logger LOG = Logger.getLogger(UsuarioServiceImpl.class);
+
+    static final String CPF_DUPLICADO = "Este CPF já está cadastrado em outra conta.";
 
     @Override
     public List<Usuario> findAll() {
@@ -154,12 +168,9 @@ public class UsuarioServiceImpl implements UsuarioService {
             // o usuário tiver pelo menos um endereço e os dados pessoais preenchidos,
             // marca como completo
             if (!usuario.isCadastroCompleto()) {
-                boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
-                boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
-                boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
                 boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
 
-                if (temEndereco && temNome && temTelefone && temCpf) {
+                if (temEndereco && usuario.dadosPessoaisCompletos()) {
                     usuario.setCadastroCompleto(true);
                     repository.flush();
                 }
@@ -203,22 +214,88 @@ public class UsuarioServiceImpl implements UsuarioService {
     public Usuario atualizarPerfil(UsuarioPerfilUpdateDTO dto) {
         Usuario usuario = obterOuCriarUsuarioLocal();
 
-        usuario.setNome(dto.nome());
-        usuario.setCpf(dto.cpf());
-        usuario.setTelefone(dto.telefone());
-
-        if (usuario.getKeycloakId() != null && !usuario.getKeycloakId().isBlank()) {
-            keycloakAdminService.atualizarNomeUsuario(usuario.getKeycloakId(), dto.nome());
+        // Grava só os dígitos: "123.456.789-09" e "12345678909" são o mesmo CPF para o unique.
+        String cpf = CpfValidator.somenteDigitos(dto.cpf());
+        if (repository.existeCpfEmOutraConta(cpf, usuario.getId())) {
+            throw cpfDuplicado();
         }
 
-        boolean temNome = usuario.getNome() != null && !usuario.getNome().isBlank();
-        boolean temTelefone = usuario.getTelefone() != null && !usuario.getTelefone().isBlank();
-        boolean temCpf = usuario.getCpf() != null && !usuario.getCpf().isBlank();
-        boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
+        String nomeAnterior = usuario.getNome();
+        usuario.setNome(dto.nome());
+        usuario.setCpf(cpf);
+        usuario.setTelefone(dto.telefone());
 
-        usuario.setCadastroCompleto(temNome && temTelefone && temCpf && temEndereco);
+        boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
+        usuario.setCadastroCompleto(usuario.dadosPessoaisCompletos() && temEndereco);
+
+        // 1) Banco primeiro: o flush executa o UPDATE agora, e uma violação de unique
+        //    (corrida entre duas contas) vira 409 antes de qualquer chamada ao Keycloak.
+        gravarPerfil();
+
+        // 2) Keycloak só depois de o banco aceitar. Se ele falhar, a exceção desfaz o banco.
+        sincronizarNomeNoKeycloak(usuario.getKeycloakId(), nomeAnterior, dto.nome());
 
         return usuario;
+    }
+
+    private void gravarPerfil() {
+        try {
+            repository.flush();
+        } catch (PersistenceException e) {
+            if (violouUnique(e)) {
+                throw cpfDuplicado();
+            }
+            throw e;
+        }
+    }
+
+    private static boolean violouUnique(Throwable e) {
+        for (Throwable causa = e; causa != null; causa = causa.getCause()) {
+            if (causa instanceof ConstraintViolationException) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static WebApplicationException cpfDuplicado() {
+        return new WebApplicationException(CPF_DUPLICADO, Response.Status.CONFLICT);
+    }
+
+    private void sincronizarNomeNoKeycloak(String keycloakId, String nomeAnterior, String nomeNovo) {
+        if (keycloakId == null || keycloakId.isBlank()) {
+            return;
+        }
+
+        try {
+            keycloakAdminService.atualizarNomeUsuario(keycloakId, nomeNovo);
+        } catch (RuntimeException e) {
+            LOG.warnf(e, "Falha ao atualizar o nome no Keycloak (usuário %s); perfil não foi alterado", keycloakId);
+            throw new WebApplicationException(
+                    "Não foi possível atualizar seu perfil agora. Tente novamente em instantes.",
+                    Response.Status.BAD_GATEWAY);
+        }
+
+        // Se o commit falhar depois daqui, devolve o nome antigo ao Keycloak.
+        transactionRegistry.registerInterposedSynchronization(new Synchronization() {
+            @Override
+            public void beforeCompletion() {
+                // nada a fazer antes do commit
+            }
+
+            @Override
+            public void afterCompletion(int status) {
+                if (status == Status.STATUS_COMMITTED) {
+                    return;
+                }
+                try {
+                    keycloakAdminService.atualizarNomeUsuario(keycloakId, nomeAnterior);
+                } catch (RuntimeException e) {
+                    LOG.errorf(e, "Commit do perfil falhou e o nome no Keycloak não pôde ser desfeito (usuário %s)",
+                            keycloakId);
+                }
+            }
+        });
     }
 
     @Override

@@ -15,6 +15,7 @@ import br.unitins.tp1.xadrez.e.comerce.service.UsuarioService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -27,12 +28,13 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.NotFoundException;
 import io.quarkus.security.identity.SecurityIdentity;
+import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/me/pedidos")
 @Tag(name = "Me - Pedido")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
+// Sem @Consumes na classe: só as rotas com corpo exigem JSON (cancelar não tem corpo).
 @RolesAllowed("CLIENTE")
 public class MePedidoResource {
 
@@ -72,6 +74,7 @@ public class MePedidoResource {
     }
 
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
     public Response createMyPedido(@Valid MePedidoRequestDTO dto) {
         Usuario usuario = usuarioService.obterOuCriarUsuarioLocal();
 
@@ -89,6 +92,20 @@ public class MePedidoResource {
 
         Pedido created = pedidoService.create(createDto);
         return Response.status(Response.Status.CREATED).entity(PedidoMapper.toResponseDTO(created)).build();
+    }
+
+    /**
+     * Mesmo corpo do POST /me/pedidos. Devolve os valores calculados pelo mesmo código do
+     * pedido real e as pendências que ainda impedem finalizar. Não grava pedido, não baixa
+     * estoque e não usa o cupom.
+     */
+    @POST
+    @Path("/previa")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Prévia do checkout: totais e pendências, sem gravar nada")
+    public Response previa(@Valid @NotNull(message = "O corpo da requisição é obrigatório") MePedidoRequestDTO dto) {
+        Usuario usuario = currentUsuario();
+        return Response.ok(pedidoService.previa(usuario, dto)).build();
     }
 
     @POST

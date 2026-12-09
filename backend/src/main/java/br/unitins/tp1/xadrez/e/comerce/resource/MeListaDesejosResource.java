@@ -5,7 +5,6 @@ import br.unitins.tp1.xadrez.e.comerce.model.ListaDesejos;
 import br.unitins.tp1.xadrez.e.comerce.service.ListaDesejosService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -19,7 +18,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Path("/me/lista-desejos")
 @Tag(name = "Me - Lista Desejos")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
+// Sem @Consumes: nenhuma rota daqui recebe corpo (adicionar/remover usam só o jogoId da URL).
 @RolesAllowed("CLIENTE")
 public class MeListaDesejosResource {
 

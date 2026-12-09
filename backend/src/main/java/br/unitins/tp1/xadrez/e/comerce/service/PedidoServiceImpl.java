@@ -6,7 +6,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.unitins.tp1.xadrez.e.comerce.DTO.CupomValidacaoRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.CupomValidacaoResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.MePedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoPreviaResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.mapper.CheckoutMapper;
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
@@ -19,9 +24,9 @@ import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
-    import br.unitins.tp1.xadrez.e.comerce.model.EnderecoPedido;
-    import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
-    import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
+import br.unitins.tp1.xadrez.e.comerce.model.EnderecoPedido;
+import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
@@ -58,6 +63,16 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     PagamentoService pagamentoService;
+
+    @Inject
+    EstoqueService estoqueService;
+
+    static final BigDecimal FRETE_PADRAO = BigDecimal.valueOf(20);
+    static final BigDecimal TAXA = new BigDecimal("0.05");
+
+    static final String PENDENCIA_CADASTRO = "Complete nome, CPF e telefone em Minha conta.";
+    static final String PENDENCIA_CADASTRAR_ENDERECO = "Cadastre um endereço de entrega.";
+    static final String PENDENCIA_ESCOLHER_ENDERECO = "Escolha o endereço de entrega.";
 
     @Override
     public List<Pedido> findAll(int page, int pageSize) {
@@ -106,39 +121,65 @@ public class PedidoServiceImpl implements PedidoService {
                     Response.Status.PRECONDITION_FAILED);
         }
 
+        // Na prévia a falta de endereço é pendência; no pedido real é erro, com o mesmo texto.
+        if (dto.enderecoId() == null) {
+            throw new BadRequestException(PENDENCIA_ESCOLHER_ENDERECO);
+        }
+        Endereco endereco = resolverEndereco(usuario, dto.enderecoId());
+
+        CalculoPedido calculo = calcular(usuario, dto.items(), dto.cupomCodigo());
+
+        // Baixa atômica; sem estoque vira 400 e a transação inteira é desfeita.
+        estoqueService.baixar(calculo);
+
         Pedido pedido = new Pedido();
         pedido.setUsuario(usuario);
         pedido.setStatus(PedidoStatus.AGUARDANDO_PAGAMENTO);
-
-        // Carregar endereço e criar snapshot
-        if (dto.enderecoId() != null) {
-            Endereco endereco = enderecoRepository.findById(dto.enderecoId());
-            if (endereco == null) {
-                throw new NotFoundException("Endereço não encontrado");
-            }
-            // Validar que o endereço pertence ao usuário
-            if (!endereco.getUsuario().getId().equals(usuario.getId())) {
-                throw new BadRequestException("Endereço não pertence a este usuário");
-            }
-            // Criar snapshot do endereço
-            pedido.setEnderecoPedido(EnderecoPedido.de(endereco, null));
-        }
-
-        CupomDesconto cupom = null;
-        if (dto.cupomCodigo() != null && !dto.cupomCodigo().isBlank()) {
-            cupom = cupomRepository.find("codigo", dto.cupomCodigo()).firstResult();
-            if (cupom != null) {
-                validarCupom(cupom, usuario);
-                pedido.setCupom(cupom);
-            }
-        }
+        // Snapshot do endereço: o pedido não muda se o cliente editar o endereço depois.
+        pedido.setEnderecoPedido(EnderecoPedido.de(endereco, null));
+        pedido.setCupom(calculo.cupom());
 
         repository.persist(pedido);
 
         List<PedidoItem> items = new ArrayList<>();
+        for (CalculoPedido.Linha linha : calculo.linhas()) {
+            PedidoItem item = new PedidoItem();
+            item.setPedido(pedido);
+            item.setJogo(linha.jogo());
+            item.setQuantidade(linha.quantidade());
+            item.setPrecoUnitario(linha.precoUnitario());
+            // Retrato do conjunto no momento da compra (não muda se o admin trocar depois).
+            item.setJogoNome(linha.jogo().getNome());
+            item.setImagem(linha.jogo().imagemPrincipal());
+
+            pedidoItemRepository.persist(item);
+            items.add(item);
+        }
+
+        pedido.setItems(items);
+        pedido.setSubtotal(calculo.subtotal());
+        pedido.setDesconto(calculo.desconto());
+        pedido.setFrete(calculo.frete());
+        pedido.setTaxas(calculo.taxas());
+        pedido.setValorTotal(calculo.valorTotal());
+
+        return pedido;
+    }
+
+    /**
+     * Única regra de cálculo do checkout (cupom, preço, subtotal, desconto, frete, taxas e
+     * total). Usada pelo POST /me/pedidos, pela prévia e pela validação de cupom. Só lê.
+     */
+    @Override
+    public CalculoPedido calcular(Usuario usuario, List<PedidoItemRequestDTO> itens, String cupomCodigo) {
+        validarItens(itens);
+
+        CupomDesconto cupom = resolverCupom(usuario, cupomCodigo);
+
+        List<CalculoPedido.Linha> linhas = new ArrayList<>();
         BigDecimal subtotal = BigDecimal.ZERO;
 
-        for (PedidoItemRequestDTO itemDto : dto.items()) {
+        for (PedidoItemRequestDTO itemDto : itens) {
             JogoXadrez jogo = jogoXadrezRepository.findById(itemDto.jogoId());
 
             if (jogo == null) {
@@ -150,40 +191,82 @@ public class PedidoServiceImpl implements PedidoService {
             }
 
             BigDecimal precoUnitario = MoneyUtil.scale(BigDecimal.valueOf(jogo.getPreco()));
+            BigDecimal totalItem = precoUnitario.multiply(BigDecimal.valueOf(itemDto.quantidade()));
+            linhas.add(new CalculoPedido.Linha(jogo, itemDto.quantidade(), precoUnitario, MoneyUtil.scale(totalItem)));
 
-            PedidoItem item = new PedidoItem();
-            item.setPedido(pedido);
-            item.setJogo(jogo);
-            item.setQuantidade(itemDto.quantidade());
-            item.setPrecoUnitario(precoUnitario);
-            // Retrato do conjunto no momento da compra (não muda se o admin trocar depois).
-            item.setJogoNome(jogo.getNome());
-            item.setImagem(jogo.imagemPrincipal());
-
-            pedidoItemRepository.persist(item);
-            items.add(item);
-
-            subtotal = subtotal.add(precoUnitario.multiply(BigDecimal.valueOf(item.getQuantidade())));
+            subtotal = subtotal.add(totalItem);
         }
 
-        pedido.setItems(items);
-        pedido.setSubtotal(MoneyUtil.scale(subtotal));
-
         BigDecimal desconto = cupom == null ? MoneyUtil.scale(BigDecimal.ZERO) : cupom.calcularDesconto(subtotal);
-        pedido.setDesconto(desconto);
 
-        BigDecimal frete = MoneyUtil.scale(BigDecimal.valueOf(20));
+        BigDecimal frete = MoneyUtil.scale(FRETE_PADRAO);
         if (cupom != null && cupom.getTipo() == TipoCupomDesconto.FRETEGRATIS) {
             frete = MoneyUtil.scale(BigDecimal.ZERO);
         }
 
-        BigDecimal taxas = MoneyUtil.scale(subtotal.multiply(new BigDecimal("0.05")));
+        BigDecimal taxas = MoneyUtil.scale(subtotal.multiply(TAXA));
 
-        pedido.setFrete(frete);
-        pedido.setTaxas(taxas);
-        pedido.setValorTotal(MoneyUtil.scale(subtotal.subtract(desconto).add(frete).add(taxas)));
+        return new CalculoPedido(
+                List.copyOf(linhas),
+                cupom,
+                MoneyUtil.scale(subtotal),
+                desconto,
+                frete,
+                taxas,
+                MoneyUtil.scale(subtotal.subtract(desconto).add(frete).add(taxas)));
+    }
 
-        return pedido;
+    @Override
+    @Transactional
+    public PedidoPreviaResponseDTO previa(Usuario usuario, MePedidoRequestDTO dto) {
+        CalculoPedido calculo = calcular(usuario, dto.items(), dto.cupomCodigo());
+
+        if (dto.enderecoId() != null) {
+            // Mesmos erros do pedido real: 404 inexistente, 400 de outro usuário.
+            resolverEndereco(usuario, dto.enderecoId());
+        }
+
+        List<String> pendencias = new ArrayList<>();
+        if (!usuario.isCadastroCompleto() && !usuario.dadosPessoaisCompletos()) {
+            pendencias.add(PENDENCIA_CADASTRO);
+        }
+        if (dto.enderecoId() == null) {
+            boolean temEndereco = enderecoRepository.findByUsuarioId(usuario.getId()).firstResult() != null;
+            pendencias.add(temEndereco ? PENDENCIA_ESCOLHER_ENDERECO : PENDENCIA_CADASTRAR_ENDERECO);
+        }
+        pendencias.addAll(estoqueService.pendencias(calculo));
+
+        return CheckoutMapper.toPreviaDTO(calculo, usuario.isCadastroCompleto(), pendencias);
+    }
+
+    @Override
+    @Transactional
+    public CupomValidacaoResponseDTO validarCupom(Usuario usuario, CupomValidacaoRequestDTO dto) {
+        return CheckoutMapper.toCupomValidacaoDTO(calcular(usuario, dto.items(), dto.codigo()));
+    }
+
+    /** Sem código: sem cupom. Código desconhecido: 404. Cupom que não vale: 400 com o motivo. */
+    private CupomDesconto resolverCupom(Usuario usuario, String cupomCodigo) {
+        if (cupomCodigo == null || cupomCodigo.isBlank()) {
+            return null;
+        }
+        CupomDesconto cupom = cupomRepository.find("codigo", cupomCodigo).firstResult();
+        if (cupom == null) {
+            throw new NotFoundException("Cupom não encontrado.");
+        }
+        validarCupom(cupom, usuario);
+        return cupom;
+    }
+
+    private Endereco resolverEndereco(Usuario usuario, Long enderecoId) {
+        Endereco endereco = enderecoRepository.findById(enderecoId);
+        if (endereco == null) {
+            throw new NotFoundException("Endereço não encontrado");
+        }
+        if (!endereco.getUsuario().getId().equals(usuario.getId())) {
+            throw new BadRequestException("Endereço não pertence a este usuário");
+        }
+        return endereco;
     }
 
     @Override
@@ -196,6 +279,7 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         if (PedidoStatus.AGUARDANDO_PAGAMENTO.equals(pedido.getStatus())) {
+            estoqueService.devolver(pedido);
             pedido.setStatus(PedidoStatus.CANCELADO);
             return pedido;
         }

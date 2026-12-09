@@ -11,13 +11,17 @@ import static org.mockito.Mockito.mock;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoMapper;
+import br.unitins.tp1.xadrez.e.comerce.model.Cidade;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.model.Endereco;
+import br.unitins.tp1.xadrez.e.comerce.model.Estado;
 import br.unitins.tp1.xadrez.e.comerce.model.Imagem;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
 import br.unitins.tp1.xadrez.e.comerce.model.Tabuleiro;
@@ -27,6 +31,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.JogoXadrezRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoItemRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
@@ -58,6 +63,44 @@ class PedidoServiceImplTest {
 
     @InjectMock
     CupomDescontoRepository cupomRepository;
+
+    // O endereço passou a ser obrigatório no pedido real; o estoque tem testes próprios
+    // com banco (CheckoutResourceTest), aqui ele só é isolado.
+    @InjectMock
+    EnderecoRepository enderecoRepository;
+
+    @InjectMock
+    EstoqueService estoqueService;
+
+    private static final Long ENDERECO_ID = 10L;
+
+    @BeforeEach
+    void enderecoDoCliente() {
+        when(enderecoRepository.findById(ENDERECO_ID)).thenAnswer(inv -> enderecoDe(usuarioDono));
+    }
+
+    // Dono do endereço 10 em cada teste (1 por padrão; o teste do "outro usuário" troca para 2).
+    private Long usuarioDono = 1L;
+
+    private static Endereco enderecoDe(Long usuarioId) {
+        Usuario dono = new Usuario();
+        dono.setId(usuarioId);
+        Estado estado = new Estado();
+        estado.setUf("TO");
+        estado.setNome("Tocantins");
+        Cidade cidade = new Cidade();
+        cidade.setNome("Palmas");
+        cidade.setEstado(estado);
+        Endereco endereco = new Endereco();
+        endereco.setId(ENDERECO_ID);
+        endereco.setUsuario(dono);
+        endereco.setRua("Rua 1");
+        endereco.setNumero("10");
+        endereco.setBairro("Centro");
+        endereco.setCep("77000000");
+        endereco.setCidade(cidade);
+        return endereco;
+    }
 
     @Test
     void shouldRejectPedidoWhenCadastroIsIncomplete() {
@@ -100,7 +143,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
             List.of(new PedidoItemRequestDTO(1L, 2)),
-                null,
+                ENDERECO_ID,
                 null);
 
         Pedido pedido = pedidoService.create(dto);
@@ -130,7 +173,7 @@ class PedidoServiceImplTest {
 
         Pedido pedido = pedidoService.create(new PedidoRequestDTO(1L, List.of(
                 new PedidoItemRequestDTO(1L, 1), new PedidoItemRequestDTO(2L, 1), new PedidoItemRequestDTO(3L, 1)),
-                null, null));
+                ENDERECO_ID, null));
 
         List<PedidoItem> itens = pedido.getItems();
         assertEquals(11L, itens.get(0).getImagem().getId());
@@ -202,7 +245,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
-                null,
+                ENDERECO_ID,
                 "CUPOM_FIXO");
 
         Pedido pedido = pedidoService.create(dto);
@@ -233,7 +276,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
-                null,
+                ENDERECO_ID,
                 "CUPOM_POR_USUARIO");
 
         BadRequestException exception = assertThrows(BadRequestException.class, () -> pedidoService.create(dto));
@@ -254,6 +297,7 @@ class PedidoServiceImplTest {
         cupom.setPorUsuario(true);
 
         when(usuarioRepository.findById(2L)).thenReturn(outroUsuario);
+        usuarioDono = 2L;
         when(jogoXadrezRepository.findById(1L)).thenReturn(jogo);
 
         @SuppressWarnings("unchecked")
@@ -265,7 +309,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 2L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
-                null,
+                ENDERECO_ID,
                 "CUPOM_POR_USUARIO");
 
         Pedido pedido = pedidoService.create(dto);
@@ -295,7 +339,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 2)),
-                null,
+                ENDERECO_ID,
                 "CUPOM_PERCENT");
 
         Pedido pedido = pedidoService.create(dto);
@@ -325,7 +369,7 @@ class PedidoServiceImplTest {
         PedidoRequestDTO dto = new PedidoRequestDTO(
                 1L,
                 List.of(new PedidoItemRequestDTO(1L, 1)),
-                null,
+                ENDERECO_ID,
                 "CUPOM_FRETE");
 
         Pedido pedido = pedidoService.create(dto);

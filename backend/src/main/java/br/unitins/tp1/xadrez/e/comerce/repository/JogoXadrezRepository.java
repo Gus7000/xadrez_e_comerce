@@ -51,4 +51,27 @@ public class JogoXadrezRepository implements PanacheRepository<JogoXadrez> {
     public long contar(String q) {
         return Busca.vazia(q) ? count() : count(FROM_CONTAGEM + FILTRO_ADMIN, Busca.like(q));
     }
+
+    /**
+     * Baixa atômica: só subtrai se houver unidades suficientes. Duas compras simultâneas
+     * disputam a mesma linha e o banco garante que o estoque nunca fica negativo.
+     * Retorna 1 se baixou, 0 se não havia estoque.
+     */
+    public int baixarEstoque(Long jogoId, int quantidade) {
+        return update("estoqueDisponivel = estoqueDisponivel - ?1 where id = ?2 and estoqueDisponivel >= ?1",
+                quantidade, jogoId);
+    }
+
+    /** Devolve unidades ao estoque (cancelamento/estorno antes do envio). */
+    public int devolverEstoque(Long jogoId, int quantidade) {
+        return update("estoqueDisponivel = estoqueDisponivel + ?1 where id = ?2", quantidade, jogoId);
+    }
+
+    /** Estoque atual lido do banco (ignora a cópia em memória da sessão). */
+    public Integer estoqueAtual(Long jogoId) {
+        return getEntityManager()
+                .createQuery("select j.estoqueDisponivel from JogoXadrez j where j.id = ?1", Integer.class)
+                .setParameter(1, jogoId)
+                .getResultStream().findFirst().orElse(null);
+    }
 }

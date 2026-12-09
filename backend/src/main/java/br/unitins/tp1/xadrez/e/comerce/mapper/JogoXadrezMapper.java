@@ -87,7 +87,8 @@ public class JogoXadrezMapper {
             tabuleiroDTO,
             relogioDTO,
             ImagemMapper.url(jogoXadrez.imagemPrincipal()),
-            ImagemMapper.galeria(jogoXadrez)
+            ImagemMapper.galeria(jogoXadrez),
+            Math.max(0, jogoXadrez.getEstoqueDisponivel())
         );
     }
 }

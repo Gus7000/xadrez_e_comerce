@@ -127,4 +127,11 @@ public class Usuario extends DefaultEntity {
     public void setFoto(Imagem foto) {
         this.foto = foto;
     }
+
+    /** Nome, CPF e telefone preenchidos (a outra metade do cadastro completo é ter endereço). */
+    public boolean dadosPessoaisCompletos() {
+        return nome != null && !nome.isBlank()
+                && cpf != null && !cpf.isBlank()
+                && telefone != null && !telefone.isBlank();
+    }
 }
