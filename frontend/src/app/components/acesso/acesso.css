@@ -193,11 +193,6 @@
   margin: 0;
 }
 
-.entrar.mat-mdc-unelevated-button {
-  --mat-button-filled-container-color: var(--gb-brass);
-  --mat-button-filled-label-text-color: #3e2e00;
-}
-
 @media (max-width: 760px) {
   .selecao {
     grid-template-columns: 1fr;

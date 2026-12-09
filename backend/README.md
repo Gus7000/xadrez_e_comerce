@@ -38,6 +38,13 @@ de redefinição mantém o template padrão do Keycloak e usa mensagens em portu
 no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de redirecionamento
 exibida pelo provedor. Não armazene client secrets no repositório.
 
+> **Depois de importar o `realm-export.json`, regenere o secret do client `backend-api`.**
+> O export guarda o secret mascarado (`**********`), então o valor antigo não vale no realm importado.
+> No console do Keycloak: Clients → `backend-api` → Credentials → *Regenerate*, e copie o novo valor
+> para `KEYCLOAK_API_SECRET` no `backend/.env` (nunca no repositório). Reinicie o backend.
+> Sem isso o login funciona, mas o backend não consegue usar a API admin do Keycloak e
+> `PUT /me/perfil` responde **502** ("Não foi possível atualizar seu perfil agora").
+
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
 
 ## Running the application in dev mode

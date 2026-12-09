@@ -1,0 +1,146 @@
+<section class="gb-conteudo pagina">
+  <gb-migalhas [itens]="[{ rotulo: 'Carrinho', link: '/carrinho' }, { rotulo: 'Finalizar compra' }]" />
+  <gb-titulo-secao nivel="h1" tamanho="h1" rotulo="Checkout">Finalizar <em>compra</em></gb-titulo-secao>
+
+  <div class="grade">
+    <div class="passos">
+      <!-- I. Entrega -->
+      <section class="passo" aria-labelledby="passo-entrega">
+        <h2 id="passo-entrega"><span class="gb-numero">I</span> Entrega</h2>
+
+        @if (perfilIncompleto()) {
+          <div class="bloco destaque" id="seus-dados">
+            <p class="gb-rotulo">Seus dados</p>
+            <p class="gb-pequeno">Para emitir o pedido, a loja precisa do seu nome, CPF e telefone.</p>
+            <app-form-perfil [perfil]="perfil()" rotuloSalvar="Salvar e continuar" (salvo)="aoSalvarPerfil()" />
+          </div>
+        }
+
+        @if (erroEnderecos()) {
+          <gb-aviso tipo="erro" titulo="Não foi possível carregar seus endereços.">
+            <button gbBotao variante="texto" tamanho="p" type="button" (click)="carregarEnderecos()">Tentar de novo</button>
+          </gb-aviso>
+        } @else if (enderecos() === null) {
+          <div role="status" aria-label="Carregando endereços" class="bloco"><gb-esqueleto altura="4em" /><gb-esqueleto altura="4em" /></div>
+        } @else {
+          @if (enderecos()!.length) {
+            <mat-radio-group class="enderecos" aria-label="Endereço de entrega" [value]="enderecoId()" (change)="enderecoId.set($event.value)">
+              @for (e of enderecos(); track e.id) {
+                <mat-radio-button [value]="e.id" class="endereco" [class.ativo]="enderecoId() === e.id">
+                  <span class="endereco-texto">
+                    <strong>{{ e.rua }}, {{ e.numero }}</strong>
+                    <span class="gb-pequeno">{{ e.bairro }} · {{ e.cidade }} - {{ e.estado?.uf }} · CEP {{ e.cep }}</span>
+                    @if (e.complemento) { <span class="gb-pequeno">{{ e.complemento }}</span> }
+                  </span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+          }
+          @if (!enderecos()!.length || novoEndereco()) {
+            <div class="bloco destaque">
+              <p class="gb-rotulo">{{ enderecos()!.length ? 'Novo endereço' : 'Cadastre o endereço de entrega' }}</p>
+              <app-form-endereco rotuloSalvar="Usar este endereço" [cancelavel]="enderecos()!.length > 0"
+                                 (salvo)="aoSalvarEndereco($event)" (cancelado)="novoEndereco.set(false)" />
+            </div>
+          } @else {
+            <button gbBotao variante="texto" tamanho="p" type="button" (click)="novoEndereco.set(true)"><mat-icon>add</mat-icon> Outro endereço</button>
+          }
+        }
+      </section>
+
+      <!-- II. Revisão -->
+      <section class="passo" aria-labelledby="passo-revisao">
+        <h2 id="passo-revisao"><span class="gb-numero">II</span> Revisão</h2>
+
+        @if (previa.previa(); as p) {
+          <ul class="itens" aria-label="Itens do pedido">
+            @for (item of p.items; track item.jogoId) {
+              <li class="item">
+                <span class="foto">
+                  @if (item.imagemUrl | imagemUrl; as url) { <img [src]="url" alt="" loading="lazy"> } @else { <app-logo variant="icone" /> }
+                </span>
+                <span class="dados">
+                  <a class="nome" [routerLink]="['/catalogo', item.jogoId]">{{ item.jogoNome }}</a>
+                  <span class="gb-pequeno"><gb-preco [valor]="item.precoUnitario" /> cada · total <gb-preco [valor]="item.totalItem" /></span>
+                </span>
+                <span class="qtd" role="group" [attr.aria-label]="'Quantidade de ' + item.jogoNome">
+                  <button gbBotao variante="secundario" somenteIcone tamanho="p" type="button" [disabled]="enviando()"
+                          [attr.aria-label]="item.quantidade === 1 ? 'Remover ' + item.jogoNome : 'Diminuir'"
+                          (click)="alterarQuantidade(item.jogoId, carrinho.quantidadeDe(item.jogoId) - 1, item.estoqueDisponivel)">
+                    <mat-icon>{{ carrinho.quantidadeDe(item.jogoId) === 1 ? 'delete_outline' : 'remove' }}</mat-icon>
+                  </button>
+                  <output aria-live="polite">{{ carrinho.quantidadeDe(item.jogoId) }}</output>
+                  <button gbBotao variante="secundario" somenteIcone tamanho="p" type="button" aria-label="Aumentar"
+                          [disabled]="enviando() || carrinho.quantidadeDe(item.jogoId) >= item.estoqueDisponivel"
+                          (click)="alterarQuantidade(item.jogoId, carrinho.quantidadeDe(item.jogoId) + 1, item.estoqueDisponivel)">
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else if (previa.erro(); as e) {
+          <gb-aviso tipo="erro" titulo="Não foi possível calcular o pedido.">{{ mensagemPrevia(e) }}</gb-aviso>
+        } @else {
+          <div role="status" aria-label="Calculando o pedido" class="bloco"><gb-esqueleto altura="5em" /><gb-esqueleto altura="5em" /></div>
+        }
+
+        <form class="cupom" (submit)="aplicarCupom($event)">
+          @if (cupomCodigo(); as c) {
+            <p class="cupom-aplicado">
+              <mat-icon aria-hidden="true">local_offer</mat-icon>
+              Cupom <strong>{{ c }}</strong> aplicado
+              @if (previa.previa()?.cupom?.freteGratis) { (frete grátis) }
+              <button gbBotao variante="texto" tamanho="p" type="button" [disabled]="enviando()" (click)="removerCupom()">Remover</button>
+            </p>
+          } @else {
+            <label class="gb-campo-linha" [class.invalido]="erroCupom()">
+              <mat-icon aria-hidden="true">local_offer</mat-icon>
+              <span class="gb-sr-only">Código do cupom</span>
+              <input name="cupom" placeholder="Cupom de desconto" autocomplete="off" maxlength="100" [value]="cupomDigitado()"
+                     (input)="cupomDigitado.set($any($event.target).value)" [attr.aria-invalid]="!!erroCupom()" aria-describedby="erro-cupom">
+              <button gbBotao variante="texto" tamanho="p" type="submit" [carregando]="validandoCupom()">Aplicar</button>
+            </label>
+          }
+          <p id="erro-cupom" class="erro-cupom" role="alert">{{ erroCupom() ?? '' }}</p>
+        </form>
+      </section>
+
+      <!-- III. Pagamento -->
+      <section class="passo" aria-labelledby="passo-pagamento">
+        <h2 id="passo-pagamento"><span class="gb-numero">III</span> Pagamento</h2>
+        <app-form-pagamento (mudou)="pagamento.set($event)" />
+      </section>
+    </div>
+
+    <aside class="resumo" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Resumo</h2>
+      @if (previa.previa(); as p) {
+        <div class="valores" [class.atualizando]="previa.carregando()" [attr.aria-busy]="previa.carregando()">
+          <app-resumo-valores [valores]="p" />
+        </div>
+      } @else {
+        <div role="status" aria-label="Calculando valores"><gb-esqueleto altura="9em" /></div>
+      }
+
+      <div class="avisos" aria-live="polite">
+        @for (aviso of avisos(); track aviso.texto) {
+          <gb-aviso tipo="aviso">
+            {{ aviso.texto }}
+            @if (aviso.irParaDados) {
+              <button gbBotao variante="texto" tamanho="p" type="button" class="link-aviso" (click)="irParaDados()">Ir para seus dados</button>
+            }
+          </gb-aviso>
+        }
+        @if (erroFinal(); as e) { <gb-aviso tipo="erro" titulo="O pedido não foi criado.">{{ e }}</gb-aviso> }
+      </div>
+
+      <button gbBotao type="button" class="finalizar" [carregando]="enviando()" [disabled]="!podeFinalizar()" (click)="finalizar()"
+              aria-describedby="motivo-bloqueio">
+        Finalizar pedido
+      </button>
+      <p id="motivo-bloqueio" class="gb-pequeno motivo">{{ motivoBloqueio() ?? '' }}</p>
+      <a gbBotao variante="texto" tamanho="p" routerLink="/carrinho">Voltar ao carrinho</a>
+    </aside>
+  </div>
+</section>

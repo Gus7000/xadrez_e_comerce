@@ -1,0 +1,60 @@
+<header class="barra">
+  <div class="esquerda">
+    <button #botaoMenu gbBotao variante="texto" somenteIcone type="button" class="so-compacto"
+            aria-label="Abrir menu" aria-controls="gb-menu" [attr.aria-expanded]="menuAberto()" (click)="alternarMenu()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <nav class="secoes so-largo" aria-label="Seções da loja">
+      @for (s of secoes; track s.rotulo) {
+        <a [routerLink]="s.link" [queryParams]="s.params" routerLinkActive="ativa" [routerLinkActiveOptions]="ativoExato"
+           ariaCurrentWhenActive="page"><span class="nome">{{ s.rotulo }}</span><span class="desc">{{ s.descricao }}</span></a>
+      }
+    </nav>
+  </div>
+
+  <!-- Nome em texto oculto (não aria-label): o nome acessível começa pelo que se vê, "Gambito" (WCAG 2.5.3). -->
+  <a class="marca" routerLink="/catalogo">
+    <app-logo aria-hidden="true" /><span class="gb-sr-only">Gambito Store, ir para a coleção</span>
+  </a>
+
+  <div class="direita">
+    <button #botaoBusca gbBotao variante="texto" somenteIcone type="button" class="so-largo"
+            aria-label="Buscar" aria-controls="gb-busca" [attr.aria-expanded]="buscaAberta()" (click)="alternarBusca()">
+      <mat-icon>search</mat-icon>
+    </button>
+    <a gbBotao variante="texto" somenteIcone routerLink="/conta/desejos" class="so-largo" aria-label="Favoritos">
+      <mat-icon>favorite_border</mat-icon>
+    </a>
+    @if (logado()) {
+      <a routerLink="/conta" class="conta so-largo" aria-label="Minha conta">
+        <gb-avatar [fotoUrl]="me.fotoUrl()" [tamanho]="32" />
+      </a>
+    } @else {
+      <button gbBotao variante="texto" tamanho="p" type="button" class="so-largo" (click)="entrar()">Entrar</button>
+    }
+    <a gbBotao variante="texto" somenteIcone routerLink="/carrinho" class="carrinho" [attr.aria-label]="rotuloCarrinho()">
+      <mat-icon>shopping_bag</mat-icon>
+      @if (unidades() > 0) { <span class="contador" aria-hidden="true">{{ unidades() > 99 ? '99+' : unidades() }}</span> }
+    </a>
+  </div>
+</header>
+
+<span class="gb-sr-only" aria-live="polite">{{ anuncio() }}</span>
+
+@if (buscaAberta()) {
+  <form id="gb-busca" class="busca" role="search" (submit)="buscar($event, campo.value)" (keydown.escape)="fecharBusca()"
+        animate.enter="busca-entra" animate.leave="busca-sai">
+    <label class="gb-campo-linha gb-conteudo-busca">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <span class="gb-sr-only">Buscar na coleção</span>
+      <input #campoBusca #campo type="search" name="q" placeholder="Buscar na coleção" autocomplete="off">
+      <button gbBotao variante="texto" tamanho="p" type="submit">Buscar</button>
+    </label>
+  </form>
+}
+
+@if (menuAberto()) {
+  <gb-menu-mobile id="gb-menu" [logado]="logado()" [fotoUrl]="me.fotoUrl()" [rotuloCarrinho]="rotuloCarrinho()"
+                  (fechar)="fecharMenu()" (entrar)="entrar()" (buscar)="buscar($event.evento, $event.termo)"
+                  animate.enter="menu-entra" animate.leave="menu-sai" />
+}

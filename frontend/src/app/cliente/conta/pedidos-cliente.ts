@@ -1,76 +1,130 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
-import { Pedido } from '../../models/admin.model';
+import { mensagemLoja } from '../../core/erro-loja';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
+import { Pedido } from '../../models/admin.model';
 import { MePedidoService } from '../../services/me-pedido.service';
+import { Logo } from '../../shared/logo/logo';
+import { Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao } from '../../shared/ui';
+import { STATUS_PEDIDO_CLIENTE, podeCancelar, rotuloStatusPedido } from '../pedido-status';
 
+/** Pedidos do cliente. Valores e status exatamente como a API devolve; cancelar usa /cancelar. */
 @Component({
   selector: 'app-pedidos-cliente',
-  standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, ImagemUrlPipe],
+  imports: [DatePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="pagina">
-      <a class="voltar" routerLink="/conta"><mat-icon>arrow_back</mat-icon> Minha conta</a>
-      <header><span class="eyebrow">Área do cliente</span><h1>Meus pedidos</h1></header>
-      @if (carregando()) {
-        <div class="estado"><mat-spinner diameter="38" /><span>Carregando pedidos...</span></div>
-      } @else if (erro()) {
-        <div class="estado erro" role="alert"><mat-icon>cloud_off</mat-icon><strong>Não foi possível carregar seus pedidos.</strong><button mat-stroked-button type="button" (click)="carregar()">Tentar novamente</button></div>
-      } @else if (!pedidos().length) {
-        <div class="estado"><mat-icon>receipt_long</mat-icon><strong>Você ainda não fez nenhum pedido.</strong><a mat-flat-button routerLink="/catalogo">Ver catálogo</a></div>
-      } @else {
-        <div class="lista">
-          @for (pedido of pedidos(); track pedido.id) {
-            <article class="pedido">
-              <header>
-                <div><span>Pedido</span><strong>#{{ pedido.id }}</strong></div>
-                <div><span>Data</span><strong>{{ pedido.dataCadastro | date:'dd/MM/yyyy' }}</strong></div>
-                <div><span>Status</span><strong>{{ pedido.status.replace('_',' ') }}</strong></div>
-                <strong class="total">{{ pedido.valorTotal | currency:'BRL' }}</strong>
-              </header>
+    <gb-migalhas [itens]="[{ rotulo: 'Minha conta', link: '/conta' }, { rotulo: 'Pedidos' }]" />
+    <gb-titulo-secao nivel="h1" tamanho="h2" rotulo="Sua conta">Pedidos</gb-titulo-secao>
+
+    @if (carregando()) {
+      <div class="lista" role="status" aria-label="Carregando pedidos">
+        @for (i of [1, 2]; track i) { <gb-esqueleto altura="160px" /> }
+      </div>
+    } @else if (erro()) {
+      <gb-estado tipo="erro" icone="cloud_off" titulo="Não foi possível carregar seus pedidos." texto="Tente de novo em instantes.">
+        <button gbBotao type="button" (click)="carregar()">Tentar de novo</button>
+      </gb-estado>
+    } @else if (!pedidos().length) {
+      <gb-estado icone="receipt_long" titulo="Você ainda não fez nenhum pedido." texto="Quando fizer, ele aparece aqui com o status de cada etapa.">
+        <a gbBotao routerLink="/catalogo">Ver a coleção</a>
+      </gb-estado>
+    } @else {
+      <div class="lista">
+        @for (pedido of pedidos(); track pedido.id) {
+          <article class="pedido" [attr.aria-labelledby]="'pedido-' + pedido.id">
+            <header>
+              <div><span class="gb-pequeno">Pedido</span><strong [id]="'pedido-' + pedido.id">nº {{ pedido.id }}</strong></div>
+              <div><span class="gb-pequeno">Data</span><strong>{{ pedido.dataCadastro | date: 'dd/MM/yyyy' }}</strong></div>
+              <div>
+                <span class="gb-pequeno">Status</span>
+                <gb-tag [variante]="pedido.status === 'CANCELADO' || pedido.status === 'ESTORNADO' ? 'neutra' : 'acento'">
+                  {{ rotulo(pedido.status) }}
+                </gb-tag>
+              </div>
+              <div class="total"><span class="gb-pequeno">Total</span><gb-preco [valor]="pedido.valorTotal" /></div>
+              <a gbBotao variante="texto" tamanho="p" class="detalhes" [routerLink]="['/conta/pedidos', pedido.id]"
+                 [attr.aria-label]="'Ver detalhes do pedido nº ' + pedido.id">Ver detalhes <mat-icon>arrow_forward</mat-icon></a>
+            </header>
+
+            <ul class="itens">
               @for (item of pedido.items; track item.id) {
-                <div class="item">
-                  @if (item.imagemUrl | imagemUrl; as imagem) {
-                    <img [src]="imagem" [alt]="item.jogoNome">
+                <li class="item">
+                  <span class="foto">
+                    @if (item.imagemUrl | imagemUrl; as imagem) { <img [src]="imagem" alt="" loading="lazy"> } @else { <app-logo variant="icone" /> }
+                  </span>
+                  <span class="nome">
+                    <a [routerLink]="['/catalogo', item.jogoId]">{{ item.jogoNome }}</a>
+                    <small>{{ item.quantidade }} × <gb-preco [valor]="item.precoUnitario" /></small>
+                  </span>
+                  <gb-preco [valor]="item.totalItem" />
+                </li>
+              }
+            </ul>
+
+            <footer>
+              <dl class="valores">
+                <div><dt>Subtotal</dt><dd><gb-preco [valor]="pedido.subtotal" /></dd></div>
+                @if (pedido.desconto) { <div><dt>Desconto</dt><dd>− <gb-preco [valor]="pedido.desconto" /></dd></div> }
+                <div><dt>Frete</dt><dd><gb-preco [valor]="pedido.frete" /></dd></div>
+                <div><dt>Taxas</dt><dd><gb-preco [valor]="pedido.taxas" /></dd></div>
+              </dl>
+              @if (podeCancelar(pedido.status)) {
+                <div class="cancelar">
+                  @if (confirmando() === pedido.id) {
+                    <p role="status">Cancelar o pedido nº {{ pedido.id }}?{{ pedido.status === 'PAGO' ? ' O pagamento será estornado.' : '' }}</p>
+                    <button gbBotao variante="secundario" tamanho="p" type="button" [carregando]="cancelando() === pedido.id" (click)="cancelar(pedido)">Sim, cancelar</button>
+                    <button gbBotao variante="texto" tamanho="p" type="button" [disabled]="cancelando() === pedido.id" (click)="confirmando.set(null)">Manter pedido</button>
                   } @else {
-                    <div class="sem-imagem"><mat-icon>chess</mat-icon></div>
+                    <button gbBotao variante="texto" tamanho="p" type="button" (click)="pedirConfirmacao(pedido.id)">Cancelar pedido</button>
                   }
-                  <span><strong>{{ item.quantidade }}× {{ item.jogoNome }}</strong><small>{{ item.precoUnitario | currency:'BRL' }} cada</small></span>
-                  <strong>{{ item.totalItem | currency:'BRL' }}</strong>
                 </div>
               }
-            </article>
-          }
-        </div>
-      }
-    </section>
+            </footer>
+            @if (retorno()?.id === pedido.id) {
+              <gb-aviso [tipo]="retorno()!.tipo">{{ retorno()!.texto }}</gb-aviso>
+            }
+          </article>
+        }
+      </div>
+    }
   `,
   styles: `
-    .pagina { max-width: 1080px; margin: 0 auto; padding: 32px 40px 72px; }
-    .voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--gb-ink-2); text-decoration: none; margin-bottom: 24px; }
-    .eyebrow { color: var(--gb-brass); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 6px 0 24px; font-family: var(--gb-serif); font-size: 42px; font-weight: 500; }
-    .lista { display: grid; gap: 16px; }
-    .pedido { border: 1px solid var(--gb-line); background: var(--gb-surface); }
-    .pedido > header { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; background: var(--gb-surface-low); border-bottom: 1px solid var(--gb-line); }
-    .pedido > header div span, .pedido > header div strong { display: block; }
-    .pedido > header div span { color: var(--gb-muted); font-size: 11px; text-transform: uppercase; }
-    .total { font-family: var(--gb-serif); font-size: 21px; }
-    .item { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--gb-line); }
-    .item:last-child { border-bottom: 0; }
-    .item img, .sem-imagem { width: 72px; height: 72px; object-fit: cover; background: var(--gb-surface-high); }
-    .sem-imagem { display: grid; place-items: center; color: var(--gb-brass); }
-    .item span { display: grid; gap: 4px; }
-    .item small { color: var(--gb-muted); }
-    .estado { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-    .estado mat-icon { color: var(--gb-brass); }
-    .erro mat-icon { color: var(--gb-danger); }
-    @media (max-width: 700px) { .pagina { padding: 24px 16px 48px; } .pedido > header { grid-template-columns: repeat(2, 1fr); } .total { grid-column: span 2; } .item { grid-template-columns: 56px 1fr auto; } .item img, .sem-imagem { width: 56px; height: 56px; } }
+    :host { display: grid; gap: var(--gb-esp-5); }
+    .lista { display: grid; gap: var(--gb-esp-5); }
+    .pedido { display: grid; gap: var(--gb-esp-4); padding: var(--gb-esp-5); background: var(--gb-cor-superficie); border-radius: var(--gb-raio-2); }
+    .pedido > header { display: grid; grid-template-columns: repeat(3, auto) 1fr auto; gap: var(--gb-esp-4) var(--gb-esp-7); align-items: end;
+      padding-bottom: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
+    .pedido > header div { display: grid; gap: var(--gb-esp-1); justify-items: start; }
+    .pedido > header strong { font-weight: 600; }
+    .total { justify-items: end !important; }
+    .detalhes { align-self: center; }
+    .total gb-preco { font-size: var(--gb-fs-h4); }
+    .itens { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gb-esp-3); }
+    .item { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--gb-esp-4); align-items: center; }
+    .foto { display: grid; place-items: center; width: 56px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--gb-raio-1);
+      background: var(--gb-cor-superficie-2); color: var(--gb-cor-acento); font-size: 28px; }
+    .foto img { width: 100%; height: 100%; object-fit: cover; }
+    .nome { display: grid; gap: 2px; min-width: 0; }
+    .nome a { color: var(--gb-cor-texto); text-decoration: none; font: 400 var(--gb-fs-corpo-g) / 1.3 var(--gb-fonte-serifa); }
+    .nome a:hover { color: var(--gb-cor-acento); }
+    .nome small { color: var(--gb-cor-texto-3); }
+    footer { display: flex; justify-content: space-between; align-items: end; gap: var(--gb-esp-5); flex-wrap: wrap;
+      padding-top: var(--gb-esp-4); border-top: 1px solid var(--gb-cor-linha); }
+    .valores { display: flex; flex-wrap: wrap; gap: var(--gb-esp-2) var(--gb-esp-6); margin: 0; font-size: var(--gb-fs-pequeno); }
+    .valores div { display: grid; gap: 2px; }
+    dt { color: var(--gb-cor-texto-3); }
+    dd { margin: 0; }
+    .cancelar { display: flex; align-items: center; gap: var(--gb-esp-2); flex-wrap: wrap; }
+    .cancelar p { margin: 0 var(--gb-esp-2) 0 0; color: var(--gb-cor-texto-2); }
+    @media (max-width: 700px) {
+      .pedido { padding: var(--gb-esp-4); }
+      .pedido > header { grid-template-columns: 1fr 1fr; }
+      .total { justify-items: start !important; }
+    }
   `,
 })
 export class PedidosCliente {
@@ -78,15 +132,46 @@ export class PedidosCliente {
   readonly pedidos = signal<Pedido[]>([]);
   readonly carregando = signal(true);
   readonly erro = signal<HttpErrorResponse | null>(null);
+  readonly confirmando = signal<number | null>(null);
+  readonly cancelando = signal<number | null>(null);
+  readonly retorno = signal<{ id: number; tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
 
-  constructor() { this.carregar(); }
+  protected readonly rotulo = rotuloStatusPedido;
+  protected readonly podeCancelar = podeCancelar;
+  protected readonly status = STATUS_PEDIDO_CLIENTE;
 
-  carregar(): void {
-    this.carregando.set(true);
+  constructor() {
+    this.carregar();
+  }
+
+  carregar(silencioso = false): void {
+    if (!silencioso) this.carregando.set(true);
     this.erro.set(null);
     this.service.findTodos().subscribe({
       next: (pedidos) => { this.pedidos.set(pedidos); this.carregando.set(false); },
       error: (erro: HttpErrorResponse) => { this.erro.set(erro); this.carregando.set(false); },
+    });
+  }
+
+  pedirConfirmacao(id: number): void {
+    this.retorno.set(null);
+    this.confirmando.set(id);
+  }
+
+  cancelar(pedido: Pedido): void {
+    this.cancelando.set(pedido.id);
+    this.service.cancelar(pedido.id).subscribe({
+      next: () => {
+        this.cancelando.set(null);
+        this.confirmando.set(null);
+        this.retorno.set({ id: pedido.id, tipo: 'sucesso', texto: `Pedido nº ${pedido.id} cancelado.` });
+        this.carregar(true); // status novo vem da API (CANCELADO ou ESTORNADO)
+      },
+      error: (e: HttpErrorResponse) => {
+        this.cancelando.set(null);
+        this.confirmando.set(null);
+        this.retorno.set({ id: pedido.id, tipo: 'erro', texto: mensagemLoja(e, 'Não foi possível cancelar este pedido agora.') ?? 'Não foi possível cancelar este pedido agora.' });
+      },
     });
   }
 }

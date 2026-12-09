@@ -1,0 +1,19 @@
+.marca { display: flex; color: var(--gb-cor-acento); font-size: 22px; text-decoration: none; padding: 4px; }
+:host { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; overflow-y: auto; background: var(--gb-cor-fundo); }
+.menu-topo { flex: none; height: var(--gb-topo); padding-inline: var(--gb-margem); display: grid; grid-template-columns: 48px 1fr 48px;
+  align-items: center; justify-items: center; border-bottom: 1px solid var(--gb-cor-linha); }
+.menu-corpo { display: grid; align-content: start; gap: var(--gb-esp-7); padding-block: var(--gb-esp-6) var(--gb-esp-8); }
+.menu-secoes, .menu-conta { list-style: none; margin: 0; padding: 0; }
+.menu-secoes li, .menu-conta { animation: subir var(--gb-dur-3) var(--gb-curva-saida) both; animation-delay: calc(120ms + var(--i, 0) * 60ms); }
+.menu-secoes a { display: flex; align-items: baseline; gap: var(--gb-esp-4); padding: var(--gb-esp-3) 0; color: var(--gb-cor-texto);
+  text-decoration: none; font: 400 var(--gb-fs-h1) / 1.1 var(--gb-fonte-serifa); }
+.menu-secoes .gb-numero { width: 2.5em; font-size: 14px; color: var(--gb-cor-acento); letter-spacing: .12em; }
+.menu-secoes a.ativa { color: var(--gb-cor-acento); }
+.menu-conta { display: grid; gap: var(--gb-esp-1); border-top: 1px solid var(--gb-cor-linha); padding-top: var(--gb-esp-5); }
+.menu-conta a { display: flex; align-items: center; gap: var(--gb-esp-3); min-height: 48px; color: var(--gb-cor-texto-2); text-decoration: none; }
+.menu-conta .mat-icon { width: 20px; height: 20px; font-size: 20px; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.armadilha { display: contents; }
+.menu-secoes .nome { display: grid; gap: 2px; }
+.menu-secoes small { font: 400 var(--gb-fs-pequeno) / 1.3 var(--gb-fonte-sans); color: var(--gb-cor-texto-3); }

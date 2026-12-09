@@ -15,6 +15,10 @@ export function mensagemErro(erro: HttpErrorResponse, padrao: string): string {
   if (erro.status === 500) {
     return erro.error?.detail ?? 'Erro interno (500). Pode ser um registro vinculado a outro.';
   }
+  // 422 (Bean Validation) e 400 antigos: primeiro erro de campo; texto puro também vale.
+  if (typeof erro.error === 'string' && erro.error.trim() && !erro.error.trim().startsWith('<')) {
+    return erro.error.trim();
+  }
   if (Array.isArray(erro.error?.errors) && erro.error.errors.length > 0) {
     return erro.error.errors[0]?.message ?? erro.error?.detail ?? padrao;
   }
@@ -28,7 +32,7 @@ export function aplicarErrosNoForm(form: FormGroup, erro: HttpErrorResponse): vo
     return;
   }
   for (const fieldError of erro.error.errors as { field?: string; message?: string }[]) {
-    const nome = fieldError.field?.split('.').at(-1) ?? '';
+    const nome = fieldError.field?.split('.').at(-1)?.replace(/\[\d+\]/g, '') ?? '';
     const control = form.get(nome);
     if (control && fieldError.message) {
       control.setErrors({ apiError: fieldError.message });

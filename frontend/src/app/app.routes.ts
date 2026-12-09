@@ -4,7 +4,9 @@ import { pecaResolver } from './resolvers/peca-resolver';
 import { AdminLayout } from './admin/layout/admin-layout';
 import { SecaoAbas } from './admin/shared/secao-abas';
 import { adminGuard } from './core/admin.guard';
+import { carrinhoComItensGuard } from './cliente/checkout/checkout.guard';
 import { clienteGuard } from './core/cliente.guard';
+import { devGuard } from './core/dev.guard';
 
 // Telas carregadas sob demanda (loadComponent) para manter o bundle inicial pequeno.
 export const routes: Routes = [
@@ -17,6 +19,13 @@ export const routes: Routes = [
       { path: 'acesso', loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso), title: 'Escolha de acesso | Gambito' },
       { path: 'catalogo', loadComponent: () => import('./cliente/catalogo/catalogo').then((m) => m.Catalogo), title: 'Catálogo | Gambito' },
       { path: 'catalogo/:id', loadComponent: () => import('./cliente/catalogo/conjunto-detalhe').then((m) => m.ConjuntoDetalhe), title: 'Conjunto | Gambito' },
+      // Carrinho no navegador (localStorage); não exige login.
+      { path: 'carrinho', loadComponent: () => import('./cliente/carrinho/carrinho').then((m) => m.Carrinho), title: 'Carrinho | Gambito' },
+      // Atribuição das fotos (licenças CC BY); link no rodapé.
+      { path: 'creditos', loadComponent: () => import('./cliente/creditos/creditos').then((m) => m.Creditos), title: 'Créditos das imagens | Gambito' },
+      // Visitante vai para o login e volta para cá (clienteGuard guarda a URL); carrinho vazio volta para /carrinho.
+      { path: 'checkout', canActivate: [clienteGuard, carrinhoComItensGuard],
+        loadComponent: () => import('./cliente/checkout/checkout').then((m) => m.Checkout), title: 'Finalizar compra | Gambito' },
       {
         path: 'conta',
         canActivate: [clienteGuard],
@@ -26,6 +35,7 @@ export const routes: Routes = [
               { path: '', loadComponent: () => import('./cliente/conta/conta-resumo').then((m) => m.ContaResumo), title: 'Minha conta | Gambito' },
               { path: 'enderecos', loadComponent: () => import('./cliente/conta/enderecos-cliente').then((m) => m.EnderecosCliente), title: 'Meus endereços | Gambito' },
               { path: 'pedidos', loadComponent: () => import('./cliente/conta/pedidos-cliente').then((m) => m.PedidosCliente), title: 'Meus pedidos | Gambito' },
+              { path: 'pedidos/:id', loadComponent: () => import('./cliente/conta/pedido-detalhe').then((m) => m.PedidoDetalhe), title: 'Pedido | Gambito' },
               { path: 'desejos', loadComponent: () => import('./cliente/conta/desejos-cliente').then((m) => m.DesejosCliente), title: 'Lista de desejos | Gambito' },
             ],
           },
@@ -117,5 +127,16 @@ export const routes: Routes = [
   // Tela do cliente (Trabalho 04 - ViaCEP), fora do painel admin
   { path: 'enderecos', redirectTo: 'conta/enderecos', pathMatch: 'full' },
 
-  { path: '**', redirectTo: 'catalogo' },
+  // Vitrine do padrão de design (frontend/DESIGN.md). Só existe em desenvolvimento.
+  { path: 'estilo', canMatch: [devGuard], loadComponent: () => import('./dev/estilo').then((m) => m.Estilo), title: 'Padrão de design | Gambito' },
+
+  // 404 da loja, dentro da casca do cliente. Fica num wildcard próprio no fim: um '**' dentro
+  // da rota '' da loja capturaria também /admin.
+  {
+    path: '**',
+    loadComponent: () => import('./cliente/cliente-layout').then((m) => m.ClienteLayout),
+    children: [
+      { path: '', loadComponent: () => import('./cliente/nao-encontrado').then((m) => m.NaoEncontrado), title: 'Página não encontrada | Gambito' },
+    ],
+  },
 ];

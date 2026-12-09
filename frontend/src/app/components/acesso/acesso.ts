@@ -1,13 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Logo } from '../../shared/logo/logo';
+import { Botao } from '../../shared/ui';
 
 @Component({
   selector: 'app-acesso',
-  imports: [Logo, MatButtonModule, MatIconModule, RouterLink],
+  imports: [Logo, Botao, MatIconModule, RouterLink],
   templateUrl: './acesso.html',
   styleUrl: './acesso.css',
 })

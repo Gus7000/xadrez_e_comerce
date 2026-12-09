@@ -4,21 +4,39 @@ import { Observable, tap } from 'rxjs';
 import { API_URL } from '../core/api';
 import { Imagem } from '../models/admin.model';
 
+/** GET /me (MeResponseDTO). */
 export interface MeuPerfil {
   id: number;
   email: string;
   nome: string;
   fotoUrl: string | null;
+  telefone?: string | null;
+  cpf?: string | null;
+  /** Calculado pela API: nome, telefone, CPF e ao menos um endereço. Exigido para fazer pedido. */
+  cadastroCompleto?: boolean;
+  dataCadastro?: string | null;
+}
+
+/** PUT /me/perfil (UsuarioPerfilUpdateDTO). As mesmas regras são validadas na API. */
+export interface PerfilUpdate {
+  nome: string;
+  cpf: string;
+  telefone: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class MeService {
   private readonly http = inject(HttpClient);
   readonly fotoUrl = signal<string | null>(null);
+  /** Último GET /me lido (a área da conta mostra nome e e-mail a partir dele). */
+  readonly perfilAtual = signal<MeuPerfil | null>(null);
 
   perfil(): Observable<MeuPerfil> {
     return this.http.get<MeuPerfil>(`${API_URL}/me`).pipe(
-      tap((perfil) => this.fotoUrl.set(perfil.fotoUrl))
+      tap((perfil) => {
+        this.fotoUrl.set(perfil.fotoUrl);
+        this.perfilAtual.set(perfil);
+      })
     );
   }
 
@@ -32,6 +50,11 @@ export class MeService {
         if (e.status === 401 || e.status === 403) this.fotoUrl.set(null);
       },
     });
+  }
+
+  /** 200 sem corpo; a API recalcula cadastroCompleto, então quem chama relê GET /me. */
+  atualizarPerfil(dados: PerfilUpdate): Observable<void> {
+    return this.http.put<void>(`${API_URL}/me/perfil`, dados);
   }
 
   enviarFoto(arquivo: File): Observable<Imagem> {

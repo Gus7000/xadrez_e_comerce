@@ -76,6 +76,21 @@ PGPASSWORD='sua_senha' psql -h localhost -U topicos1 -d topicos1db -f scripts/se
 O seed exige os usuários `janio@gmail.com`, `neto@joao.com` e `samuel@gmail.com` já sincronizados e é
 idempotente. Como o banco é recriado a cada `quarkus:dev`, repita o passo 6 depois de reiniciar o backend.
 
+**7. Fotos de exemplo do catálogo.** As fotos dos conjuntos, tabuleiros, peças e relógios ficam em
+`scripts/seed-imagens/` e são enviadas pela API de admin (não vão para o `import.sql` nem para o front).
+Com o backend **no ar**, na raiz do repositório:
+
+```bash
+read -rs TOKEN && export TOKEN       # cole um access token de usuário ADMIN (não fica no histórico)
+./scripts/seed-imagens.sh            # API_URL=http://localhost:8080 por padrão
+```
+
+Para pegar o token: entre no painel como ADMIN, abra o DevTools → Network, clique numa chamada `/admin/...`
+e copie o valor do cabeçalho `Authorization` sem o `Bearer `. O script é idempotente (rodar de novo não
+duplica), respeita o limite de 5 fotos por item e imprime um resumo no fim. **Como o banco e as imagens
+somem a cada reinício do `quarkus:dev`, rode o script de novo depois de reiniciar o backend.**
+Licenças e autores das fotos: [`docs/CREDITOS-IMAGENS.md`](docs/CREDITOS-IMAGENS.md).
+
 **Testes:** `cd backend && ./mvnw test`. Eles usam H2 e um storage mockado, sem Docker, Garage nem Keycloak.
 
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
