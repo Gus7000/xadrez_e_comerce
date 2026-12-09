@@ -25,7 +25,7 @@ import { Botao, TituloSecao } from '../shared/ui';
     </section>
   `,
   styles: `
-    .nao-encontrado { min-height: calc(100svh - var(--gb-topo)); display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    .nao-encontrado { min-height: calc(100svh - var(--gb-topo)); display: grid; grid-template-columns: minmax(0, 21.25rem) minmax(0, 1fr);
       align-items: center; gap: var(--gb-esp-9); padding-block: var(--gb-esp-8); }
     .tabuleiro { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); aspect-ratio: 1; border: 1px solid var(--gb-cor-linha); }
     .tabuleiro span.escura { background: var(--gb-cor-superficie-2); }

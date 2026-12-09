@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { digitosCpf, formatarCpf, validadorCpf } from '../../core/cpf';
 import { errosNoForm, mensagemLoja } from '../../core/erro-loja';
+import { formatarTelefone } from '../../core/telefone';
 import { MeService, MeuPerfil } from '../../services/me.service';
 import { Aviso, Botao } from '../../shared/ui';
 
@@ -44,7 +45,8 @@ export function mensagemSalvarPerfil(e: HttpErrorResponse, campos: string[] = []
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Telefone</mat-label>
-        <input matInput formControlName="telefone" type="tel" autocomplete="tel" placeholder="(63) 99999-9999" maxlength="40">
+        <input matInput formControlName="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(63) 99999-9999" maxlength="15"
+               (input)="mascararTelefone($event)">
         @if (form.controls.telefone.hasError('required')) { <mat-error>Informe um telefone.</mat-error> }
         @else if (form.controls.telefone.hasError('pattern')) { <mat-error>Use DDD e número, como (63) 99999-9999.</mat-error> }
         @if (form.controls.telefone.getError('apiError'); as msg) { <mat-error>{{ msg }}</mat-error> }
@@ -56,7 +58,7 @@ export function mensagemSalvarPerfil(e: HttpErrorResponse, campos: string[] = []
     </form>
   `,
   styles: `
-    form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gb-esp-1) var(--gb-calha); max-width: 720px; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gb-esp-1) var(--gb-calha); max-width: 45rem; }
     .largo, .acoes { grid-column: 1 / -1; }
     .acoes { display: grid; gap: var(--gb-esp-3); justify-items: start; }
     @media (max-width: 600px) { form { grid-template-columns: 1fr; } }
@@ -83,13 +85,18 @@ export class FormPerfil {
   constructor() {
     effect(() => {
       const p = this.perfil();
-      if (p) this.form.reset({ nome: p.nome ?? '', cpf: formatarCpf(p.cpf ?? ''), telefone: p.telefone ?? '' });
+      if (p) this.form.reset({ nome: p.nome ?? '', cpf: formatarCpf(p.cpf ?? ''), telefone: formatarTelefone(p.telefone) });
     });
   }
 
   mascararCpf(evento: Event): void {
     const campo = evento.target as HTMLInputElement;
     this.form.controls.cpf.setValue(formatarCpf(campo.value));
+  }
+
+  mascararTelefone(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    this.form.controls.telefone.setValue(formatarTelefone(campo.value));
   }
 
   salvar(): void {
@@ -100,7 +107,7 @@ export class FormPerfil {
     }
     const { nome, cpf, telefone } = this.form.getRawValue();
     this.salvando.set(true);
-    this.me.atualizarPerfil({ nome: nome.trim(), cpf: digitosCpf(cpf), telefone: telefone.trim() }).subscribe({
+    this.me.atualizarPerfil({ nome: nome.trim(), cpf: digitosCpf(cpf), telefone: formatarTelefone(telefone) }).subscribe({
       next: () => {
         this.salvando.set(false);
         this.retorno.set({ tipo: 'sucesso', texto: 'Dados salvos.' });

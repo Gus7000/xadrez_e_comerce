@@ -25,7 +25,7 @@
 .contato { display: inline-block; margin-top: var(--gb-esp-2); color: inherit; font-weight: 600; }
 .atualizar { display: flex; align-items: center; justify-content: flex-end; gap: var(--gb-esp-3); flex-wrap: wrap; color: var(--gb-cor-texto-2); }
 
-.grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gb-esp-6); align-items: start; }
+.grade { display: grid; grid-template-columns: minmax(0, 1fr) 21.25rem; gap: var(--gb-esp-6); align-items: start; }
 .lateral { display: grid; gap: var(--gb-esp-4); }
 .bloco { display: grid; gap: var(--gb-esp-3); padding: var(--gb-esp-5); background: var(--gb-cor-superficie); border-radius: var(--gb-raio-2); }
 .bloco h2 { margin: 0; font: 400 var(--gb-fs-h4, 1.25rem) / 1.2 var(--gb-fonte-serifa); }

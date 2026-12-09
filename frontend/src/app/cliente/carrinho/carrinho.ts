@@ -100,7 +100,7 @@ export function avisoLinha(quantidade: number, estoque: number | null | undefine
   `,
   styles: `
     .pagina { display: grid; gap: var(--gb-esp-6); padding-block: var(--gb-esp-6) var(--gb-esp-8); }
-    .grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gb-esp-7); align-items: start; }
+    .grade { display: grid; grid-template-columns: minmax(0, 1fr) 21.25rem; gap: var(--gb-esp-7); align-items: start; }
     .itens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--gb-cor-linha); }
     .item { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--gb-esp-5); align-items: center; padding-block: var(--gb-esp-5);
       border-bottom: 1px solid var(--gb-cor-linha); }

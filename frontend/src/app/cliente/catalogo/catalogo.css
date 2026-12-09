@@ -1,5 +1,5 @@
 /* Seção editorial pós-intro */
-.editorial { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .5fr); gap: var(--gb-esp-8); align-items: end;
+.editorial { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16.25rem, .5fr); gap: var(--gb-esp-8); align-items: end;
   padding-block: var(--gb-esp-9) var(--gb-esp-6); }
 .editorial-lado { display: grid; gap: var(--gb-esp-5); justify-items: start; }
 .editorial-lado .gb-lead { margin: 0; }
@@ -10,7 +10,7 @@
 .cabeca { display: flex; justify-content: space-between; align-items: end; gap: var(--gb-esp-4); flex-wrap: wrap; }
 .contagem { margin: 0; color: var(--gb-cor-texto-2); font-variant-numeric: tabular-nums; }
 .contagem .de { color: var(--gb-cor-texto-3); }
-.barra { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--gb-calha); align-items: center;
+.barra { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: var(--gb-calha); align-items: center;
   padding-block: var(--gb-esp-4); border-block: 1px solid var(--gb-cor-linha); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gb-esp-2); }
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--gb-esp-7); align-items: start; }

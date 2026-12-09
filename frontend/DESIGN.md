@@ -109,6 +109,14 @@ EB Garamond (`ital,wght@0,400;0,500;0,600;1,400`) para a "palavra em latão" dos
 
 Tamanhos fluidos (`clamp`) entre 390px e 1440px de largura.
 
+**Telas largas (> 1440px):** a loja inteira cresce junto, sem mudar a composição. A fonte raiz
+de `html.gb-loja-pagina` vai de 16px em 1440px até 20px em 2560px (`clamp(100%, 0.6786rem +
+0.3571vw, 125%)`, em % para respeitar a fonte do navegador) e para aí. Como tipografia,
+espaços (`--gb-esp-*`, `--gb-secao-y`, `--gb-margem`, `--gb-calha`) e `--gb-largura-max` são em
+`rem`, tudo escala na mesma proporção: em 2560px o conteúdo tem 1600px e o corpo, 20px.
+Larguras fixas de colunas (resumo do checkout, menu da conta) também vão em `rem`. Exceção:
+`--gb-topo` continua em px, porque a intro 3D reserva exatamente essa altura.
+
 | Token | Tamanho | Peso | Entrelinha | Espaçamento | Família | Uso |
 |---|---|---|---|---|---|---|
 | `--gb-fs-display` | 44 → 88px | 400 | 1.0 | −0,01em | serifa | título da seção editorial pós-intro |
@@ -135,9 +143,9 @@ Regras:
 
 | Token | Valor |
 |---|---|
-| `--gb-esp-1` … `--gb-esp-10` | 4, 8, 12, 16, 24, 32, 48, 64, 96, 128px |
+| `--gb-esp-1` … `--gb-esp-10` | 4, 8, 12, 16, 24, 32, 48, 64, 96, 128px (em `rem`: 0.25 … 8rem) |
 | `--gb-secao-y` | `clamp(64px, 9vw, 144px)` (respiro vertical entre seções) |
-| `--gb-largura-max` | 1280px (conteúdo) |
+| `--gb-largura-max` | 80rem: 1280px até 1440px de tela, 1600px em 2560px (conteúdo) |
 | `--gb-largura-texto` | 62ch |
 | `--gb-margem` | 20px (< 768) · 40px (768–1023) · 64px (≥ 1024) |
 | `--gb-calha` | 16px (< 768) · 24px (≥ 768) |

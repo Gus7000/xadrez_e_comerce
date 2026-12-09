@@ -37,7 +37,7 @@ import { Avatar, Botao } from '../../shared/ui';
     </div>
   `,
   styles: `
-    .conta { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: var(--gb-esp-8); align-items: start; padding-block: var(--gb-esp-6) var(--gb-esp-8); }
+    .conta { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: var(--gb-esp-8); align-items: start; padding-block: var(--gb-esp-6) var(--gb-esp-8); }
     aside { position: sticky; top: calc(var(--gb-topo) + var(--gb-esp-5)); display: grid; gap: var(--gb-esp-5); justify-items: start; }
     .identidade { display: flex; align-items: center; gap: var(--gb-esp-3); min-width: 0; width: 100%; padding-bottom: var(--gb-esp-5); border-bottom: 1px solid var(--gb-cor-linha); }
     .nomes { min-width: 0; display: grid; gap: 2px; }

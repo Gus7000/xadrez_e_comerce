@@ -45,20 +45,20 @@
   --gb-largura-texto: 62ch;
 
   // ---------- Espaço e grid ----------
-  --gb-esp-1: 4px;
-  --gb-esp-2: 8px;
-  --gb-esp-3: 12px;
-  --gb-esp-4: 16px;
-  --gb-esp-5: 24px;
-  --gb-esp-6: 32px;
-  --gb-esp-7: 48px;
-  --gb-esp-8: 64px;
-  --gb-esp-9: 96px;
-  --gb-esp-10: 128px;
-  --gb-secao-y: clamp(64px, 9vw, 144px);
-  --gb-largura-max: 1280px;
-  --gb-margem: 64px;
-  --gb-calha: 24px;
+  --gb-esp-1: 0.25rem; // 4px
+  --gb-esp-2: 0.5rem; // 8px
+  --gb-esp-3: 0.75rem; // 12px
+  --gb-esp-4: 1rem; // 16px
+  --gb-esp-5: 1.5rem; // 24px
+  --gb-esp-6: 2rem; // 32px
+  --gb-esp-7: 3rem; // 48px
+  --gb-esp-8: 4rem; // 64px
+  --gb-esp-9: 6rem; // 96px
+  --gb-esp-10: 8rem; // 128px
+  --gb-secao-y: clamp(4rem, 9vw, 9rem); // 64 → 144px
+  --gb-largura-max: 80rem; // 1280px; cresce com a escala de telas largas
+  --gb-margem: 4rem;
+  --gb-calha: 1.5rem;
   --gb-topo: 76px;
   --gb-raio-1: 2px;
   --gb-raio-2: 4px;
@@ -115,11 +115,11 @@
   line-height: 1.6;
 
   @media (max-width: 1023px) {
-    --gb-margem: 40px;
+    --gb-margem: 2.5rem;
   }
   @media (max-width: 767px) {
-    --gb-margem: 20px;
-    --gb-calha: 16px;
+    --gb-margem: 1.25rem;
+    --gb-calha: 1rem;
   }
   // Mesma altura que a intro 3D reserva para o header (intro.ts / intro-cena.ts: 76px e 68px até 640px)
   @media (max-width: 640px) {
@@ -330,6 +330,15 @@
 html.gb-loja-pagina,
 html.gb-loja-pagina body {
   background: #141218;
+}
+
+// Telas largas (> 1440px): a loja inteira cresce junto. Tipografia, espaços e largura máxima
+// são em rem, então basta subir a fonte raiz: 16px em 1440 → 20px em 2560 (125%), sem passar
+// disso. Em % para respeitar a fonte escolhida no navegador. Abaixo de 1440 nada muda.
+@media (min-width: 1441px) {
+  html.gb-loja-pagina {
+    font-size: clamp(100%, 0.6786rem + 0.3571vw, 125%);
+  }
 }
 
 // ---------- Transição de página (View Transitions do router) ----------

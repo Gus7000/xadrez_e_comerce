@@ -181,4 +181,18 @@ describe('Checkout', () => {
     http.expectOne(`${API}/me/pedidos/7/pagamento`).flush({ detail: 'Pagamento já registrado.' }, { status: 409, statusText: 'Conflict' });
     expect(navegar).toHaveBeenCalledWith(['/conta/pedidos', 7], { state: { recemCriado: true, erroPagamento: 'Pagamento já registrado.' }, replaceUrl: true });
   });
+
+  it('com o formulário de dados na página, a pendência de cadastro aponta para ele', () => {
+    fixture.componentInstance.perfil.set({ ...PERFIL, cpf: null, cadastroCompleto: false } as never);
+    responderPrevia(previa({ pendencias: ['Complete nome, CPF e telefone em Minha conta.', 'Clássico: esgotado.'] }));
+    const c = fixture.componentInstance;
+    expect(c.avisos()).toEqual([
+      { texto: 'Preencha seus dados acima, em Entrega.', irParaDados: true },
+      { texto: 'Clássico: esgotado.', irParaDados: false },
+    ]);
+    fixture.detectChanges();
+    const texto = (fixture.nativeElement as HTMLElement).querySelector('.avisos')!.textContent!;
+    expect(texto).not.toContain('Minha conta');
+    expect(c.podeFinalizar()).toBe(false);
+  });
 });

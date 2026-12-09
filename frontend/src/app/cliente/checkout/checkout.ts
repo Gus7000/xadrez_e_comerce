@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatRadioModule } from '@angular/material/radio';
@@ -18,6 +18,9 @@ import { FormPerfil } from '../conta/form-perfil';
 import { FormPagamento } from './form-pagamento';
 import { PreviaPedido, mesmoCorpo } from './previa-pedido';
 import { ResumoValores } from './resumo-valores';
+
+/** "Complete nome, CPF e telefone em Minha conta." (texto fixo da prévia, CONTRATO-CHECKOUT.md). */
+export const PENDENCIA_CADASTRO = /^Complete nome, CPF e telefone/i;
 
 /** Mensagem de erro que o checkout passa ao detalhe do pedido (via navigation state, nunca na URL). */
 export interface EstadoNavegacaoPedido { erroPagamento?: string; recemCriado?: boolean }
@@ -39,6 +42,7 @@ export interface EstadoNavegacaoPedido { erroPagamento?: string; recemCriado?: b
 })
 export class Checkout {
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly pedidos = inject(MePedidoService);
   private readonly enderecosApi = inject(EnderecoService);
   private readonly me = inject(MeService);
@@ -83,6 +87,15 @@ export class Checkout {
     !!this.previa.previa() && !this.previa.carregando() && !this.previa.erro() && mesmoCorpo(this.previa.corpoAtual(), this.corpo()));
 
   readonly pendencias = computed(() => this.previa.previa()?.pendencias ?? []);
+
+  /**
+   * Pendências como a tela mostra: o texto da API é mantido, exceto o de cadastro incompleto
+   * quando o formulário curto já está nesta página. Aí o aviso aponta para ele, não para Minha conta.
+   */
+  readonly avisos = computed(() => this.pendencias().map((texto) =>
+    this.perfilIncompleto() && PENDENCIA_CADASTRO.test(texto)
+      ? { texto: 'Preencha seus dados acima, em Entrega.', irParaDados: true }
+      : { texto, irParaDados: false }));
 
   readonly motivoBloqueio = computed<string | null>(() => {
     if (this.enviando()) return null;
@@ -141,6 +154,16 @@ export class Checkout {
 
   aoSalvarEndereco(novo: EnderecoResponse | null): void {
     this.carregarEnderecos(novo?.id);
+  }
+
+  /** Leva ao formulário de dados e põe o foco no primeiro campo vazio. */
+  irParaDados(): void {
+    const bloco = this.host.nativeElement.querySelector<HTMLElement>('#seus-dados');
+    if (!bloco) return;
+    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bloco.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+    const campos = [...bloco.querySelectorAll<HTMLInputElement>('input')];
+    (campos.find((c) => !c.value) ?? campos[0])?.focus({ preventScroll: true });
   }
 
   aoSalvarPerfil(): void {

@@ -55,7 +55,7 @@ import { FormEndereco } from './form-endereco';
   `,
   styles: `
     .pagina { display: grid; gap: var(--gb-esp-5); }
-    .conteudo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: var(--gb-esp-6); align-items: start; }
+    .conteudo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(17.5rem, .85fr); gap: var(--gb-esp-6); align-items: start; }
     .painel { padding: var(--gb-esp-5); background: var(--gb-cor-superficie); border-radius: var(--gb-raio-2); }
     h2 { margin: 0 0 var(--gb-esp-4); font: 400 var(--gb-fs-h3) / 1.25 var(--gb-fonte-serifa); }
     .endereco { display: flex; justify-content: space-between; gap: var(--gb-esp-3); padding-block: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }

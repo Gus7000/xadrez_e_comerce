@@ -9,7 +9,7 @@
         <h2 id="passo-entrega"><span class="gb-numero">I</span> Entrega</h2>
 
         @if (perfilIncompleto()) {
-          <div class="bloco destaque">
+          <div class="bloco destaque" id="seus-dados">
             <p class="gb-rotulo">Seus dados</p>
             <p class="gb-pequeno">Para emitir o pedido, a loja precisa do seu nome, CPF e telefone.</p>
             <app-form-perfil [perfil]="perfil()" rotuloSalvar="Salvar e continuar" (salvo)="aoSalvarPerfil()" />
@@ -124,7 +124,13 @@
       }
 
       <div class="avisos" aria-live="polite">
-        @for (pendencia of pendencias(); track pendencia) { <gb-aviso tipo="aviso">{{ pendencia }}</gb-aviso> }
+        @for (aviso of avisos(); track aviso.texto) {
+          <gb-aviso tipo="aviso">
+            @if (aviso.irParaDados) {
+              <button type="button" class="link-aviso" (click)="irParaDados()">{{ aviso.texto }}</button>
+            } @else { {{ aviso.texto }} }
+          </gb-aviso>
+        }
         @if (erroFinal(); as e) { <gb-aviso tipo="erro" titulo="O pedido não foi criado.">{{ e }}</gb-aviso> }
       </div>
 
