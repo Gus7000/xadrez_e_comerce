@@ -12,7 +12,7 @@ function jogo(id: number, nome: string, preco: number, digital = false) {
     id, nome, preco, descricao: 'Conjunto.',
     kitPeca: { id, itens: [], fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
     tabuleiro: { id, tamanho: '45 cm', material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-    relogio: digital ? { id, modelo: 'R', dimensoes: '1', fabricante: { id: 1, nome: 'Gambito' }, imagens: null, relogioDigital: {}, relogioAnalogico: null } : null,
+    relogio: digital ? { id, modelo: 'R', dimensoes: '1', fabricante: { id: 1, nome: 'Gambito' }, imagens: null, relogioDigital: {} as never, relogioAnalogico: null } : null,
     imagemPrincipalUrl: null, galeria: [],
   };
 }

@@ -1,13 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { JogoCliente } from '../../models/cliente.model';
+import { CarrinhoService } from '../../services/carrinho.service';
+import { CatalogoService } from '../../services/catalogo.service';
 import { JogoDesejo, ListaDesejosService } from '../../services/lista-desejos.service';
 import { Botao, CardProduto, Esqueleto, Estado, JogoCard, Migalhas, TituloSecao } from '../../shared/ui';
 
-/** Favoritos (lista de desejos da API), com o mesmo card do catálogo. */
+/**
+ * Favoritos (lista de desejos da API), com o mesmo card do catálogo e "Adicionar ao carrinho".
+ * O estoque vem do catálogo (a lista de desejos não traz estoqueDisponivel).
+ */
 @Component({
   selector: 'app-desejos-cliente',
-  imports: [RouterLink, Botao, CardProduto, Esqueleto, Estado, Migalhas, TituloSecao],
+  imports: [RouterLink, MatIconModule, Botao, CardProduto, Esqueleto, Estado, Migalhas, TituloSecao],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <gb-migalhas [itens]="[{ rotulo: 'Minha conta', link: '/conta' }, { rotulo: 'Favoritos' }]" />
@@ -27,14 +34,30 @@ import { Botao, CardProduto, Esqueleto, Estado, JogoCard, Migalhas, TituloSecao 
       </gb-estado>
     } @else {
       <div class="grade">
-        @for (jogo of jogos(); track jogo.id) {
-          <gb-card-produto [jogo]="jogo" favorito [alterandoFavorito]="removendoId() === jogo.id" (alternarFavorito)="remover($event)" />
+        @for (jogo of cards(); track jogo.id) {
+          <div class="item">
+            <gb-card-produto [jogo]="jogo" favorito [alterandoFavorito]="removendoId() === jogo.id" (alternarFavorito)="remover($event)" />
+            @let estoque = estoqueDe(jogo.id);
+            @let qtd = carrinho.quantidadeDe(jogo.id);
+            <button gbBotao variante="secundario" tamanho="p" type="button" class="comprar"
+                    [disabled]="estoque === 0 || (estoque != null && qtd >= estoque)"
+                    [attr.aria-label]="'Adicionar ao carrinho: ' + jogo.nome" (click)="adicionar(jogo.id)">
+              <mat-icon>{{ qtd ? 'check' : 'shopping_bag' }}</mat-icon>
+              {{ estoque === 0 ? 'Esgotado' : qtd ? 'No carrinho (' + qtd + ')' : 'Adicionar ao carrinho' }}
+            </button>
+          </div>
         }
       </div>
+    }
+    @if (carrinho.totalUnidades()) {
+      <p class="ir"><a gbBotao variante="texto" tamanho="p" routerLink="/carrinho">Ver carrinho <mat-icon>arrow_forward</mat-icon></a></p>
     }
   `,
   styles: `
     :host { display: grid; gap: var(--gb-esp-5); }
+    .item { display: grid; gap: var(--gb-esp-3); align-content: start; }
+    .comprar { justify-self: start; }
+    .ir { margin: 0; }
     .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gb-esp-6) var(--gb-calha); }
     @media (max-width: 1100px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .grade { grid-template-columns: 1fr; } }
@@ -46,9 +69,26 @@ export class DesejosCliente {
   readonly carregando = signal(true);
   readonly removendoId = signal<number | null>(null);
   readonly erro = signal<HttpErrorResponse | null>(null);
+  protected readonly carrinho = inject(CarrinhoService);
+  private readonly catalogo = signal<Map<number, JogoCliente>>(new Map());
 
   constructor() {
     this.carregar();
+    inject(CatalogoService).findTodos().subscribe({
+      next: (todos) => this.catalogo.set(new Map(todos.map((j) => [j.id, j]))),
+    });
+  }
+
+  /** Estoque do catálogo; undefined enquanto não carregou (aí o carrinho só limita a 99). */
+  estoqueDe(id: number): number | null | undefined {
+    return this.catalogo().get(id)?.estoqueDisponivel;
+  }
+
+  /** Favoritos com o estoque do catálogo, para a tag "Esgotado"/"Últimas N unidades" do card. */
+  readonly cards = computed(() => this.jogos().map((jogo) => ({ ...jogo, estoqueDisponivel: this.estoqueDe(jogo.id) }) as JogoCard & { nome: string }));
+
+  adicionar(id: number): void {
+    this.carrinho.adicionar(id, 1, this.estoqueDe(id));
   }
 
   carregar(): void {

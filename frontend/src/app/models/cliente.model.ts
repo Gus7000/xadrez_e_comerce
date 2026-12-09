@@ -38,13 +38,24 @@ export interface KitCliente {
   imagens: unknown[] | null;
 }
 
+export interface RelogioDigitalCliente {
+  incremento: number | null;
+  displayDuplo: boolean | null;
+  temBuzzer: boolean | null;
+  modoTempo: string[] | null;
+}
+export interface RelogioAnalogicoCliente {
+  temBandeira: boolean | null;
+  necessitaPilha: boolean | null;
+  mecanismo: { id: number; nome: string } | null;
+}
 export interface RelogioCliente {
   id: number;
   modelo: string;
   dimensoes: string;
   fabricante: FabricanteCliente;
-  relogioDigital: unknown | null;
-  relogioAnalogico: unknown | null;
+  relogioDigital: RelogioDigitalCliente | null;
+  relogioAnalogico: RelogioAnalogicoCliente | null;
   imagens: unknown[] | null;
 }
 
@@ -58,5 +69,7 @@ export interface JogoCliente {
   relogio: RelogioCliente | null;
   imagemPrincipalUrl: string | null;
   galeria: GaleriaCliente[];
+  /** >= 0. Já descontados os pedidos em aberto. Pode faltar em respostas antigas. */
+  estoqueDisponivel?: number | null;
 }
 

@@ -31,20 +31,29 @@ export class CarrinhoService {
     });
   }
 
-  adicionar(jogoId: number, quantidade = 1): void {
-    this.atualizar((itens) => {
-      const existente = itens.find((i) => i.jogoId === jogoId);
-      if (!existente) return [...itens, { jogoId, quantidade: limitar(quantidade) }];
-      return itens.map((i) => (i.jogoId === jogoId ? { ...i, quantidade: limitar(i.quantidade + quantidade) } : i));
-    });
+  /**
+   * Soma ao carrinho, respeitando o estoque informado pela API (quando conhecido).
+   * Devolve a quantidade que ficou no carrinho (0 = não foi possível adicionar).
+   */
+  adicionar(jogoId: number, quantidade = 1, estoque?: number | null): number {
+    const atual = this.quantidadeDe(jogoId);
+    const teto = tetoDe(estoque);
+    if (teto === 0) return atual;
+    const nova = Math.min(limitar(atual + quantidade), teto);
+    if (nova === atual) return atual;
+    this.atualizar((itens) =>
+      atual ? itens.map((i) => (i.jogoId === jogoId ? { ...i, quantidade: nova } : i)) : [...itens, { jogoId, quantidade: nova }]);
+    return nova;
   }
 
-  alterarQuantidade(jogoId: number, quantidade: number): void {
+  /** Quantidade nova (limitada ao estoque, se informado). Menor que 1 remove. */
+  alterarQuantidade(jogoId: number, quantidade: number, estoque?: number | null): void {
     if (quantidade < 1) {
       this.remover(jogoId);
       return;
     }
-    this.atualizar((itens) => itens.map((i) => (i.jogoId === jogoId ? { ...i, quantidade: limitar(quantidade) } : i)));
+    const teto = Math.max(1, tetoDe(estoque));
+    this.atualizar((itens) => itens.map((i) => (i.jogoId === jogoId ? { ...i, quantidade: Math.min(limitar(quantidade), teto) } : i)));
   }
 
   remover(jogoId: number): void {
@@ -81,6 +90,12 @@ export class CarrinhoService {
       return [];
     }
   }
+}
+
+/** Teto por item: o estoque da API, quando conhecido, e nunca mais que QUANTIDADE_MAXIMA. */
+export function tetoDe(estoque?: number | null): number {
+  if (estoque === null || estoque === undefined) return QUANTIDADE_MAXIMA;
+  return Math.max(0, Math.min(QUANTIDADE_MAXIMA, Math.trunc(estoque)));
 }
 
 function limitar(quantidade: number): number {

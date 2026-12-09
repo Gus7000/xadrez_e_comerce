@@ -6,7 +6,9 @@ import { JogoCliente } from '../../models/cliente.model';
 import { Logo } from '../logo/logo';
 import { Botao } from './botao';
 import { Preco } from './preco';
+import { avisoEstoque } from './estoque';
 import { Revelar } from './revelar';
+import { Tag } from './tag';
 
 /** Rótulo do relógio a partir do que a API devolve (sem regra nova). */
 export function rotuloRelogio(jogo: Partial<Pick<JogoCliente, 'relogio'>>): string {
@@ -22,11 +24,11 @@ export function rotuloRelogio(jogo: Partial<Pick<JogoCliente, 'relogio'>>): stri
  */
 /** O que o card precisa: o catálogo manda o conjunto inteiro, a lista de desejos só o resumo. */
 export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrincipalUrl'> &
-  Partial<Pick<JogoCliente, 'tabuleiro' | 'relogio' | 'galeria'>>;
+  Partial<Pick<JogoCliente, 'tabuleiro' | 'relogio' | 'galeria' | 'estoqueDisponivel'>>;
 
 @Component({
   selector: 'gb-card-produto',
-  imports: [RouterLink, MatIconModule, ImagemUrlPipe, Logo, Botao, Preco, Revelar],
+  imports: [RouterLink, MatIconModule, ImagemUrlPipe, Logo, Botao, Preco, Revelar, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card">
@@ -46,7 +48,10 @@ export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrinci
       <div class="info">
         @if (rotulo(); as r) { <p class="rotulo">{{ r }}</p> }
         <h3 class="nome"><a [routerLink]="['/catalogo', jogo().id]">{{ jogo().nome }}</a></h3>
-        <gb-preco [valor]="jogo().preco" />
+        <div class="linha-preco">
+          <gb-preco [valor]="jogo().preco" />
+          @if (estoque(); as e) { <gb-tag [variante]="e.esgotado ? 'neutra' : 'acento'">{{ e.texto }}</gb-tag> }
+        </div>
       </div>
       <button gbBotao variante="texto" somenteIcone type="button" class="favorito"
               [attr.aria-pressed]="favorito()" [carregando]="alterandoFavorito()"
@@ -58,6 +63,7 @@ export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrinci
   `,
   styles: `
     :host { display: block; }
+    .linha-preco { display: flex; align-items: center; gap: var(--gb-esp-3); flex-wrap: wrap; }
     .card { position: relative; display: grid; gap: var(--gb-esp-4); }
     .foto { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--gb-raio-2); background: var(--gb-cor-superficie-2); }
     .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -91,6 +97,7 @@ export class CardProduto {
   readonly alternarFavorito = output<JogoCard>();
 
   /** Material · relógio. A lista de desejos não traz tabuleiro/relógio: aí o rótulo some. */
+  protected readonly estoque = computed(() => avisoEstoque(this.jogo().estoqueDisponivel));
   protected readonly rotulo = computed(() => {
     const jogo = this.jogo();
     return jogo.tabuleiro ? `${jogo.tabuleiro.material.nome} · ${rotuloRelogio(jogo)}` : null;

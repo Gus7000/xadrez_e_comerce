@@ -35,3 +35,17 @@ describe('CarrinhoService', () => {
     expect(criar().itens()).toEqual([]);
   });
 });
+
+describe('CarrinhoService com estoque', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('não passa do estoque e não adiciona esgotado', () => {
+    const carrinho = TestBed.inject(CarrinhoService);
+    expect(carrinho.adicionar(1, 5, 3)).toBe(3);
+    expect(carrinho.adicionar(1, 1, 3)).toBe(3);
+    expect(carrinho.adicionar(2, 1, 0)).toBe(0);
+    expect(carrinho.itens()).toEqual([{ jogoId: 1, quantidade: 3 }]);
+    carrinho.alterarQuantidade(1, 10, 2);
+    expect(carrinho.quantidadeDe(1)).toBe(2);
+  });
+});

@@ -9,7 +9,7 @@ function jogo(id: number, nome: string, preco: number, extra: { material?: strin
     kitPeca: { id, fabricante: fab, imagens: null, itens: [{ id, quantidade: 1, peca: { id, tipo: 'Rei', cor: 'Preto', material: { id: 1, nome: extra.pecas ?? 'madeira' } } }] },
     tabuleiro: { id, tamanho: extra.tamanho ?? '45 cm', material: { id: 1, nome: extra.material ?? 'Madeira' }, fabricante: fab, imagens: null },
     relogio: extra.relogio
-      ? { id, modelo: 'R', dimensoes: '1x1', fabricante: fab, imagens: null, relogioDigital: extra.relogio === 'digital' ? {} : null, relogioAnalogico: extra.relogio === 'analogico' ? {} : null }
+      ? { id, modelo: 'R', dimensoes: '1x1', fabricante: fab, imagens: null, relogioDigital: extra.relogio === 'digital' ? ({} as never) : null, relogioAnalogico: extra.relogio === 'analogico' ? ({} as never) : null }
       : null,
     imagemPrincipalUrl: null, galeria: [],
   };

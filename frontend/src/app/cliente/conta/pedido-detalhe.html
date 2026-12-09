@@ -1,0 +1,148 @@
+<gb-migalhas [itens]="[{ rotulo: 'Minha conta', link: '/conta' }, { rotulo: 'Pedidos', link: '/conta/pedidos' }, { rotulo: 'Pedido nº ' + id() }]" />
+
+@if (pedido(); as p) {
+  <header class="topo">
+    <gb-titulo-secao nivel="h1" tamanho="h2" [rotulo]="recemCriado ? 'Obrigado pela compra' : 'Pedido'">Pedido nº {{ p.id }}</gb-titulo-secao>
+    <div class="meta">
+      <span class="gb-pequeno">Feito em {{ p.dataCadastro | date: "dd/MM/yyyy 'às' HH:mm" }}</span>
+      <gb-tag [variante]="p.status === 'CANCELADO' || p.status === 'ESTORNADO' ? 'neutra' : 'acento'">{{ rotulo(p.status) }}</gb-tag>
+    </div>
+  </header>
+
+  @if (erroPagamento(); as e) {
+    <gb-aviso tipo="erro" titulo="O pedido foi criado, mas o pagamento não foi registrado.">{{ e }}</gb-aviso>
+  }
+
+  <section class="situacao" aria-live="polite" aria-label="Situação do pedido">
+    <ol class="linha" aria-label="Andamento do pedido">
+      @for (etapa of etapas(); track etapa.rotulo; let ultimo = $last) {
+        <li [class]="etapa.estado" [attr.aria-current]="etapa.estado === 'atual' ? 'step' : null">
+          <span class="marca" aria-hidden="true">
+            @switch (etapa.estado) {
+              @case ('feita') { <mat-icon>check</mat-icon> }
+              @case ('falha') { <mat-icon>close</mat-icon> }
+              @case ('atual') { <span class="pulso"></span> }
+            }
+          </span>
+          <span class="rotulo-etapa">{{ etapa.rotulo }}</span>
+          <span class="gb-sr-only">
+            @switch (etapa.estado) { @case ('feita') { (concluída) } @case ('atual') { (em andamento) } @case ('falha') { (não concluída) } @default { (pendente) } }
+          </span>
+        </li>
+      }
+    </ol>
+
+    @if (mensagem(); as m) {
+      <gb-aviso [tipo]="m.tipo" [titulo]="m.titulo">
+        {{ m.texto }}
+        @if (p.pagamentoStatus === 'RECUSADO' && p.status === 'AGUARDANDO_PAGAMENTO') {
+          <a class="contato" [href]="contato + '?subject=' + ('Pedido nº ' + p.id + ' - pagamento recusado')">Fale com a gente</a>
+        }
+      </gb-aviso>
+    }
+
+    <div class="atualizar">
+      @if (acompanhamento.acompanhando()) {
+        <span class="gb-pequeno">Acompanhando o pagamento…</span>
+      } @else if (acompanhamento.esgotou()) {
+        <span class="gb-pequeno">O pagamento ainda não foi confirmado. Atualize em alguns minutos.</span>
+      }
+      <button gbBotao variante="secundario" tamanho="p" type="button" [carregando]="acompanhamento.consultando()" (click)="acompanhamento.atualizar()">
+        <mat-icon>refresh</mat-icon> Atualizar
+      </button>
+    </div>
+    @if (mensagemErro(); as e) { <gb-aviso tipo="erro">{{ e }}</gb-aviso> }
+  </section>
+
+  <div class="grade">
+    <section class="bloco itens-bloco" aria-labelledby="titulo-itens">
+      <h2 id="titulo-itens">Itens</h2>
+      <ul class="itens">
+        @for (item of p.items; track item.id) {
+          <li class="item">
+            <span class="foto">
+              @if (item.imagemUrl | imagemUrl; as imagem) { <img [src]="imagem" alt="" loading="lazy"> } @else { <app-logo variant="icone" /> }
+            </span>
+            <span class="nome">
+              <a [routerLink]="['/catalogo', item.jogoId]">{{ item.jogoNome }}</a>
+              <small>{{ item.quantidade }} × <gb-preco [valor]="item.precoUnitario" /></small>
+            </span>
+            <gb-preco [valor]="item.totalItem" />
+          </li>
+        }
+      </ul>
+    </section>
+
+    <aside class="lateral">
+      <section class="bloco" aria-labelledby="titulo-valores">
+        <h2 id="titulo-valores">Valores</h2>
+        <app-resumo-valores [valores]="p" />
+      </section>
+
+      @if (pagamento(); as pg) {
+        <section class="bloco" aria-labelledby="titulo-pagamento">
+          <h2 id="titulo-pagamento">Pagamento</h2>
+          <dl class="dados">
+            <div><dt>Forma</dt><dd>{{ rotuloTipo[pg.tipo] }}</dd></div>
+            @if (pg.bandeira) { <div><dt>Cartão</dt><dd>{{ pg.bandeira }}@if (pg.ultimosDigitos) { · final {{ pg.ultimosDigitos }} }</dd></div> }
+            @if (pg.parcelas) { <div><dt>Parcelas</dt><dd>{{ pg.parcelas === 1 ? 'À vista' : pg.parcelas + ' vezes' }}</dd></div> }
+            @if (pg.banco) { <div><dt>Banco</dt><dd>{{ pg.banco }}@if (pg.ultimosDigitos) { · final {{ pg.ultimosDigitos }} }</dd></div> }
+            @if (pg.dataVencimento) { <div><dt>Vencimento</dt><dd>{{ pg.dataVencimento | date: 'dd/MM/yyyy' }}</dd></div> }
+          </dl>
+          @if (pg.chavePix && emAndamento()) {
+            <div class="copiar">
+              <span class="gb-rotulo">Chave Pix</span>
+              <code>{{ pg.chavePix }}</code>
+              <button gbBotao variante="texto" tamanho="p" type="button" (click)="copiar(pg.chavePix, 'pix')">
+                <mat-icon>content_copy</mat-icon> {{ copiado() === 'pix' ? 'Copiada' : 'Copiar' }}
+              </button>
+            </div>
+          }
+          @if (pg.linhaDigitavel && emAndamento()) {
+            <div class="copiar">
+              <span class="gb-rotulo">Linha digitável</span>
+              <code>{{ pg.linhaDigitavel }}</code>
+              <button gbBotao variante="texto" tamanho="p" type="button" (click)="copiar(pg.linhaDigitavel, 'boleto')">
+                <mat-icon>content_copy</mat-icon> {{ copiado() === 'boleto' ? 'Copiada' : 'Copiar' }}
+              </button>
+            </div>
+          }
+          <p class="gb-pequeno simulado">Pagamento simulado: nenhuma cobrança real é feita.</p>
+        </section>
+      }
+
+      @if (p.endereco; as e) {
+        <section class="bloco" aria-labelledby="titulo-entrega">
+          <h2 id="titulo-entrega">Entrega</h2>
+          <address>
+            {{ e.rua }}, {{ e.numero }}@if (e.complemento) { · {{ e.complemento }} }<br>
+            {{ e.cidade }} - {{ e.estado }} · CEP {{ e.cep }}
+          </address>
+        </section>
+      }
+
+      @if (podeCancelar(p.status)) {
+        <section class="bloco cancelar" aria-label="Cancelar pedido">
+          @if (confirmando()) {
+            <p role="status">Cancelar o pedido nº {{ p.id }}?{{ p.status === 'PAGO' ? ' O pagamento será estornado.' : '' }}</p>
+            <div class="acoes">
+              <button gbBotao variante="secundario" tamanho="p" type="button" [carregando]="cancelando()" (click)="cancelar()">Sim, cancelar</button>
+              <button gbBotao variante="texto" tamanho="p" type="button" [disabled]="cancelando()" (click)="confirmando.set(false)">Manter pedido</button>
+            </div>
+          } @else {
+            <button gbBotao variante="texto" tamanho="p" type="button" (click)="confirmando.set(true); retornoCancelar.set(null)">Cancelar pedido</button>
+          }
+        </section>
+      }
+      @if (retornoCancelar(); as r) { <gb-aviso [tipo]="r.tipo">{{ r.texto }}</gb-aviso> }
+    </aside>
+  </div>
+} @else if (mensagemErro(); as e) {
+  <gb-estado tipo="erro" icone="receipt_long" [titulo]="e">
+    <a gbBotao variante="secundario" routerLink="/conta/pedidos">Ver meus pedidos</a>
+  </gb-estado>
+} @else {
+  <div role="status" aria-label="Carregando o pedido" class="carregando">
+    <gb-esqueleto altura="3em" largura="40%" /><gb-esqueleto altura="6em" /><gb-esqueleto altura="14em" />
+  </div>
+}

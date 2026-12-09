@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { mensagemErro } from '../../core/http-erro';
+import { mensagemLoja } from '../../core/erro-loja';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Pedido } from '../../models/admin.model';
 import { MePedidoService } from '../../services/me-pedido.service';
@@ -46,6 +46,8 @@ import { STATUS_PEDIDO_CLIENTE, podeCancelar, rotuloStatusPedido } from '../pedi
                 </gb-tag>
               </div>
               <div class="total"><span class="gb-pequeno">Total</span><gb-preco [valor]="pedido.valorTotal" /></div>
+              <a gbBotao variante="texto" tamanho="p" class="detalhes" [routerLink]="['/conta/pedidos', pedido.id]"
+                 [attr.aria-label]="'Ver detalhes do pedido nº ' + pedido.id">Ver detalhes <mat-icon>arrow_forward</mat-icon></a>
             </header>
 
             <ul class="itens">
@@ -94,11 +96,12 @@ import { STATUS_PEDIDO_CLIENTE, podeCancelar, rotuloStatusPedido } from '../pedi
     :host { display: grid; gap: var(--gb-esp-5); }
     .lista { display: grid; gap: var(--gb-esp-5); }
     .pedido { display: grid; gap: var(--gb-esp-4); padding: var(--gb-esp-5); background: var(--gb-cor-superficie); border-radius: var(--gb-raio-2); }
-    .pedido > header { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: var(--gb-esp-4) var(--gb-esp-7); align-items: end;
+    .pedido > header { display: grid; grid-template-columns: repeat(3, auto) 1fr auto; gap: var(--gb-esp-4) var(--gb-esp-7); align-items: end;
       padding-bottom: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
     .pedido > header div { display: grid; gap: var(--gb-esp-1); justify-items: start; }
     .pedido > header strong { font-weight: 600; }
     .total { justify-items: end !important; }
+    .detalhes { align-self: center; }
     .total gb-preco { font-size: var(--gb-fs-h4); }
     .itens { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gb-esp-3); }
     .item { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--gb-esp-4); align-items: center; }
@@ -167,7 +170,7 @@ export class PedidosCliente {
       error: (e: HttpErrorResponse) => {
         this.cancelando.set(null);
         this.confirmando.set(null);
-        this.retorno.set({ id: pedido.id, tipo: 'erro', texto: mensagemErro(e, 'Não foi possível cancelar este pedido.') });
+        this.retorno.set({ id: pedido.id, tipo: 'erro', texto: mensagemLoja(e, 'Não foi possível cancelar este pedido agora.') ?? 'Não foi possível cancelar este pedido agora.' });
       },
     });
   }

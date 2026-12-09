@@ -1,0 +1,150 @@
+<section class="gb-conteudo pagina">
+  <gb-migalhas [itens]="[{ rotulo: 'Início', link: '/catalogo' }, { rotulo: 'Coleção', link: '/catalogo' }, { rotulo: jogo()?.nome ?? 'Conjunto' }]" />
+
+  @if (carregando()) {
+    <div class="conteudo" role="status" aria-label="Carregando conjunto">
+      <gb-esqueleto proporcao="4 / 5" />
+      <div class="info"><gb-esqueleto largura="30%" /><gb-esqueleto altura="3em" largura="80%" /><gb-esqueleto altura="2em" largura="40%" /><gb-esqueleto altura="6em" /></div>
+    </div>
+  } @else if (erro()) {
+    <gb-estado tipo="erro" icone="search_off" titulo="Conjunto não encontrado." texto="Ele pode ter saído da coleção.">
+      <a gbBotao routerLink="/catalogo">Voltar à coleção</a>
+    </gb-estado>
+  } @else if (jogo(); as jogo) {
+    <div class="conteudo">
+      <div class="galeria">
+        <div class="abas" role="group" aria-label="Fotos por componente">
+          @for (aba of abas(); track aba.id) {
+            <button gbBotao variante="texto" tamanho="p" type="button" [class.ativa]="abaImagem() === aba.id"
+                    [attr.aria-pressed]="abaImagem() === aba.id" (click)="selecionarAba(aba.id)">{{ aba.rotulo }}</button>
+          }
+        </div>
+        <figure class="foto" [style.view-transition-name]="'gb-produto-' + jogo.id">
+          @if (fotoAtiva() | imagemUrl; as url) {
+            <button #ampliar type="button" class="ampliar" [attr.aria-label]="'Ampliar foto: ' + jogo.nome + ' · ' + rotuloAba()" (click)="abrirLightbox()">
+              <img [src]="url" [alt]="jogo.nome + ' · ' + rotuloAba()">
+              <span class="lupa" aria-hidden="true"><mat-icon>zoom_in</mat-icon></span>
+            </button>
+          } @else {
+            <div class="sem-foto"><app-logo variant="icone" /><span>{{ abaImagem() === 'conjunto' ? 'Foto em breve' : 'Sem fotos deste componente' }}</span></div>
+          }
+        </figure>
+        @if (fotos().length > 1) {
+          <div class="miniaturas">
+            @for (foto of fotos(); track foto.id) {
+              @if (foto.url | imagemUrl; as url) {
+                <button type="button" class="miniatura" [class.ativa]="fotoAtiva() === foto.url" [attr.aria-pressed]="fotoAtiva() === foto.url"
+                        [attr.aria-label]="'Mostrar foto ' + ($index + 1) + ' de ' + fotos().length" (click)="fotoEscolhida.set(foto.url)">
+                  <img [src]="url" alt="" loading="lazy">
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <article class="info">
+        <p class="gb-rotulo">{{ jogo.tabuleiro.material.nome }} · {{ relogio() }}</p>
+        <h1>{{ jogo.nome }}</h1>
+        <div class="preco-linha">
+          <gb-preco [valor]="jogo.preco" tamanho="g" />
+          @if (estoque(); as e) { <gb-tag [variante]="e.esgotado ? 'neutra' : 'acento'">{{ e.texto }}</gb-tag> }
+        </div>
+        <p class="descricao">{{ jogo.descricao }}</p>
+
+        <div class="acoes">
+          <button gbBotao type="button" [disabled]="esgotado() || noLimite()" (click)="adicionar(jogo)">
+            <mat-icon>shopping_bag</mat-icon> {{ esgotado() ? 'Esgotado' : 'Adicionar ao carrinho' }}
+          </button>
+          <button gbBotao variante="secundario" somenteIcone type="button" [carregando]="alterandoDesejo()"
+                  [attr.aria-label]="desejo() ? 'Remover dos favoritos' : 'Adicionar aos favoritos'" [attr.aria-pressed]="desejo()"
+                  (click)="alternarDesejo(jogo)"><mat-icon>{{ desejo() ? 'favorite' : 'favorite_border' }}</mat-icon></button>
+        </div>
+        @if (esgotado()) {
+          <p class="estoque">Este conjunto está esgotado no momento. Salve nos favoritos para encontrá-lo depois.</p>
+        } @else if (noLimite()) {
+          <p class="estoque">Você já tem no carrinho todas as unidades disponíveis.</p>
+        }
+        @if (adicionado()) {
+          <gb-aviso tipo="sucesso" titulo="Adicionado ao carrinho.">
+            Você tem {{ noCarrinho() }} {{ noCarrinho() === 1 ? 'unidade' : 'unidades' }} deste conjunto. <a routerLink="/carrinho">Ver carrinho</a>
+          </gb-aviso>
+        }
+
+        <section class="secao-ficha" aria-labelledby="titulo-tabuleiro">
+          <h2 id="titulo-tabuleiro">Tabuleiro</h2>
+          <dl class="ficha">
+            <div><dt>Tamanho</dt><dd>{{ jogo.tabuleiro.tamanho }}</dd></div>
+            <div><dt>Material</dt><dd>{{ capitalizar(jogo.tabuleiro.material.nome) }}</dd></div>
+            <div><dt>Fabricante</dt><dd>{{ jogo.tabuleiro.fabricante.nome }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="secao-ficha" aria-labelledby="titulo-pecas">
+          <h2 id="titulo-pecas">Peças · {{ jogo.kitPeca.fabricante.nome }}</h2>
+          @if (kit().length) {
+            <table class="kit">
+              <caption class="gb-sr-only">Peças do kit por tipo e cor</caption>
+              <thead><tr><th scope="col">Peça</th><th scope="col">Cores</th><th scope="col" class="num">Qtd.</th><th scope="col" class="medida">Medidas</th></tr></thead>
+              <tbody>
+                @for (g of kit(); track g.tipo) {
+                  <tr>
+                    <th scope="row">{{ g.tipo }}</th>
+                    <td>@for (c of g.cores; track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
+                    <td class="num">{{ g.total }}</td>
+                    <td class="medida">
+                      @if (g.alturaCm) { {{ g.alturaCm }} cm de altura }@if (g.alturaCm && g.diametroCm) { · }@if (g.diametroCm) { Ø {{ g.diametroCm }} cm }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">Total</th><td>@for (c of porCor(); track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
+                  <td class="num">{{ totalPecas() }}</td><td class="medida"></td></tr>
+              </tfoot>
+            </table>
+          } @else {
+            <p class="estoque">A composição do kit não foi informada.</p>
+          }
+        </section>
+
+        <section class="secao-ficha" aria-labelledby="titulo-relogio">
+          <h2 id="titulo-relogio">Relógio</h2>
+          @if (jogo.relogio; as r) {
+            <dl class="ficha">
+              <div><dt>Modelo</dt><dd>{{ r.modelo }} · {{ relogio() }}</dd></div>
+              <div><dt>Dimensões</dt><dd>{{ r.dimensoes }}</dd></div>
+              <div><dt>Fabricante</dt><dd>{{ r.fabricante.nome }}</dd></div>
+              @if (r.relogioDigital; as d) {
+                @if (d.incremento != null) { <div><dt>Incremento</dt><dd>{{ d.incremento }} s</dd></div> }
+                @if (d.modoTempo?.length) { <div><dt>Modos</dt><dd>{{ d.modoTempo!.join(', ') }}</dd></div> }
+                <div><dt>Recursos</dt><dd>{{ simNao(d.displayDuplo, 'Display duplo') }} · {{ simNao(d.temBuzzer, 'Alarme sonoro') }}</dd></div>
+              }
+              @if (r.relogioAnalogico; as a) {
+                @if (a.mecanismo) { <div><dt>Mecanismo</dt><dd>{{ a.mecanismo.nome }}</dd></div> }
+                <div><dt>Recursos</dt><dd>{{ simNao(a.temBandeira, 'Bandeira de queda') }} · {{ a.necessitaPilha ? 'Usa pilha' : 'Não usa pilha' }}</dd></div>
+              }
+            </dl>
+          } @else {
+            <p class="estoque">Este conjunto não acompanha relógio.</p>
+          }
+        </section>
+      </article>
+    </div>
+
+    @if (relacionados().length) {
+      <section class="relacionados" aria-labelledby="titulo-relacionados">
+        <gb-titulo-secao id="titulo-relacionados" tamanho="h2" rotulo="Da mesma linha">Você também pode gostar</gb-titulo-secao>
+        <div class="grade-rel">
+          @for (r of relacionados(); track r.id; let i = $index) {
+            <gb-card-produto [jogo]="r" [atraso]="i * 80" [favorito]="favoritos().has(r.id)" (alternarFavorito)="alternarDesejoRelacionado($event)" />
+          }
+        </div>
+      </section>
+    }
+
+    @if (lightboxAberto()) {
+      <app-lightbox [fotos]="urlsFotos()" [titulo]="jogo.nome" [(indice)]="indiceLightbox" (fechar)="fecharLightbox()" />
+    }
+  }
+</section>

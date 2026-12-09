@@ -4,6 +4,7 @@ import { pecaResolver } from './resolvers/peca-resolver';
 import { AdminLayout } from './admin/layout/admin-layout';
 import { SecaoAbas } from './admin/shared/secao-abas';
 import { adminGuard } from './core/admin.guard';
+import { carrinhoComItensGuard } from './cliente/checkout/checkout.guard';
 import { clienteGuard } from './core/cliente.guard';
 import { devGuard } from './core/dev.guard';
 
@@ -20,6 +21,9 @@ export const routes: Routes = [
       { path: 'catalogo/:id', loadComponent: () => import('./cliente/catalogo/conjunto-detalhe').then((m) => m.ConjuntoDetalhe), title: 'Conjunto | Gambito' },
       // Carrinho no navegador (localStorage); não exige login.
       { path: 'carrinho', loadComponent: () => import('./cliente/carrinho/carrinho').then((m) => m.Carrinho), title: 'Carrinho | Gambito' },
+      // Visitante vai para o login e volta para cá (clienteGuard guarda a URL); carrinho vazio volta para /carrinho.
+      { path: 'checkout', canActivate: [clienteGuard, carrinhoComItensGuard],
+        loadComponent: () => import('./cliente/checkout/checkout').then((m) => m.Checkout), title: 'Finalizar compra | Gambito' },
       {
         path: 'conta',
         canActivate: [clienteGuard],
@@ -29,6 +33,7 @@ export const routes: Routes = [
               { path: '', loadComponent: () => import('./cliente/conta/conta-resumo').then((m) => m.ContaResumo), title: 'Minha conta | Gambito' },
               { path: 'enderecos', loadComponent: () => import('./cliente/conta/enderecos-cliente').then((m) => m.EnderecosCliente), title: 'Meus endereços | Gambito' },
               { path: 'pedidos', loadComponent: () => import('./cliente/conta/pedidos-cliente').then((m) => m.PedidosCliente), title: 'Meus pedidos | Gambito' },
+              { path: 'pedidos/:id', loadComponent: () => import('./cliente/conta/pedido-detalhe').then((m) => m.PedidoDetalhe), title: 'Pedido | Gambito' },
               { path: 'desejos', loadComponent: () => import('./cliente/conta/desejos-cliente').then((m) => m.DesejosCliente), title: 'Lista de desejos | Gambito' },
             ],
           },
