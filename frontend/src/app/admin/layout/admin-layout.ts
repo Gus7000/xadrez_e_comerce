@@ -11,6 +11,7 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { MeService } from '../../services/me.service';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
+import { Logo } from '../../shared/logo/logo';
 import { abrirSessaoERecarregar } from '../shared/estado-vazio';
 
 interface ItemMenu {
@@ -23,7 +24,7 @@ interface ItemMenu {
 // Segue as telas *_admin do protótipo Stitch.
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule, ImagemUrlPipe],
+  imports: [Logo, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule, ImagemUrlPipe],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
 })

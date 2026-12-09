@@ -10,9 +10,8 @@
 }
 .sidebar ::ng-deep .mat-drawer-inner-container { display: flex; flex-direction: column; height: 100%; }
 
-.marca { display: flex; flex-direction: column; gap: 6px; padding: 32px 28px 28px; border-bottom: 1px solid rgba(245, 240, 230, .12); }
-.logo { font-family: var(--gb-serif); font-size: 28px; letter-spacing: .14em; color: #c9a74d; }
-.sub { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gb-on-walnut-muted); }
+.marca { display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px 28px; border-bottom: 1px solid rgba(245, 240, 230, .12); }
+.logo { font-size: 30px; color: #c9a74d; --logo-sub-tamanho: .3em; --logo-sub-espaco: .16em; }
 
 .nav { display: flex; flex-direction: column; padding: 20px 0; gap: 2px; }
 .item {
