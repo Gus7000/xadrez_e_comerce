@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, nu
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { mensagemLoja } from '../../core/erro-loja';
+import { linkContato } from '../../core/loja.config';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Pedido } from '../../models/admin.model';
 import { PagamentoResponse, TipoPagamento } from '../../models/checkout.model';
@@ -15,8 +16,6 @@ import { ResumoValores } from '../checkout/resumo-valores';
 import { podeCancelar, rotuloStatusPedido } from '../pedido-status';
 import { AcompanhamentoPedido, pagamentoEmAndamento } from './acompanhamento-pedido';
 
-/** TODO: trocar pelo canal de atendimento da loja (e-mail, WhatsApp ou página de contato). */
-export const CONTATO_LOJA = 'mailto:';
 
 const ROTULO_TIPO: Record<TipoPagamento, string> = {
   PIX: 'Pix', BOLETO: 'Boleto', CARTAO_CREDITO: 'Cartão de crédito', CARTAO_DEBITO: 'Cartão de débito',
@@ -109,7 +108,7 @@ export class PedidoDetalhe {
   protected readonly rotulo = rotuloStatusPedido;
   protected readonly podeCancelar = podeCancelar;
   protected readonly rotuloTipo = ROTULO_TIPO;
-  protected readonly contato = CONTATO_LOJA;
+  protected readonly linkContato = linkContato;
 
   constructor() {
     effect(() => {

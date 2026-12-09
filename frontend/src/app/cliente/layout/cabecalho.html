@@ -12,8 +12,9 @@
     </nav>
   </div>
 
-  <a class="marca" routerLink="/catalogo" aria-label="Gambito Store, ir para a coleção">
-    <app-logo aria-hidden="true" />
+  <!-- Nome em texto oculto (não aria-label): o nome acessível começa pelo que se vê, "Gambito" (WCAG 2.5.3). -->
+  <a class="marca" routerLink="/catalogo">
+    <app-logo aria-hidden="true" /><span class="gb-sr-only">Gambito Store, ir para a coleção</span>
   </a>
 
   <div class="direita">

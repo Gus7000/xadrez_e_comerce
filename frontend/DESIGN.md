@@ -277,7 +277,7 @@ precisam existir na fonte clássica (`chess` não existe: usar o peão da logo).
 | **Revelar ao rolar** | diretiva `gbRevelar`: `opacity` 0→1 + `translateY(24px)`→0, `--gb-dur-4`, `--gb-curva-saida`, uma vez (IntersectionObserver, `threshold .15`). Cascata de 80ms, no máximo 6 itens. | títulos e textos das seções editoriais; cards da grade | aparece direto, sem transição |
 | **Máscara de imagem** | `gbRevelar="mascara"`: `clip-path: inset(100% 0 0 0)`→`inset(0)` + foto `scale(1.08)`→1 | fotos editoriais grandes, foto do card na 1ª aparição | aparece direto |
 | **Parallax leve** | CSS `animation-timeline: view()` dentro de `@supports`; foto desloca no máx. ±6% dentro da moldura com `overflow: hidden`. Sem JS. | só fotos editoriais (seção pós-intro, painéis, faixa). **Nunca** em foto de produto. | desligado |
-| **Faixa arrastável** | componente `gb-faixa`: rolagem horizontal nativa com `scroll-snap` (proximidade); arrastar com o mouse (só `pointerType === 'mouse'`); setas ←/→ quando focada; botões anterior/próximo; rótulo "Arraste" no desktop. Touch usa o gesto nativo. | ambientes (clube, torneio, casa) | rolagem sem `smooth` |
+| **Faixa arrastável** | componente `gb-faixa`: rolagem horizontal nativa com `scroll-snap` (proximidade); arrastar com o mouse (só `pointerType === 'mouse'`); setas ←/→ quando focada; botões anterior/próximo; rótulo "Arraste" no desktop. Touch usa o gesto nativo. | ambientes ("Onde se joga") | rolagem sem `smooth` |
 | **Transição de página** | View Transitions do router (`withViewTransitions`), *cross-fade* de 300ms; foto do card → foto do detalhe com `view-transition-name`. Navegador sem suporte: troca normal. | navegação entre telas da loja | desligada (`skipTransition`) |
 | **Hover dos cards** | foto `scale(1.04)` em `--gb-dur-4`; cruza para a 2ª foto em `--gb-dur-3`; filete sob o nome | grade, favoritos, relacionados | sem escala; troca de foto instantânea |
 | **Header** | transparente → sólido (`--gb-cor-fundo` a 94% + `backdrop-filter` + filete 1px acento) em `--gb-dur-2`, disparado por um sentinela observado (IntersectionObserver), não por `scroll` | header da loja | troca sem transição |
@@ -296,6 +296,19 @@ Regras gerais:
   (`--gb-dur-*: 0.01ms`) e as diretivas checam `matchMedia` antes de observar.
 - Hover só dentro de `@media (hover: hover) and (pointer: fine)`. **Sem cursor personalizado.**
 - GSAP continua só no chunk da intro; os efeitos acima são CSS + IntersectionObserver.
+
+### 9.3 Fotos editoriais
+
+Fotos de ambiente (seção pós-intro, painéis "Três aberturas", faixa "Onde se joga") moram em
+`public/editorial/`, em WebP, no máximo ~200 KB cada, sempre em **2 larguras** (`srcset` + `sizes`).
+Os dados e os créditos ficam em `cliente/catalogo/editorial.ts`; licenças em `docs/CREDITOS-IMAGENS.md`.
+
+- Classe `.gb-foto-editorial`: `object-fit: cover` + filtro uniforme `--gb-filtro-editorial`
+  (um pouco mais escuro e quente). **Foto de produto nunca recebe filtro**: ela mostra o item como é.
+- `loading="lazy"` em todas, menos a primeira que aparece (a foto larga logo depois da intro).
+- Texto sobre foto (painéis) só com véu de `--gb-cor-fundo` por baixo, para manter contraste AA.
+- Crédito curto (autor · licença) visível junto da foto, em `--gb-fs-pequeno` e `--gb-cor-texto-3`.
+- Fotos de produto não vão para `public/`: vêm do backend (`scripts/seed-imagens.sh` no dev).
 
 ## 10. Componentes de apoio
 
@@ -336,7 +349,7 @@ avaliações, "frete grátis"): só o que o backend e o negócio confirmam.
 | Três cards altos com legenda sobre a foto e linha "preço · SCOPRI →" | Card 4:5 com legenda **abaixo** da foto (legibilidade AA sem depender do degradê), "Ver o conjunto →" em link de texto. |
 | Painéis "I / III" que se expandem na horizontal com o título na vertical | "Três aberturas": **Casa** (sem relógio), **Clube** (relógio analógico), **Torneio** (relógio digital), cada uma com a contagem real e o link para o filtro. |
 | Citação sobre foto escurecida com uma palavra em itálico dourado | Faixa de citação em serifa itálica, de autor de domínio público e com atribuição correta. |
-| Faixa "Dimore private, hotel, yacht" que se arrasta, com legenda pequena em cada foto | `gb-faixa` "Onde se joga": clube, torneio, casa, com fotos editoriais licenciadas (Etapa 4). |
+| Faixa "Dimore private, hotel, yacht" que se arrasta, com legenda pequena em cada foto | `gb-faixa` "Onde se joga": calçada, parque, praça, café, com fotos editoriais licenciadas e crédito na legenda (seção 9.3). |
 | Faixa de selos (frete, pagamentos, troca, origem) | Só o verdadeiro: formas de pagamento que a API aceita (Pix, boleto, crédito, débito; pagamento simulado) e "frete calculado no pedido". |
 | Rodapé verde com colunas e linha legal | Rodapé `--gb-cor-madeira`, logo GAMB♟TO, colunas de navegação/atendimento, redes como `TODO`. |
 | Partículas de poeira (canvas) e padrões em `plus-lighter` | Grão SVG estático (sem canvas, sem custo de CPU). |

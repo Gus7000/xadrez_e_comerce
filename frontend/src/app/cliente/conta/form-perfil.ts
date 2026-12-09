@@ -3,11 +3,10 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, output, sign
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { digitosCpf, formatarCpf, validadorCpf } from '../../core/cpf';
+import { digitosCpf, validadorCpf } from '../../core/cpf';
 import { errosNoForm, mensagemLoja } from '../../core/erro-loja';
-import { formatarTelefone } from '../../core/telefone';
 import { MeService, MeuPerfil } from '../../services/me.service';
-import { Aviso, Botao } from '../../shared/ui';
+import { Aviso, Botao, Mascara, mascarar } from '../../shared/ui';
 
 /** Mesmo padrão do UsuarioPerfilUpdateDTO para telefone (a API valida de novo). */
 export const PADRAO_TELEFONE = /^\(?\d{2}\)?\s?\d{4,5}-?\d{4}$/;
@@ -25,7 +24,7 @@ export function mensagemSalvarPerfil(e: HttpErrorResponse, campos: string[] = []
 /** Nome, CPF (com máscara, aceita com ou sem pontuação) e telefone. */
 @Component({
   selector: 'app-form-perfil',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, Aviso, Botao],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, Aviso, Botao, Mascara],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
@@ -37,16 +36,14 @@ export function mensagemSalvarPerfil(e: HttpErrorResponse, campos: string[] = []
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>CPF</mat-label>
-        <input matInput formControlName="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"
-               (input)="mascararCpf($event)">
+        <input matInput formControlName="cpf" gbMascara="cpf" autocomplete="off" placeholder="000.000.000-00">
         @if (form.controls.cpf.hasError('required')) { <mat-error>Informe seu CPF.</mat-error> }
         @else if (form.controls.cpf.hasError('cpf')) { <mat-error>CPF inválido. Confira os 11 dígitos.</mat-error> }
         @if (form.controls.cpf.getError('apiError'); as msg) { <mat-error>{{ msg }}</mat-error> }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Telefone</mat-label>
-        <input matInput formControlName="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(63) 99999-9999" maxlength="15"
-               (input)="mascararTelefone($event)">
+        <input matInput formControlName="telefone" gbMascara="telefone" type="tel" autocomplete="tel-national" placeholder="(63) 99999-9999">
         @if (form.controls.telefone.hasError('required')) { <mat-error>Informe um telefone.</mat-error> }
         @else if (form.controls.telefone.hasError('pattern')) { <mat-error>Use DDD e número, como (63) 99999-9999.</mat-error> }
         @if (form.controls.telefone.getError('apiError'); as msg) { <mat-error>{{ msg }}</mat-error> }
@@ -85,18 +82,8 @@ export class FormPerfil {
   constructor() {
     effect(() => {
       const p = this.perfil();
-      if (p) this.form.reset({ nome: p.nome ?? '', cpf: formatarCpf(p.cpf ?? ''), telefone: formatarTelefone(p.telefone) });
+      if (p) this.form.reset({ nome: p.nome ?? '', cpf: p.cpf ?? '', telefone: p.telefone ?? '' }); // a máscara (gbMascara) formata
     });
-  }
-
-  mascararCpf(evento: Event): void {
-    const campo = evento.target as HTMLInputElement;
-    this.form.controls.cpf.setValue(formatarCpf(campo.value));
-  }
-
-  mascararTelefone(evento: Event): void {
-    const campo = evento.target as HTMLInputElement;
-    this.form.controls.telefone.setValue(formatarTelefone(campo.value));
   }
 
   salvar(): void {
@@ -107,7 +94,7 @@ export class FormPerfil {
     }
     const { nome, cpf, telefone } = this.form.getRawValue();
     this.salvando.set(true);
-    this.me.atualizarPerfil({ nome: nome.trim(), cpf: digitosCpf(cpf), telefone: formatarTelefone(telefone) }).subscribe({
+    this.me.atualizarPerfil({ nome: nome.trim(), cpf: digitosCpf(cpf), telefone: mascarar('telefone', telefone) }).subscribe({
       next: () => {
         this.salvando.set(false);
         this.retorno.set({ tipo: 'sucesso', texto: 'Dados salvos.' });

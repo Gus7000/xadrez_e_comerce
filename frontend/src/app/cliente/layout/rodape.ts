@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { CONTATO_LOJA, linkContato } from '../../core/loja.config';
 import { AuthService } from '../../services/auth.service';
 import { Logo } from '../../shared/logo/logo';
 import { SECOES } from './secoes';
@@ -57,8 +58,9 @@ import { SECOES } from './secoes';
           <p class="gb-rotulo">Atendimento</p>
           <ul>
             <li><a routerLink="/conta/pedidos">Acompanhar um pedido</a></li>
-            <!-- TODO(atendimento): e-mail, telefone/WhatsApp e horário reais da loja. -->
-            <li class="em-breve">Canais de atendimento em breve</li>
+            <!-- Contato em core/loja.config.ts (TODO: valores reais). -->
+            <li><a [href]="contato">{{ email }}</a></li>
+            <li class="em-breve">{{ horario }}</li>
           </ul>
         </div>
         <div>
@@ -73,7 +75,10 @@ import { SECOES } from './secoes';
 
       <div class="legal gb-conteudo">
         <p>© {{ ano }} Gambito Store. Pagamentos simulados.</p>
-        @if (auth.isAdmin()) { <a routerLink="/admin">Painel administrativo</a> }
+        <div class="legal-links">
+          <a routerLink="/creditos">Créditos das imagens</a>
+          @if (auth.isAdmin()) { <a routerLink="/admin">Painel administrativo</a> }
+        </div>
       </div>
     </footer>
   `,
@@ -94,8 +99,9 @@ import { SECOES } from './secoes';
     a { display: inline-block; padding-block: 6px; color: var(--gb-cor-texto); text-decoration: none; }
     a:hover { color: var(--gb-cor-acento); }
     .em-breve { padding-block: 6px; color: var(--gb-cor-texto-2); }
-    .legal { display: flex; justify-content: space-between; gap: var(--gb-esp-4); flex-wrap: wrap; padding-block: var(--gb-esp-5);
+    .legal { display: flex; justify-content: space-between; align-items: center; gap: var(--gb-esp-4); flex-wrap: wrap; padding-block: var(--gb-esp-5);
       border-top: 1px solid color-mix(in srgb, var(--gb-cor-acento) 25%, transparent); }
+    .legal-links { display: flex; flex-wrap: wrap; gap: var(--gb-esp-5); }
     @media (max-width: 1023px) { .colunas { grid-template-columns: repeat(2, 1fr); } .marca { grid-column: 1 / -1; } }
     @media (max-width: 767px) { .selos { grid-template-columns: 1fr; } }
   `,
@@ -104,4 +110,7 @@ export class Rodape {
   protected readonly auth = inject(AuthService);
   protected readonly secoes = SECOES;
   protected readonly ano = new Date().getFullYear();
+  protected readonly email = CONTATO_LOJA.email;
+  protected readonly horario = CONTATO_LOJA.horario;
+  protected readonly contato = linkContato();
 }

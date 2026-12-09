@@ -18,9 +18,11 @@ import { Botao, CardProduto, Chip, Esqueleto, Estado, JogoCard, Revelar, TituloS
 import { aberturaDoRelogio } from '../layout/secoes';
 import { Heroi } from '../layout/topo';
 import { Aberturas } from './aberturas';
+import { FOTO_ABERTURA, srcDe, srcsetDe } from './editorial';
 import {
   FACETAS, FILTROS_VAZIOS, Filtros, ROTULO_RELOGIO, capitalizar, Relogio, contarAtivos, faixaDePreco, filtrar, lerFiltros, opcoes, paraParams,
 } from './filtros';
+import { OndeSeJoga } from './onde-se-joga';
 import { PainelFiltros } from './painel-filtros';
 
 /** Quantos cards por vez ("Ver mais"): a API não pagina, então a lista cresce no front. */
@@ -38,13 +40,14 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL',
   selector: 'app-catalogo',
   imports: [
     A11yModule, RouterLink, MatFormFieldModule, MatIconModule, MatSelectModule, Intro, Heroi,
-    Aberturas, PainelFiltros, Botao, CardProduto, Chip, Esqueleto, Estado, Revelar, TituloSecao,
+    Aberturas, OndeSeJoga, PainelFiltros, Botao, CardProduto, Chip, Esqueleto, Estado, Revelar, TituloSecao,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css',
 })
 export class Catalogo {
+  protected readonly fotoAbertura = { ...FOTO_ABERTURA, src: srcDe(FOTO_ABERTURA), srcset: srcsetDe(FOTO_ABERTURA) };
   private readonly service = inject(CatalogoService);
   private readonly listaDesejos = inject(ListaDesejosService);
   private readonly router = inject(Router);

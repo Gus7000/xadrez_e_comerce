@@ -126,9 +126,10 @@
       <div class="avisos" aria-live="polite">
         @for (aviso of avisos(); track aviso.texto) {
           <gb-aviso tipo="aviso">
+            {{ aviso.texto }}
             @if (aviso.irParaDados) {
-              <button type="button" class="link-aviso" (click)="irParaDados()">{{ aviso.texto }}</button>
-            } @else { {{ aviso.texto }} }
+              <button gbBotao variante="texto" tamanho="p" type="button" class="link-aviso" (click)="irParaDados()">Ir para seus dados</button>
+            }
           </gb-aviso>
         }
         @if (erroFinal(); as e) { <gb-aviso tipo="erro" titulo="O pedido não foi criado.">{{ e }}</gb-aviso> }

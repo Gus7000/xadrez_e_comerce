@@ -36,7 +36,7 @@
       <gb-aviso [tipo]="m.tipo" [titulo]="m.titulo">
         {{ m.texto }}
         @if (p.pagamentoStatus === 'RECUSADO' && p.status === 'AGUARDANDO_PAGAMENTO') {
-          <a class="contato" [href]="contato + '?subject=' + ('Pedido nº ' + p.id + ' - pagamento recusado')">Fale com a gente</a>
+          <a class="contato" [href]="linkContato('Pedido nº ' + p.id + ' - pagamento recusado')">Fale com a gente</a>
         }
       </gb-aviso>
     }

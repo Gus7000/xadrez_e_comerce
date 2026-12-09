@@ -23,6 +23,17 @@
       </div>
     }
   </header>
+
+  @if (!abertura()) {
+    <!-- Primeira foto visível depois da intro: carrega sem lazy. Parallax só aqui (DESIGN.md 9.2). -->
+    <figure class="foto-abertura gb-conteudo">
+      <div class="moldura gb-parallax">
+        <img class="gb-foto-editorial" [src]="fotoAbertura.src" [srcset]="fotoAbertura.srcset" sizes="(min-width: 1441px) 80vw, 100vw"
+             [alt]="fotoAbertura.alt" decoding="async" width="1600" height="686">
+      </div>
+      <figcaption>{{ fotoAbertura.credito }}</figcaption>
+    </figure>
+  }
 </div>
 
 @if (!abertura() && jogos().length) {
@@ -111,6 +122,10 @@
     </div>
   </div>
 </section>
+
+@if (!abertura()) {
+  <app-onde-se-joga />
+}
 
 <!-- Citação: Siegbert Tarrasch (1862–1934), domínio público; prefácio de "The Game of Chess". -->
 <figure class="citacao gb-conteudo" gbRevelar>

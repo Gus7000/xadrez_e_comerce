@@ -21,6 +21,8 @@ export const routes: Routes = [
       { path: 'catalogo/:id', loadComponent: () => import('./cliente/catalogo/conjunto-detalhe').then((m) => m.ConjuntoDetalhe), title: 'Conjunto | Gambito' },
       // Carrinho no navegador (localStorage); não exige login.
       { path: 'carrinho', loadComponent: () => import('./cliente/carrinho/carrinho').then((m) => m.Carrinho), title: 'Carrinho | Gambito' },
+      // Atribuição das fotos (licenças CC BY); link no rodapé.
+      { path: 'creditos', loadComponent: () => import('./cliente/creditos/creditos').then((m) => m.Creditos), title: 'Créditos das imagens | Gambito' },
       // Visitante vai para o login e volta para cá (clienteGuard guarda a URL); carrinho vazio volta para /carrinho.
       { path: 'checkout', canActivate: [clienteGuard, carrinhoComItensGuard],
         loadComponent: () => import('./cliente/checkout/checkout').then((m) => m.Checkout), title: 'Finalizar compra | Gambito' },

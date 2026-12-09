@@ -4,6 +4,11 @@
 .editorial-lado { display: grid; gap: var(--gb-esp-5); justify-items: start; }
 .editorial-lado .gb-lead { margin: 0; }
 
+/* Foto larga pós-intro (21:9). A moldura recorta o parallax. */
+.foto-abertura { margin-block: 0; display: grid; gap: var(--gb-esp-2); padding-bottom: var(--gb-esp-4); }
+.foto-abertura .moldura { aspect-ratio: 21 / 9; overflow: hidden; border-radius: var(--gb-raio-2); }
+.foto-abertura figcaption { justify-self: end; font-size: var(--gb-fs-pequeno); color: var(--gb-cor-texto-3); }
+
 /* Coleção */
 .colecao { display: grid; gap: var(--gb-esp-5); padding-block: var(--gb-secao-y) var(--gb-esp-8); outline: none;
   scroll-margin-top: var(--gb-topo); }
@@ -55,7 +60,10 @@
   .busca { grid-column: 1 / -1; }
   .ordem { width: 220px; justify-self: end; }
 }
-@media (max-width: 767px) { .editorial { grid-template-columns: 1fr; gap: var(--gb-esp-5); padding-top: var(--gb-esp-8); } }
+@media (max-width: 767px) {
+  .editorial { grid-template-columns: 1fr; gap: var(--gb-esp-5); padding-top: var(--gb-esp-8); }
+  .foto-abertura .moldura { aspect-ratio: 4 / 3; }
+}
 @media (max-width: 560px) {
   .grade { grid-template-columns: 1fr; }
   .barra { grid-template-columns: auto 1fr; }

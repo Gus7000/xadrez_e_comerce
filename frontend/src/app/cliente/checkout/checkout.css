@@ -51,6 +51,5 @@ output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums;
 @media (max-width: 480px) { .item { grid-template-columns: 56px minmax(0, 1fr); } .qtd { grid-column: 2; } .foto { width: 56px; } }
 .passo > [gbBotao] { justify-self: start; }
 .resumo > a[gbBotao] { justify-self: center; }
-.link-aviso { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 3px; }
+.link-aviso { display: flex; margin-top: var(--gb-esp-1); }
 #seus-dados { scroll-margin-top: calc(var(--gb-topo) + var(--gb-esp-5)); }

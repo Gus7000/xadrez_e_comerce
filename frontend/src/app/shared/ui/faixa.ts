@@ -32,7 +32,7 @@ import { Botao } from './botao';
   styles: `
     /* min-width: 0 para não esticar o grid/flex de quem usa */
     :host { display: block; min-width: 0; }
-    .controles { display: flex; align-items: center; justify-content: flex-end; gap: var(--gb-esp-2); margin-bottom: var(--gb-esp-4); }
+    .controles { display: flex; align-items: center; justify-content: flex-end; gap: var(--gb-esp-2); margin-bottom: var(--gb-esp-4); padding-inline: var(--gb-margem); }
     .dica { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--gb-cor-texto-2); }
     .dica .mat-icon { width: 18px; height: 18px; font-size: 18px; }
     .trilho {

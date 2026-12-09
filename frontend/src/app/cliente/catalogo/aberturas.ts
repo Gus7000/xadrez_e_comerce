@@ -5,12 +5,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { JogoCliente } from '../../models/cliente.model';
 import { Revelar, TituloSecao } from '../../shared/ui';
 import { SECOES } from '../layout/secoes';
+import { FOTOS_ABERTURAS, srcDe, srcsetDe } from './editorial';
 import { relogioDe } from './filtros';
 
 /**
  * "Três aberturas": Casa, Clube e Torneio, com a contagem real de conjuntos de cada uma
  * (pelo relógio que a API informa). Painéis que crescem no hover/foco, como os "I / III"
- * da referência, mas com o título na horizontal para ler sem girar a cabeça.
+ * da referência, mas com o título na horizontal para ler sem girar a cabeça. Fundo: foto
+ * editorial de public/editorial/ (créditos logo abaixo dos painéis e em docs/CREDITOS-IMAGENS.md).
  */
 @Component({
   selector: 'app-aberturas',
@@ -24,8 +26,7 @@ import { relogioDe } from './filtros';
       <div class="paineis">
         @for (a of paineis(); track a.rotulo; let i = $index) {
           @if (a.total) {
-            <a class="painel" gbRevelar="mascara" [atraso]="i * 120" [routerLink]="a.link" [queryParams]="a.params" fragment="colecao"
-               [attr.aria-label]="a.rotulo + ', ' + a.descricao + ': ' + a.total + (a.total === 1 ? ' conjunto' : ' conjuntos')">
+            <a class="painel" gbRevelar="mascara" [atraso]="i * 120" [routerLink]="a.link" [queryParams]="a.params" fragment="colecao">
               <ng-container *ngTemplateOutlet="conteudo; context: { $implicit: a, i }" />
             </a>
           } @else {
@@ -35,8 +36,17 @@ import { relogioDe } from './filtros';
           }
         }
       </div>
+      <p class="creditos">
+        Fotos:
+        @for (a of paineis(); track a.rotulo; let ultimo = $last) {
+          {{ a.rotulo }}, {{ fotos[a.rotulo].credito }}@if (!ultimo) {;}
+        }
+      </p>
       <ng-template #conteudo let-a let-i="i">
-        <div class="fundo" aria-hidden="true"></div>
+        <div class="fundo" aria-hidden="true">
+          <img class="gb-foto-editorial" [src]="src(fotos[a.rotulo])" [srcset]="srcset(fotos[a.rotulo])"
+               sizes="(max-width: 900px) 100vw, 40vw" alt="" loading="lazy" decoding="async" width="540" height="675">
+        </div>
         <span class="gb-numero numeral" aria-hidden="true">{{ ['I', 'II', 'III'][i] }}</span>
         <div class="texto">
           <h3>{{ a.rotulo }}</h3>
@@ -51,6 +61,7 @@ import { relogioDe } from './filtros';
   `,
   styles: `
     .aberturas { display: grid; gap: var(--gb-esp-6); padding-block: var(--gb-secao-y) 0; }
+    .creditos { margin: calc(var(--gb-esp-6) * -1 + var(--gb-esp-2)) 0 0; font-size: var(--gb-fs-pequeno); color: var(--gb-cor-texto-3); }
     .paineis { display: flex; gap: var(--gb-calha); min-height: 440px; }
     .painel {
       position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
@@ -58,15 +69,15 @@ import { relogioDe } from './filtros';
       color: var(--gb-cor-texto); text-decoration: none; background: var(--gb-cor-superficie);
       transition: flex-grow var(--gb-dur-4) var(--gb-curva-saida), border-color var(--gb-dur-2);
     }
-    /* Recorte de tabuleiro no canto, esmaecendo em direção ao texto (só CSS, sem imagem) */
-    .fundo {
-      position: absolute; top: 0; right: 0; width: 70%; height: 70%; opacity: .2; pointer-events: none;
-      background: repeating-conic-gradient(var(--gb-cor-acento) 0 25%, transparent 0 50%) 0 0 / 48px 48px;
-      -webkit-mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 70%);
-      mask-image: radial-gradient(ellipse at top right, #000 15%, transparent 70%);
+    /* Foto do ambiente com véu escuro: o texto fica sobre a parte mais escura (contraste AA). */
+    .fundo { position: absolute; inset: 0; pointer-events: none; }
+    .fundo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, color-mix(in srgb, var(--gb-cor-fundo) 94%, transparent) 0%,
+        color-mix(in srgb, var(--gb-cor-fundo) 72%, transparent) 45%, color-mix(in srgb, var(--gb-cor-fundo) 40%, transparent) 100%);
       transition: opacity var(--gb-dur-3) var(--gb-curva-suave);
     }
-    .vazio .fundo { opacity: .05; }
+    .vazio .fundo img { filter: var(--gb-filtro-editorial) grayscale(1); opacity: .5; }
     .numeral { position: relative; font: 400 var(--gb-fs-h1) / 1 var(--gb-fonte-serifa); color: var(--gb-cor-acento); }
     .texto { position: relative; display: grid; gap: var(--gb-esp-1); }
     h3 { margin: 0; font: 400 var(--gb-fs-h2) / 1.05 var(--gb-fonte-serifa); }
@@ -76,11 +87,11 @@ import { relogioDe } from './filtros';
     .vazio .total { color: var(--gb-cor-texto-3); }
     .seta { width: 18px; height: 18px; font-size: 18px; transition: transform var(--gb-dur-2) var(--gb-curva-saida); }
     a.painel:focus-visible { outline: 2px solid var(--gb-cor-acento); outline-offset: 3px; }
-    a.painel:focus-visible .fundo { opacity: .3; }
+    a.painel:focus-visible .fundo::after { opacity: .85; }
     a.painel:focus-visible { flex-grow: 1.6; border-color: var(--gb-cor-acento); }
     @media (hover: hover) and (pointer: fine) {
       a.painel:hover { flex-grow: 1.6; border-color: var(--gb-cor-acento); }
-      a.painel:hover .fundo { opacity: .3; }
+      a.painel:hover .fundo::after { opacity: .85; }
       a.painel:hover .seta { transform: translateX(4px); }
     }
     @media (max-width: 900px) {
@@ -91,6 +102,10 @@ import { relogioDe } from './filtros';
 })
 export class Aberturas {
   readonly jogos = input.required<JogoCliente[]>();
+
+  protected readonly fotos = FOTOS_ABERTURAS;
+  protected readonly src = srcDe;
+  protected readonly srcset = srcsetDe;
 
   protected readonly paineis = computed(() =>
     SECOES.filter((s) => s.params).map((s) => ({

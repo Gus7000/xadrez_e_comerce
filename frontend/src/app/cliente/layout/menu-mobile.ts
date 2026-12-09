@@ -23,7 +23,7 @@ import { SECOES } from './secoes';
       <button gbBotao variante="texto" somenteIcone type="button" aria-label="Fechar menu" (click)="fechar.emit()">
         <mat-icon>close</mat-icon>
       </button>
-      <a class="marca" routerLink="/catalogo" aria-label="Gambito Store, ir para a coleção"><app-logo aria-hidden="true" /></a>
+      <a class="marca" routerLink="/catalogo"><app-logo aria-hidden="true" /><span class="gb-sr-only">Gambito Store, ir para a coleção</span></a>
       <span class="menu-espaco" aria-hidden="true"></span>
     </div>
     <div class="menu-corpo gb-conteudo">

@@ -1,0 +1,37 @@
+# tipo	id	arquivo
+# Uma linha por foto. A 1ª foto de cada item vira a principal. Máximo de 5 por item (regra do backend).
+# Cada foto foi escolhida para combinar com o material do item no import.sql (madeira, mármore, vidro).
+# Itens sem foto adequada ficam sem foto (o front mostra "Foto em breve"), em vez de uma foto enganosa.
+# Créditos de cada arquivo: docs/CREDITOS-IMAGENS.md
+#
+# --- Conjuntos (jogo-xadrez) ---
+jogo-xadrez	1	conjunto-madeira-classico-1.jpg
+jogo-xadrez	1	conjunto-madeira-classico-2.jpg
+jogo-xadrez	2	conjunto-marmore.jpg
+jogo-xadrez	4	conjunto-nogueira.jpg
+jogo-xadrez	5	conjunto-madeira-tabuleiro.jpg
+jogo-xadrez	6	conjunto-vidro-fosco.jpg
+jogo-xadrez	8	conjunto-madeira-clube.jpg
+jogo-xadrez	10	conjunto-madeira-partida.jpg
+jogo-xadrez	11	conjunto-torneio-relogio.jpg
+jogo-xadrez	12	conjunto-torneio-salao.jpg
+jogo-xadrez	13	conjunto-madeira-escura.jpg
+jogo-xadrez	14	conjunto-cristal.jpg
+# --- Tabuleiros ---
+tabuleiro	1	tabuleiro-madeira.jpg
+tabuleiro	2	conjunto-vidro-fosco.jpg
+tabuleiro	3	conjunto-marmore.jpg
+tabuleiro	4	tabuleiro-madeira-2.jpg
+tabuleiro	5	conjunto-marmore.jpg
+tabuleiro	7	conjunto-vidro-fosco.jpg
+tabuleiro	8	tabuleiro-madeira.jpg
+# --- Kits de peças ---
+kit-peca	1	pecas-madeira.jpg
+kit-peca	2	conjunto-vidro-fosco.jpg
+kit-peca	3	pecas-madeira-2.jpg
+kit-peca	6	conjunto-vidro-fosco.jpg
+# --- Relógios (só os analógicos: não há foto livre de relógio digital sem marca) ---
+relogio	3	relogio-analogico.jpg
+relogio	4	relogio-analogico.jpg
+relogio	7	relogio-analogico.jpg
+relogio	8	relogio-analogico.jpg
