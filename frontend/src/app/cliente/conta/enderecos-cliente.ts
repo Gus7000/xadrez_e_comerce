@@ -1,28 +1,25 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
 import { Cidade, EnderecoRequest, EnderecoResponse, Estado } from '../../models/endereco.model';
 import { EnderecoService } from '../../services/endereco.service';
+import { Botao, Esqueleto, Estado as EstadoVazio, Migalhas, TituloSecao } from '../../shared/ui';
 
 @Component({
   selector: 'app-enderecos-cliente',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatSnackBarModule, MatProgressBarModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, Botao, Esqueleto, EstadoVazio, Migalhas, TituloSecao, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatSnackBarModule, MatProgressBarModule],
   template: `
     <section class="pagina">
-      <a class="voltar" routerLink="/conta"><mat-icon>arrow_back</mat-icon> Minha conta</a>
-      <header>
-        <span class="eyebrow">Área do cliente</span>
-        <h1>Meus endereços</h1>
-      </header>
+      <gb-migalhas [itens]="[{ rotulo: 'Minha conta', link: '/conta' }, { rotulo: 'Endereços' }]" />
+      <gb-titulo-secao nivel="h1" tamanho="h2" rotulo="Sua conta">Endereços</gb-titulo-secao>
 
       <div class="conteudo">
         <article class="painel formulario">
@@ -37,11 +34,10 @@ import { EnderecoService } from '../../services/endereco.service';
                 @if (form.controls.cep.hasError('required')) { <mat-error>O CEP é obrigatório.</mat-error> }
                 @if (form.controls.cep.hasError('pattern')) { <mat-error>Informe um CEP válido.</mat-error> }
               </mat-form-field>
-              <button mat-stroked-button type="button" class="buscar-cep"
-                      [disabled]="consultandoCep() || normalizarCep(form.controls.cep.value).length !== 8"
+              <button gbBotao variante="secundario" type="button" class="buscar-cep" [carregando]="consultandoCep()"
+                      [disabled]="normalizarCep(form.controls.cep.value).length !== 8"
                       (click)="consultarCep()">
-                <mat-icon>search</mat-icon>
-                {{ consultandoCep() ? 'Buscando...' : 'Buscar CEP' }}
+                <mat-icon>search</mat-icon> Buscar CEP
               </button>
             </div>
             <div class="duas-colunas">
@@ -80,8 +76,8 @@ import { EnderecoService } from '../../services/endereco.service';
               </mat-form-field>
             </div>
             <div class="acoes">
-              @if (editandoId() !== null) { <button mat-button type="button" (click)="cancelar()">Cancelar edição</button> }
-              <button mat-flat-button type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : 'Salvar endereço' }}</button>
+              @if (editandoId() !== null) { <button gbBotao variante="texto" type="button" (click)="cancelar()">Cancelar edição</button> }
+              <button gbBotao type="submit" [carregando]="salvando()">Salvar endereço</button>
             </div>
           </form>
         </article>
@@ -89,9 +85,9 @@ import { EnderecoService } from '../../services/endereco.service';
         <article class="painel lista">
           <h2>Endereços cadastrados</h2>
           @if (carregando()) {
-            <p class="vazio">Carregando endereços...</p>
+            <div role="status" aria-label="Carregando endereços"><gb-esqueleto altura="4em" /><gb-esqueleto altura="4em" /></div>
           } @else if (!enderecos().length) {
-            <p class="vazio"><mat-icon>location_off</mat-icon>Nenhum endereço cadastrado.</p>
+            <gb-estado icone="location_off" titulo="Nenhum endereço ainda." texto="Cadastre um endereço para receber seus pedidos." />
           } @else {
             @for (endereco of enderecos(); track endereco.id) {
               <div class="endereco">
@@ -101,8 +97,8 @@ import { EnderecoService } from '../../services/endereco.service';
                   @if (endereco.complemento) { <small>{{ endereco.complemento }}</small> }
                 </div>
                 <div class="acoes-item">
-                  <button mat-icon-button type="button" aria-label="Editar endereço" (click)="editar(endereco)"><mat-icon>edit</mat-icon></button>
-                  <button mat-icon-button type="button" class="excluir" aria-label="Excluir endereço" (click)="excluir(endereco)"><mat-icon>delete</mat-icon></button>
+                  <button gbBotao variante="texto" somenteIcone type="button" [attr.aria-label]="'Editar ' + endereco.rua + ', ' + endereco.numero" (click)="editar(endereco)"><mat-icon>edit</mat-icon></button>
+                  <button gbBotao variante="texto" somenteIcone type="button" class="excluir" [attr.aria-label]="'Excluir ' + endereco.rua + ', ' + endereco.numero" (click)="excluir(endereco)"><mat-icon>delete_outline</mat-icon></button>
                 </div>
               </div>
             }
@@ -112,33 +108,27 @@ import { EnderecoService } from '../../services/endereco.service';
     </section>
   `,
   styles: `
-    .pagina { max-width: 1180px; margin: 0 auto; padding: 32px 40px 72px; }
-    .voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--gb-ink-2); text-decoration: none; margin-bottom: 24px; }
-    .eyebrow { color: var(--gb-brass); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 6px 0 24px; font-family: var(--gb-serif); font-size: 42px; font-weight: 500; }
-    .conteudo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
-    .painel { border: 1px solid var(--gb-line); background: var(--gb-surface); padding: 24px; }
-    h2 { margin: 0 0 18px; font-family: var(--gb-serif); font-size: 24px; font-weight: 500; }
-    form { display: grid; gap: 4px; padding-top: 12px; }
+    .pagina { display: grid; gap: var(--gb-esp-5); }
+    .conteudo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: var(--gb-esp-6); align-items: start; }
+    .painel { padding: var(--gb-esp-5); background: var(--gb-cor-superficie); border-radius: var(--gb-raio-2); }
+    h2 { margin: 0 0 var(--gb-esp-4); font: 400 var(--gb-fs-h3) / 1.25 var(--gb-fonte-serifa); }
+    form { display: grid; gap: var(--gb-esp-1); padding-top: var(--gb-esp-3); }
     mat-form-field { width: 100%; }
-    .duas-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; }
-    .duas-colunas:first-of-type { grid-template-columns: minmax(0, 1fr) 180px; }
+    .duas-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: var(--gb-esp-3); }
     .numero { min-width: 0; }
     .cep { max-width: 220px; }
-    .cep-linha { display: flex; align-items: center; gap: 12px; }
-    .buscar-cep { min-height: 56px; margin: 0; }
-    .acoes { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-    .lista { padding: 24px 24px 12px; }
-    .endereco { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--gb-line); }
+    .cep-linha { display: flex; align-items: flex-start; gap: var(--gb-esp-3); margin-bottom: var(--gb-esp-4); }
+    .buscar-cep { margin-top: 4px; }
+    .acoes { display: flex; justify-content: flex-end; align-items: center; gap: var(--gb-esp-2); }
+    .endereco { display: flex; justify-content: space-between; gap: var(--gb-esp-3); padding-block: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
     .endereco:last-child { border-bottom: 0; }
-    .endereco div:first-child { display: grid; gap: 4px; }
-    .endereco span, .endereco small { color: var(--gb-muted); }
+    .endereco div:first-child { display: grid; gap: var(--gb-esp-1); min-width: 0; }
+    .endereco span, .endereco small { color: var(--gb-cor-texto-2); font-size: var(--gb-fs-pequeno); }
     .acoes-item { display: flex; flex-shrink: 0; }
-    .excluir { color: var(--gb-danger); }
-    .vazio { min-height: 120px; display: grid; place-items: center; color: var(--gb-muted); text-align: center; }
-    .vazio mat-icon { color: var(--gb-brass); }
-    @media (max-width: 840px) { .conteudo { grid-template-columns: 1fr; } }
-    @media (max-width: 600px) { .pagina { padding: 24px 16px 48px; } .duas-colunas { grid-template-columns: 1fr; } .cep-linha { align-items: stretch; } .cep { max-width: none; flex: 1; } .buscar-cep { align-self: center; } }
+    .excluir { color: var(--gb-cor-erro); }
+    [role=status] { display: grid; gap: var(--gb-esp-3); }
+    @media (max-width: 1100px) { .conteudo { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .duas-colunas { grid-template-columns: 1fr; } .cep-linha { flex-direction: column; align-items: stretch; } .cep { max-width: none; } }
   `,
 })
 export class EnderecosCliente implements OnInit {

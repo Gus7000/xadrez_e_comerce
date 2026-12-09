@@ -1,190 +1,215 @@
-import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
-import { JogoCliente } from '../../models/cliente.model';
+import { GaleriaCliente, JogoCliente } from '../../models/cliente.model';
 import { AuthService } from '../../services/auth.service';
+import { CarrinhoService } from '../../services/carrinho.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { ListaDesejosService } from '../../services/lista-desejos.service';
+import { Logo } from '../../shared/logo/logo';
+import { Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, rotuloRelogio } from '../../shared/ui';
 
+type Aba = 'conjunto' | 'tabuleiro' | 'kit-peca' | 'relogio';
+const ORIGEM: Record<Aba, GaleriaCliente['origem']> = { conjunto: 'jogo-xadrez', tabuleiro: 'tabuleiro', 'kit-peca': 'kit-peca', relogio: 'relogio' };
+
+/** Página do conjunto: galeria por componente, ficha técnica e "Adicionar ao carrinho". */
 @Component({
   selector: 'app-conjunto-detalhe',
-  standalone: true,
-  imports: [CurrencyPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, ImagemUrlPipe],
+  imports: [RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="detalhe">
+    <section class="gb-conteudo pagina">
+      <gb-migalhas [itens]="[{ rotulo: 'Início', link: '/catalogo' }, { rotulo: 'Coleção', link: '/catalogo' }, { rotulo: jogo()?.nome ?? 'Conjunto' }]" />
+
       @if (carregando()) {
-        <div class="estado"><mat-spinner diameter="38" /><span>Carregando conjunto...</span></div>
+        <div class="conteudo" role="status" aria-label="Carregando conjunto">
+          <gb-esqueleto proporcao="4 / 5" />
+          <div class="info"><gb-esqueleto largura="30%" /><gb-esqueleto altura="3em" largura="80%" /><gb-esqueleto altura="2em" largura="40%" /><gb-esqueleto altura="6em" /></div>
+        </div>
       } @else if (erro()) {
-        <div class="estado"><mat-icon>cloud_off</mat-icon><strong>Conjunto não encontrado.</strong><a mat-stroked-button routerLink="/catalogo">Voltar ao catálogo</a></div>
+        <gb-estado tipo="erro" icone="search_off" titulo="Conjunto não encontrado." texto="Ele pode ter saído da coleção.">
+          <a gbBotao routerLink="/catalogo">Voltar à coleção</a>
+        </gb-estado>
       } @else if (jogo(); as jogo) {
-        <a class="voltar" routerLink="/catalogo"><mat-icon>arrow_back</mat-icon> Catálogo</a>
         <div class="conteudo">
-          <div class="imagens">
-            <nav class="abas-imagem" aria-label="Galeria por origem">
-              <button type="button" [class.ativa]="abaImagem() === 'principal'" (click)="selecionarAba('principal')">Principal</button>
-              <button type="button" [class.ativa]="abaImagem() === 'tabuleiro'" (click)="selecionarAba('tabuleiro')">Tabuleiro</button>
-              <button type="button" [class.ativa]="abaImagem() === 'kit-peca'" (click)="selecionarAba('kit-peca')">Kit de peças</button>
-              @if (jogo.relogio) { <button type="button" [class.ativa]="abaImagem() === 'relogio'" (click)="selecionarAba('relogio')">Relógio</button> }
-            </nav>
-            @if (abaImagem() === 'principal') {
-              @if (jogo.imagemPrincipalUrl | imagemUrl; as principal) {
-                <img class="principal" [src]="principal" [alt]="jogo.nome">
-              } @else {
-                <div class="sem-imagem"><mat-icon>chess</mat-icon><span>Imagem principal em breve</span></div>
+          <div class="galeria">
+            <div class="abas" role="group" aria-label="Fotos por componente">
+              @for (aba of abas(); track aba.id) {
+                <button gbBotao variante="texto" tamanho="p" type="button" [class.ativa]="abaImagem() === aba.id"
+                        [attr.aria-pressed]="abaImagem() === aba.id" (click)="selecionarAba(aba.id)">{{ aba.rotulo }}</button>
               }
-            } @else if (imagensDaAba().length) {
-              <div class="galeria-principal">
-                @for (imagem of imagensDaAba(); track imagem.id) {
-                  @if (imagem.url | imagemUrl; as url) {
-                    <button type="button" [class.ativa]="imagemAtiva()?.id === imagem.id" (click)="imagemAtiva.set(imagem)"
-                            [attr.aria-label]="'Mostrar imagem ' + ($index + 1)">
-                      <img [src]="url" [alt]="jogo.nome + ' - foto ' + ($index + 1)">
+            </div>
+            <figure class="foto" [style.view-transition-name]="'gb-produto-' + jogo.id">
+              @if (fotoAtiva() | imagemUrl; as url) {
+                <img [src]="url" [alt]="jogo.nome + ' · ' + rotuloAba()">
+              } @else {
+                <div class="sem-foto"><app-logo variant="icone" /><span>{{ abaImagem() === 'conjunto' ? 'Foto em breve' : 'Sem fotos deste componente' }}</span></div>
+              }
+            </figure>
+            @if (fotos().length > 1) {
+              <div class="miniaturas">
+                @for (foto of fotos(); track foto.id) {
+                  @if (foto.url | imagemUrl; as url) {
+                    <button type="button" class="miniatura" [class.ativa]="fotoAtiva() === foto.url" [attr.aria-pressed]="fotoAtiva() === foto.url"
+                            [attr.aria-label]="'Mostrar foto ' + ($index + 1) + ' de ' + fotos().length" (click)="fotoEscolhida.set(foto.url)">
+                      <img [src]="url" alt="" loading="lazy">
                     </button>
                   }
                 }
               </div>
-              @if (imagemAtiva()?.url | imagemUrl; as ativa) {
-                <img class="principal" [src]="ativa" [alt]="jogo.nome">
-              }
-            } @else {
-              <div class="sem-imagem"><mat-icon>photo_library</mat-icon><span>Nenhuma imagem nesta categoria</span></div>
             }
           </div>
+
           <article class="info">
-            <span class="categoria">{{ jogo.relogio ? 'Conjunto completo' : 'Conjunto de jogo' }}</span>
+            <p class="gb-rotulo">{{ jogo.tabuleiro.material.nome }} · {{ relogio() }}</p>
             <h1>{{ jogo.nome }}</h1>
-            <div class="preco-destaque">
-              <span>Valor do conjunto</span>
-              <strong class="preco">{{ jogo.preco | currency:'BRL' }}</strong>
-            </div>
-            <p>{{ jogo.descricao }}</p>
-            <dl>
-              <div><dt>Tabuleiro</dt><dd>{{ jogo.tabuleiro.tamanho }} · {{ jogo.tabuleiro.material.nome }}</dd></div>
-              <div><dt>Kit de peças</dt><dd>{{ jogo.kitPeca.itens.length }} tipos configurados · {{ jogo.kitPeca.fabricante.nome }}</dd></div>
-              @if (jogo.relogio) { <div><dt>Relógio</dt><dd>{{ jogo.relogio.modelo }} · {{ jogo.relogio.dimensoes }}</dd></div> }
-            </dl>
+            <gb-preco [valor]="jogo.preco" tamanho="g" />
+            <p class="descricao">{{ jogo.descricao }}</p>
+
             <div class="acoes">
-              @if (auth.getToken()) {
-                <button mat-stroked-button type="button" [disabled]="alterandoDesejo()" (click)="alternarDesejo(jogo)">
-                  <mat-icon>{{ desejo() ? 'favorite' : 'favorite_border' }}</mat-icon>
-                  {{ desejo() ? 'Na lista de desejos' : 'Adicionar aos desejos' }}
-                </button>
-              }
-              <button mat-flat-button type="button" class="comprar" (click)="entrarParaComprar()">Comprar</button>
+              <button gbBotao type="button" (click)="adicionar(jogo)"><mat-icon>shopping_bag</mat-icon> Adicionar ao carrinho</button>
+              <button gbBotao variante="secundario" somenteIcone type="button" [carregando]="alterandoDesejo()"
+                      [attr.aria-label]="desejo() ? 'Remover dos favoritos' : 'Adicionar aos favoritos'" [attr.aria-pressed]="desejo()"
+                      (click)="alternarDesejo(jogo)"><mat-icon>{{ desejo() ? 'favorite' : 'favorite_border' }}</mat-icon></button>
             </div>
+            @if (adicionado()) {
+              <gb-aviso tipo="sucesso" titulo="Adicionado ao carrinho.">
+                Você tem {{ noCarrinho() }} {{ noCarrinho() === 1 ? 'unidade' : 'unidades' }} deste conjunto. <a routerLink="/carrinho">Ver carrinho</a>
+              </gb-aviso>
+            }
+
+            <dl class="ficha">
+              <div><dt>Tabuleiro</dt><dd>{{ jogo.tabuleiro.tamanho }} · {{ jogo.tabuleiro.material.nome }} · {{ jogo.tabuleiro.fabricante.nome }}</dd></div>
+              <div>
+                <dt>Peças</dt>
+                <dd>
+                  {{ jogo.kitPeca.fabricante.nome }}
+                  @if (pecas().length) { <span class="pecas">@for (p of pecas(); track p) { <gb-tag>{{ p }}</gb-tag> }</span> }
+                </dd>
+              </div>
+              <div><dt>Relógio</dt><dd>@if (jogo.relogio; as r) { {{ relogio() }} · {{ r.modelo }} · {{ r.dimensoes }} } @else { Sem relógio }</dd></div>
+            </dl>
           </article>
         </div>
       }
     </section>
   `,
   styles: `
-    .detalhe { max-width: 1260px; margin: 0 auto; padding: 32px 40px 72px; }
-    .voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--gb-ink-2); text-decoration: none; margin-bottom: 24px; }
-    .conteudo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 48px; align-items: start; }
-    .imagens { min-width: 0; }
-    .principal, .sem-imagem { width: 100%; aspect-ratio: 1 / 1; display: grid; object-fit: contain; background: var(--gb-surface-high); }
-    .sem-imagem { place-content: center; justify-items: center; color: var(--gb-muted); }
-    .sem-imagem mat-icon { width: 64px; height: 64px; font-size: 64px; color: var(--gb-brass); }
-    .galeria { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-    .galeria img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-    .abas-imagem { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--gb-line); overflow-x: auto; }
-    .abas-imagem button { min-height: 42px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--gb-ink-2); font: inherit; cursor: pointer; white-space: nowrap; }
-    .abas-imagem button.ativa { color: var(--gb-brass); border-bottom-color: var(--gb-brass); font-weight: 700; }
-    .galeria-principal { display: grid; grid-template-columns: repeat(5, minmax(0, 72px)); gap: 8px; margin: 10px 0; }
-    .galeria-principal button { padding: 0; border: 2px solid transparent; background: transparent; cursor: pointer; }
-    .galeria-principal button.ativa { border-color: var(--gb-brass); }
-    .galeria-principal img { width: 72px; height: 72px; object-fit: cover; display: block; }
-    .categoria { color: var(--gb-brass); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 10px 0 12px; font-family: var(--gb-serif); font-size: clamp(38px, 5vw, 58px); line-height: 1; font-weight: 500; }
-    .preco-destaque { display: grid; gap: 4px; margin: 18px 0 8px; padding: 14px 16px; border-left: 4px solid var(--gb-brass); background: var(--gb-surface-low); }
-    .preco-destaque span { color: var(--gb-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .preco { display: block; font-family: var(--gb-serif); font-size: 34px; color: var(--gb-ink); }
-    .info > p { color: var(--gb-ink-2); line-height: 1.75; }
-    dl { margin: 24px 0; border-top: 1px solid var(--gb-line); }
-    dl div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--gb-line); }
-    dt { color: var(--gb-muted); font-size: 12px; text-transform: uppercase; }
+    .pagina { display: grid; gap: var(--gb-esp-6); padding-block: var(--gb-esp-6) var(--gb-esp-8); }
+    .conteudo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: var(--gb-esp-9); align-items: start; }
+    .galeria { display: grid; gap: var(--gb-esp-3); min-width: 0; position: sticky; top: calc(var(--gb-topo) + var(--gb-esp-4)); }
+    .abas { display: flex; gap: var(--gb-esp-1); overflow-x: auto; border-bottom: 1px solid var(--gb-cor-linha); }
+    .abas [gbBotao] { border-radius: 0; box-shadow: inset 0 -2px 0 transparent; }
+    .abas [gbBotao]::after { display: none; }
+    .abas [gbBotao].ativa { color: var(--gb-cor-acento); box-shadow: inset 0 -2px 0 var(--gb-cor-acento); }
+    .foto { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--gb-raio-2); background: var(--gb-cor-superficie); }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sem-foto { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--gb-esp-3); color: var(--gb-cor-texto-3); }
+    .sem-foto app-logo { font-size: 72px; color: var(--gb-cor-acento); opacity: .5; }
+    .miniaturas { display: flex; gap: var(--gb-esp-2); flex-wrap: wrap; }
+    .miniatura { width: 72px; aspect-ratio: 4 / 5; padding: 0; border: 1px solid var(--gb-cor-linha); border-radius: var(--gb-raio-1);
+      background: none; cursor: pointer; overflow: hidden; opacity: .7; transition: opacity var(--gb-dur-1); }
+    .miniatura.ativa { opacity: 1; border-color: var(--gb-cor-acento); }
+    .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .info { display: grid; gap: var(--gb-esp-4); align-content: start; }
+    .info .gb-rotulo { margin: 0; }
+    h1 { margin: 0; font: 400 var(--gb-fs-h1) / 1.05 var(--gb-fonte-serifa); }
+    .descricao { margin: 0; color: var(--gb-cor-texto-2); line-height: 1.7; max-width: var(--gb-largura-texto); }
+    .acoes { display: grid; grid-template-columns: 1fr auto; gap: var(--gb-esp-3); margin-top: var(--gb-esp-2); }
+    gb-aviso a { color: inherit; font-weight: 600; }
+    .ficha { margin: var(--gb-esp-4) 0 0; border-top: 1px solid var(--gb-cor-linha); }
+    .ficha div { display: grid; grid-template-columns: 110px 1fr; gap: var(--gb-esp-3); padding-block: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
+    dt { font: 600 var(--gb-fs-rotulo) / 1.6 var(--gb-fonte-sans); letter-spacing: var(--gb-ls-rotulo); text-transform: uppercase; color: var(--gb-cor-texto-3); }
     dd { margin: 0; }
-    .acoes { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
-    .acoes button { min-height: 52px; }
-    .comprar { width: 100%; }
-    .estado { min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    .estado mat-icon { color: var(--gb-brass); }
-    @media (max-width: 800px) { .detalhe { padding: 24px 16px 48px; } .conteudo { grid-template-columns: 1fr; gap: 28px; } }
+    .pecas { display: flex; flex-wrap: wrap; gap: var(--gb-esp-1); margin-top: var(--gb-esp-2); }
+    @media (max-width: 900px) { .conteudo { grid-template-columns: 1fr; gap: var(--gb-esp-6); } .galeria { position: static; } }
   `,
 })
-export class ConjuntoDetalhe implements OnInit {
+export class ConjuntoDetalhe {
   readonly id = input.required<string>();
   private readonly service = inject(CatalogoService);
   protected readonly auth = inject(AuthService);
+  private readonly carrinho = inject(CarrinhoService);
   private readonly listaDesejos = inject(ListaDesejosService);
+
   readonly desejo = signal(false);
   readonly alterandoDesejo = signal(false);
   readonly jogo = signal<JogoCliente | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal<HttpErrorResponse | null>(null);
-  readonly abaImagem = signal<'principal' | 'tabuleiro' | 'kit-peca' | 'relogio'>('principal');
-  readonly imagemAtiva = signal<{ id: number; url: string } | null>(null);
-  readonly imagensDaAba = computed(() => {
-    const jogo = this.jogo();
-    if (!jogo) return [];
-    return jogo.galeria.filter((imagem) => imagem.origem === this.abaImagem());
-  });
+  readonly adicionado = signal(false);
+  readonly abaImagem = signal<Aba>('conjunto');
+  /** Foto escolhida na miniatura; null = primeira da aba. */
+  readonly fotoEscolhida = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.carregar();
-  }
+  readonly relogio = computed(() => { const j = this.jogo(); return j ? rotuloRelogio(j) : ''; });
+  readonly noCarrinho = computed(() => { const j = this.jogo(); return j ? this.carrinho.quantidadeDe(j.id) : 0; });
+  readonly abas = computed(() => {
+    const j = this.jogo();
+    const abas: { id: Aba; rotulo: string }[] = [{ id: 'conjunto', rotulo: 'Conjunto' }, { id: 'tabuleiro', rotulo: 'Tabuleiro' }, { id: 'kit-peca', rotulo: 'Peças' }];
+    if (j?.relogio) abas.push({ id: 'relogio', rotulo: 'Relógio' });
+    return abas;
+  });
+  readonly rotuloAba = computed(() => this.abas().find((a) => a.id === this.abaImagem())?.rotulo ?? '');
+  /** Fotos da aba; no "Conjunto" a principal vem primeiro. Tudo vem da API (GET /imagens/{id}). */
+  readonly fotos = computed(() => {
+    const j = this.jogo();
+    if (!j) return [];
+    const daAba = j.galeria.filter((img) => img.origem === ORIGEM[this.abaImagem()]).sort((a, b) => Number(b.principal) - Number(a.principal) || a.ordem - b.ordem);
+    if (this.abaImagem() === 'conjunto' && j.imagemPrincipalUrl && !daAba.some((img) => img.url === j.imagemPrincipalUrl)) {
+      return [{ id: -1, url: j.imagemPrincipalUrl } as GaleriaCliente, ...daAba];
+    }
+    return daAba;
+  });
+  readonly fotoAtiva = computed(() => this.fotoEscolhida() ?? this.fotos()[0]?.url ?? null);
+  /** Peças do kit, como a API descreve (nome e quantidade). */
+  readonly pecas = computed(() => this.jogo()?.kitPeca.itens.map((i) => `${i.quantidade}× ${i.peca.tipo} ${i.peca.cor}`.trim()) ?? []);
 
   constructor() {
+    // Recarrega quando o :id muda (navegar de um conjunto para outro reaproveita o componente).
+    effect(() => this.carregar(this.id()));
+  }
+
+  carregar(id: string): void {
+    this.carregando.set(true);
+    this.erro.set(null);
+    this.adicionado.set(false);
+    this.abaImagem.set('conjunto');
+    this.fotoEscolhida.set(null);
+    this.service.findById(id).subscribe({
+      next: (jogo) => { this.jogo.set(jogo); this.carregando.set(false); },
+      error: (erro: HttpErrorResponse) => { this.erro.set(erro); this.carregando.set(false); },
+    });
     if (this.auth.getToken()) {
       this.listaDesejos.findMinhaLista().subscribe({
-        next: (lista) => this.desejo.set(lista.jogos.some((jogo) => String(jogo.id) === this.id())),
+        next: (lista) => this.desejo.set(lista.jogos.some((jogo) => String(jogo.id) === id)),
       });
     }
   }
 
-  alternarDesejo(jogo: JogoCliente): void {
-    this.alterandoDesejo.set(true);
-    const operacao = this.desejo()
-      ? this.listaDesejos.remover(jogo.id)
-      : this.listaDesejos.adicionar(jogo.id);
-    operacao.subscribe({
-      next: () => {
-        this.desejo.update((atual) => !atual);
-        this.alterandoDesejo.set(false);
-      },
-      error: () => this.alterandoDesejo.set(false),
-    });
-  }
-
-  carregar(): void {
-    this.carregando.set(true);
-    this.service.findById(this.id()).subscribe({
-      next: (jogo) => {
-        this.jogo.set(jogo);
-        this.selecionarAba(this.abaImagem());
-        this.carregando.set(false);
-      },
-      error: (erro: HttpErrorResponse) => { this.erro.set(erro); this.carregando.set(false); },
-    });
-  }
-
-  selecionarAba(aba: 'principal' | 'tabuleiro' | 'kit-peca' | 'relogio'): void {
+  selecionarAba(aba: Aba): void {
     this.abaImagem.set(aba);
-    if (aba === 'principal') {
-      this.imagemAtiva.set(null);
+    this.fotoEscolhida.set(null);
+  }
+
+  /** O carrinho é local: não exige login. O login é pedido só na finalização. */
+  adicionar(jogo: JogoCliente): void {
+    this.carrinho.adicionar(jogo.id);
+    this.adicionado.set(true);
+  }
+
+  alternarDesejo(jogo: JogoCliente): void {
+    if (!this.auth.getToken()) {
+      this.auth.login(`/catalogo/${jogo.id}`);
       return;
     }
-    const primeira = this.jogo()?.galeria.find((imagem) => imagem.origem === aba) ?? null;
-    this.imagemAtiva.set(primeira);
-  }
-
-  entrarParaComprar(): void {
-    if (this.auth.getToken()) return;
-    this.auth.login('/acesso');
+    this.alterandoDesejo.set(true);
+    const operacao = this.desejo() ? this.listaDesejos.remover(jogo.id) : this.listaDesejos.adicionar(jogo.id);
+    operacao.subscribe({
+      next: () => { this.desejo.update((atual) => !atual); this.alterandoDesejo.set(false); },
+      error: () => this.alterandoDesejo.set(false),
+    });
   }
 }

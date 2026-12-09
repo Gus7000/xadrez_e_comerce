@@ -1,0 +1,140 @@
+<div gbHeroi>
+  <app-intro />
+
+  <!-- Seção editorial logo depois da intro -->
+  <header class="editorial gb-conteudo">
+    @if (abertura(); as a) {
+      <gb-titulo-secao nivel="h1" tamanho="display" rotulo="Coleção Gambito · Abertura">
+        {{ a.rotulo }}, <em>{{ a.descricao }}</em>.
+      </gb-titulo-secao>
+      <div class="editorial-lado">
+        <p class="gb-lead">Conjuntos que vêm {{ a.params?.relogio === 'sem' ? 'sem relógio' : 'com ' + a.descricao }}.</p>
+        <a gbBotao variante="texto" routerLink="/catalogo">Ver toda a coleção</a>
+      </div>
+    } @else {
+      <gb-titulo-secao gbRevelar nivel="h1" tamanho="display" rotulo="Coleção Gambito">
+        Escolha o tabuleiro que acompanha sua próxima <em>partida</em>.
+      </gb-titulo-secao>
+      <div class="editorial-lado" gbRevelar [atraso]="150">
+        <p class="gb-lead">Conjuntos completos, com tabuleiro, peças e relógio escolhidos para jogar juntos.</p>
+        <a gbBotao variante="secundario" href="#colecao" (click)="irParaColecao($event)">
+          Ver a coleção <mat-icon class="gb-seta">arrow_downward</mat-icon>
+        </a>
+      </div>
+    }
+  </header>
+</div>
+
+@if (!abertura() && jogos().length) {
+  <app-aberturas [jogos]="jogos()" />
+}
+
+<section id="colecao" class="colecao gb-conteudo" tabindex="-1" aria-labelledby="titulo-colecao">
+  <div class="cabeca">
+    <gb-titulo-secao id="titulo-colecao" nivel="h2" tamanho="h2" rotulo="A coleção">
+      @if (abertura(); as a) { {{ a.rotulo }} } @else { Todos os <em>conjuntos</em> }
+    </gb-titulo-secao>
+    <p class="contagem" aria-live="polite" aria-atomic="true">
+      @if (!carregando() && !erro()) {
+        {{ filtrados().length }} {{ filtrados().length === 1 ? 'conjunto' : 'conjuntos' }}
+        @if (totalAtivos()) { <span class="de">de {{ jogos().length }}</span> }
+      }
+    </p>
+  </div>
+
+  <div class="barra" role="search" aria-label="Buscar e ordenar conjuntos">
+    <label class="gb-campo-linha busca">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <span class="gb-sr-only">Buscar conjunto</span>
+      <input type="search" placeholder="Buscar por nome ou descrição" [value]="busca()" (input)="digitarBusca($any($event.target).value)"
+             (keydown.enter)="$event.preventDefault()">
+    </label>
+    <button #botaoFiltrar gbBotao variante="secundario" type="button" class="so-compacto"
+            aria-controls="gb-drawer-filtros" [attr.aria-expanded]="drawerAberto()" (click)="abrirFiltros()">
+      <mat-icon>tune</mat-icon> Filtrar @if (totalAtivos()) { ({{ totalAtivos() }}) }
+    </button>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ordem">
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [value]="filtros().ordem" (selectionChange)="atualizar({ ordem: $event.value })">
+        <mat-option value="nome">Nome (A–Z)</mat-option>
+        <mat-option value="menor">Menor preço</mat-option>
+        <mat-option value="maior">Maior preço</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (chips().length) {
+    <div class="chips" aria-label="Filtros ativos" role="group">
+      @for (c of chips(); track c.id) {
+        <gb-chip modo="removivel" [rotulo]="c.rotulo" (remover)="atualizar(c.remover)" />
+      }
+      <button gbBotao variante="texto" tamanho="p" type="button" (click)="limparFiltros()">Limpar tudo</button>
+    </div>
+  }
+
+  <div class="layout">
+    <aside class="lateral so-largo" aria-label="Filtros">
+      <app-painel-filtros [filtros]="filtros()" [opcoes]="opcoes()" [faixa]="faixa()" (alterar)="atualizar($event)" />
+    </aside>
+
+    <div class="resultado">
+      @if (carregando()) {
+        <div class="grade" role="status" aria-label="Carregando conjuntos">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="esqueleto"><gb-esqueleto proporcao="4 / 5" /><gb-esqueleto largura="40%" /><gb-esqueleto altura="1.5em" largura="70%" /></div>
+          }
+        </div>
+      } @else if (erro()) {
+        <gb-estado tipo="erro" icone="cloud_off" titulo="Não foi possível carregar a coleção." texto="Verifique sua conexão e tente de novo.">
+          <button gbBotao type="button" (click)="carregar()">Tentar de novo</button>
+        </gb-estado>
+      } @else if (!jogos().length) {
+        <gb-estado titulo="A coleção está sendo montada." texto="Ainda não há conjuntos à venda. Volte em breve." />
+      } @else if (!filtrados().length) {
+        <gb-estado icone="search_off" titulo="Nenhum conjunto com esses filtros." texto="Tente outra busca ou remova um filtro.">
+          <button gbBotao variante="secundario" type="button" (click)="limparFiltros()">Limpar filtros</button>
+        </gb-estado>
+      } @else {
+        <div class="grade">
+          @for (jogo of mostrados(); track jogo.id) {
+            <gb-card-produto [jogo]="jogo" [atraso]="($index % 3) * 80" [favorito]="desejos().has(jogo.id)"
+                             [alterandoFavorito]="alterandoDesejo() === jogo.id" (alternarFavorito)="alternarDesejo($event)" />
+          }
+        </div>
+        @if (filtrados().length > mostrados().length) {
+          <div class="mais">
+            <p class="gb-pequeno">Mostrando {{ mostrados().length }} de {{ filtrados().length }}</p>
+            <button gbBotao variante="secundario" type="button" (click)="verMais()">Ver mais</button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Citação: Siegbert Tarrasch (1862–1934), domínio público; prefácio de "The Game of Chess". -->
+<figure class="citacao gb-conteudo" gbRevelar>
+  <blockquote>“O xadrez, como o amor e a música, tem o poder de fazer os homens <em>felizes</em>.”</blockquote>
+  <figcaption class="gb-rotulo">Siegbert Tarrasch</figcaption>
+</figure>
+
+@if (drawerAberto()) {
+  <div class="veu" aria-hidden="true" (click)="fecharFiltros()" animate.enter="veu-entra" animate.leave="veu-sai"></div>
+  <div id="gb-drawer-filtros" class="drawer" role="dialog" aria-modal="true" aria-labelledby="titulo-drawer"
+       cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="fecharFiltros()"
+       animate.enter="drawer-entra" animate.leave="drawer-sai">
+    <div class="drawer-topo">
+      <h2 id="titulo-drawer">Filtros</h2>
+      <button gbBotao variante="texto" somenteIcone type="button" aria-label="Fechar filtros" (click)="fecharFiltros()"><mat-icon>close</mat-icon></button>
+    </div>
+    <div class="drawer-corpo">
+      <app-painel-filtros [filtros]="filtros()" [opcoes]="opcoes()" [faixa]="faixa()" (alterar)="atualizar($event)" />
+    </div>
+    <div class="drawer-rodape">
+      <button gbBotao variante="texto" type="button" [disabled]="!totalAtivos()" (click)="limparFiltros()">Limpar tudo</button>
+      <button gbBotao type="button" (click)="fecharFiltros()">
+        Ver {{ filtrados().length }} {{ filtrados().length === 1 ? 'conjunto' : 'conjuntos' }}
+      </button>
+    </div>
+  </div>
+}

@@ -27,7 +27,7 @@ export interface TabuleiroCliente {
 
 export interface ItemKitCliente {
   id: number;
-  peca: { id: number; nome: string; tipo: string; cor: string };
+  peca: { id: number; tipo: string; cor: string; material?: MaterialCliente | null; diametroCm?: number | null; alturaCm?: number | null };
   quantidade: number;
 }
 

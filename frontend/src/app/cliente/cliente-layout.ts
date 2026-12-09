@@ -1,117 +1,56 @@
-import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { MAT_SELECT_CONFIG } from '@angular/material/select';
 import { AuthService } from '../services/auth.service';
 import { MeService } from '../services/me.service';
-import { ImagemUrlPipe } from '../core/imagem-url.pipe';
-import { Logo } from '../shared/logo/logo';
+import { Cabecalho } from './layout/cabecalho';
+import { Rodape } from './layout/rodape';
 
+/**
+ * Casca da loja: aplica o padrão (.gb-loja, frontend/DESIGN.md), header, conteúdo e rodapé.
+ * Os tokens --gb-cor-* e o tema do Material da loja ficam em src/loja.scss.
+ */
 @Component({
   selector: 'app-cliente-layout',
-  standalone: true,
-  imports: [Logo, RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, MatTooltipModule, ImagemUrlPipe],
+  imports: [RouterOutlet, Cabecalho, Rodape],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'gb-loja' },
+  // Painéis de mat-select abrem no overlay (fora deste elemento): levam o tema da loja junto.
+  providers: [{ provide: MAT_SELECT_CONFIG, useValue: { overlayPanelClass: 'gb-loja' } }],
   template: `
-    <header class="topo">
-      <a class="marca" routerLink="/catalogo" aria-label="Gambito Store, ir para o catálogo">
-        <app-logo />
-      </a>
-      <nav aria-label="Navegação principal">
-        <a routerLink="/catalogo" routerLinkActive="ativa" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
-      </nav>
-      <button mat-icon-button type="button" class="conta"
-              [matTooltip]="auth.getToken() ? 'Minha conta' : 'Entrar'"
-              [attr.aria-label]="auth.getToken() ? 'Minha conta' : 'Entrar com Keycloak'"
-              (click)="abrirConta()">
-        @if (auth.getToken() && (me.fotoUrl() | imagemUrl); as foto) {
-          <img [src]="foto" alt="Minha conta">
-        } @else {
-          <mat-icon>person</mat-icon>
-        }
-      </button>
-    </header>
-    <main>
+    <a class="pular" href="#conteudo" (click)="irParaConteudo($event)">Pular para o conteúdo</a>
+    <gb-cabecalho [sentinela]="sentinela" />
+    <main id="conteudo" tabindex="-1">
+      <div #sentinela class="sentinela" aria-hidden="true"></div>
       <router-outlet />
     </main>
+    <gb-rodape />
   `,
   styles: `
-    :host {
-      display: block;
-      min-height: 100%;
-      color-scheme: dark;
-      --gb-paper: #141218;
-      --gb-surface: #1d1b20;
-      --gb-surface-low: #211f24;
-      --gb-surface-high: #2b292f;
-      --gb-line: #494551;
-      --gb-ink: #e6e0e9;
-      --gb-ink-2: #cbc4d2;
-      --gb-muted: #948e9c;
-      --gb-brass: #e7c365;
-      --gb-walnut: #1d1b20;
-      --gb-walnut-hover: #2b292f;
-      --gb-on-walnut: #e6e0e9;
-      --gb-on-walnut-muted: #cbc4d2;
-      --gb-danger: #ffb4ab;
-      --mat-sys-primary: #e7c365;
-      --mat-sys-on-primary: #3e2e00;
-      --mat-sys-primary-container: #c9a74d;
-      --mat-sys-on-primary-container: #503d00;
-      --mat-sys-secondary: #cdc0e9;
-      --mat-sys-on-secondary: #342b4b;
-      --mat-sys-secondary-container: #4d4465;
-      --mat-sys-on-secondary-container: #bfb2da;
-      --mat-sys-tertiary: #e7c365;
-      --mat-sys-on-tertiary: #3e2e00;
-      --mat-sys-tertiary-container: #c9a74d;
-      --mat-sys-on-tertiary-container: #503d00;
-      --mat-sys-surface: #141218;
-      --mat-sys-surface-bright: #3b383e;
-      --mat-sys-surface-container-lowest: #0f0d13;
-      --mat-sys-surface-container-low: #1d1b20;
-      --mat-sys-surface-container: #211f24;
-      --mat-sys-surface-container-high: #2b292f;
-      --mat-sys-surface-container-highest: #36343a;
-      --mat-sys-on-surface: #e6e0e9;
-      --mat-sys-on-surface-variant: #cbc4d2;
-      --mat-sys-outline: #948e9c;
-      --mat-sys-outline-variant: #494551;
-      --mat-sys-error: #ffb4ab;
-      --mat-sys-on-error: #690005;
-      --mat-sys-error-container: #93000a;
-      --mat-sys-on-error-container: #ffdad6;
-      background: var(--gb-paper);
-      color: var(--gb-ink);
+    :host { display: flex; flex-direction: column; min-height: 100%; }
+    main { flex: 1; position: relative; outline: none; }
+    .sentinela { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+    .pular {
+      position: fixed; top: var(--gb-esp-2); left: var(--gb-esp-2); z-index: 60; padding: var(--gb-esp-3) var(--gb-esp-4);
+      background: var(--gb-cor-acento); color: var(--gb-cor-sobre-acento); font-weight: 600; text-decoration: none;
+      border-radius: var(--gb-raio-1); transform: translateY(-200%);
     }
-    .topo { height: 76px; padding: 0 40px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid var(--gb-line); background: var(--gb-paper); color: var(--gb-ink); position: sticky; top: 0; z-index: 20; }
-    .marca { display: flex; align-items: center; color: var(--gb-brass); font-size: 28px; text-decoration: none; width: fit-content; }
-    .marca:focus-visible { outline: 2px solid var(--gb-brass); outline-offset: 6px; }
-    nav { display: flex; align-items: center; }
-    nav a { color: var(--gb-on-walnut-muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 27px 8px 24px; border-bottom: 3px solid transparent; }
-    nav a.ativa { color: var(--gb-brass); border-bottom-color: var(--gb-brass); }
-    /* Sem o padding de 8px do mat-icon-button a foto (ou o ícone) fica no centro do círculo. */
-    .conta { justify-self: end; padding: 0; display: inline-grid; place-items: center; overflow: hidden; color: var(--gb-on-walnut); border: 1px solid var(--gb-line); }
-    .conta img { display: block; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-    main { min-height: calc(100vh - 76px); }
-    @media (max-width: 640px) { .topo { height: 68px; padding: 0 16px; } .marca { font-size: 24px; } nav { display: none; } main { min-height: calc(100vh - 68px); } }
+    .pular:focus { transform: none; }
   `,
 })
 export class ClienteLayout {
-  protected readonly auth = inject(AuthService);
-  protected readonly me = inject(MeService);
-  private readonly router = inject(Router);
+  private readonly documento = inject(DOCUMENT);
 
   constructor() {
-    if (this.auth.getToken()) this.me.carregar();
+    const auth = inject(AuthService);
+    if (auth.getToken()) inject(MeService).carregar();
+    // Fundo da loja no <html> (inclusive na rolagem "elástica"); sai ao ir para o admin.
+    this.documento.documentElement.classList.add('gb-loja-pagina');
+    inject(DestroyRef).onDestroy(() => this.documento.documentElement.classList.remove('gb-loja-pagina'));
   }
 
-  abrirConta(): void {
-    if (this.auth.getToken()) {
-      void this.router.navigateByUrl('/conta');
-      return;
-    }
-    this.auth.login('/acesso');
+  protected irParaConteudo(evento: Event): void {
+    evento.preventDefault();
+    this.documento.getElementById('conteudo')?.focus();
   }
 }
-

@@ -5,6 +5,7 @@ import { AdminLayout } from './admin/layout/admin-layout';
 import { SecaoAbas } from './admin/shared/secao-abas';
 import { adminGuard } from './core/admin.guard';
 import { clienteGuard } from './core/cliente.guard';
+import { devGuard } from './core/dev.guard';
 
 // Telas carregadas sob demanda (loadComponent) para manter o bundle inicial pequeno.
 export const routes: Routes = [
@@ -17,6 +18,8 @@ export const routes: Routes = [
       { path: 'acesso', loadComponent: () => import('./components/acesso/acesso').then((m) => m.Acesso), title: 'Escolha de acesso | Gambito' },
       { path: 'catalogo', loadComponent: () => import('./cliente/catalogo/catalogo').then((m) => m.Catalogo), title: 'Catálogo | Gambito' },
       { path: 'catalogo/:id', loadComponent: () => import('./cliente/catalogo/conjunto-detalhe').then((m) => m.ConjuntoDetalhe), title: 'Conjunto | Gambito' },
+      // Carrinho no navegador (localStorage); não exige login.
+      { path: 'carrinho', loadComponent: () => import('./cliente/carrinho/carrinho').then((m) => m.Carrinho), title: 'Carrinho | Gambito' },
       {
         path: 'conta',
         canActivate: [clienteGuard],
@@ -117,5 +120,16 @@ export const routes: Routes = [
   // Tela do cliente (Trabalho 04 - ViaCEP), fora do painel admin
   { path: 'enderecos', redirectTo: 'conta/enderecos', pathMatch: 'full' },
 
-  { path: '**', redirectTo: 'catalogo' },
+  // Vitrine do padrão de design (frontend/DESIGN.md). Só existe em desenvolvimento.
+  { path: 'estilo', canMatch: [devGuard], loadComponent: () => import('./dev/estilo').then((m) => m.Estilo), title: 'Padrão de design | Gambito' },
+
+  // 404 da loja, dentro da casca do cliente. Fica num wildcard próprio no fim: um '**' dentro
+  // da rota '' da loja capturaria também /admin.
+  {
+    path: '**',
+    loadComponent: () => import('./cliente/cliente-layout').then((m) => m.ClienteLayout),
+    children: [
+      { path: '', loadComponent: () => import('./cliente/nao-encontrado').then((m) => m.NaoEncontrado), title: 'Página não encontrada | Gambito' },
+    ],
+  },
 ];

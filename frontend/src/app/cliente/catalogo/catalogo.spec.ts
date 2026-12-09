@@ -1,78 +1,83 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { Catalogo } from './catalogo';
 
+const API = 'http://localhost:8080/cliente/jogo-xadrez';
+
+function jogo(id: number, nome: string, preco: number, digital = false) {
+  return {
+    id, nome, preco, descricao: 'Conjunto.',
+    kitPeca: { id, itens: [], fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
+    tabuleiro: { id, tamanho: '45 cm', material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
+    relogio: digital ? { id, modelo: 'R', dimensoes: '1', fabricante: { id: 1, nome: 'Gambito' }, imagens: null, relogioDigital: {}, relogioAnalogico: null } : null,
+    imagemPrincipalUrl: null, galeria: [],
+  };
+}
+
 describe('Catalogo', () => {
-  let fixture: ComponentFixture<Catalogo>;
   let http: HttpTestingController;
+  let harness: RouterTestingHarness;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Catalogo],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    }).compileComponents();
-
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: 'catalogo', component: Catalogo }])],
+    });
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(Catalogo);
-    fixture.detectChanges();
+    harness = await RouterTestingHarness.create();
   });
 
   afterEach(() => http.verify());
 
-  it('carrega conjuntos públicos e mostra fallback sem imagem', () => {
-    http.expectOne('http://localhost:8080/cliente/jogo-xadrez').flush([
-      {
-        id: 1,
-        nome: 'Clássico Gambito',
-        preco: 499,
-        descricao: 'Conjunto completo para partidas tradicionais.',
-        kitPeca: { id: 1, itens: [], fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        tabuleiro: { id: 1, tamanho: '45 cm', material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        relogio: null,
-        imagemPrincipalUrl: null,
-        galeria: [],
-      },
-    ]);
-    fixture.detectChanges();
+  async function abrir(url: string, dados = [jogo(1, 'Clássico Gambito', 499), jogo(2, 'Torneio Moderno', 799, true)]) {
+    const comp = await harness.navigateByUrl(url, Catalogo);
+    http.expectOne(API).flush(dados);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    return comp;
+  }
 
-    expect(fixture.nativeElement.querySelectorAll('.card').length).toBe(1);
-    expect(fixture.nativeElement.querySelector('.sem-imagem')).not.toBeNull();
+  const cards = () => harness.routeNativeElement!.querySelectorAll('gb-card-produto');
+  const texto = () => harness.routeNativeElement!.textContent ?? '';
+
+  it('carrega a coleção e mostra fallback sem foto', async () => {
+    await abrir('/catalogo');
+    expect(cards().length).toBe(2);
+    expect(harness.routeNativeElement!.querySelector('.sem-foto')).not.toBeNull();
   });
 
-  it('filtra conjuntos pelo texto digitado', () => {
-    http.expectOne('http://localhost:8080/cliente/jogo-xadrez').flush([
-      {
-        id: 1,
-        nome: 'Clássico Gambito',
-        preco: 499,
-        descricao: 'Conjunto completo.',
-        kitPeca: { id: 1, itens: [], fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        tabuleiro: { id: 1, tamanho: '45 cm', material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        relogio: null,
-        imagemPrincipalUrl: null,
-        galeria: [],
-      },
-      {
-        id: 2,
-        nome: 'Torneio Moderno',
-        preco: 799,
-        descricao: 'Conjunto competitivo.',
-        kitPeca: { id: 2, itens: [], fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        tabuleiro: { id: 2, tamanho: '50 cm', material: { id: 1, nome: 'Madeira' }, fabricante: { id: 1, nome: 'Gambito' }, imagens: null },
-        relogio: null,
-        imagemPrincipalUrl: null,
-        galeria: [],
-      },
-    ]);
-    fixture.detectChanges();
+  it('URL → tela: ?q filtra e aparece como chip removível', async () => {
+    await abrir('/catalogo?q=torneio');
+    expect(cards().length).toBe(1);
+    expect(texto()).toContain('Torneio Moderno');
+    expect(harness.routeNativeElement!.querySelector('gb-chip')?.textContent).toContain('torneio');
+  });
 
-    const component = fixture.componentInstance;
-    component.busca.set('torneio');
-    fixture.detectChanges();
+  it('abertura do header (?relogio=digital) vira o título', async () => {
+    await abrir('/catalogo?relogio=digital');
+    expect(cards().length).toBe(1);
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toContain('Torneio');
+  });
 
-    expect(fixture.nativeElement.querySelectorAll('.card').length).toBe(1);
-    expect(fixture.nativeElement.textContent).toContain('Torneio Moderno');
+  it('tela → URL: atualizar leva o filtro para a query string', async () => {
+    const comp = await abrir('/catalogo?q=rei');
+    comp.atualizar({ relogio: ['sem'], ordem: 'menor' });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/catalogo?q=rei&relogio=sem&ordem=menor');
+  });
+
+  it('limpar tudo zera os query params', async () => {
+    const comp = await abrir('/catalogo?relogio=sem&min=10');
+    comp.limparFiltros();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/catalogo');
+  });
+
+  it('nenhum resultado mostra estado vazio com "Limpar filtros"', async () => {
+    await abrir('/catalogo?q=inexistente');
+    expect(cards().length).toBe(0);
+    expect(texto()).toContain('Nenhum conjunto com esses filtros.');
   });
 });

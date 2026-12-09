@@ -13,4 +13,9 @@ export class MePedidoService {
       params: { page: 0, size: 100 },
     });
   }
+
+  /** POST /me/pedidos/{id}/cancelar: 204. A API decide se cancela, estorna ou recusa (400 com mensagem). */
+  cancelar(id: number): Observable<void> {
+    return this.http.post<void>(`${API_URL}/me/pedidos/${id}/cancelar`, null);
+  }
 }
