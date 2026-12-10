@@ -236,11 +236,15 @@ public class PagamentoServiceImpl implements PagamentoService {
                 Response.Status.BAD_REQUEST);
         }
 
-        // Verifica se já existe pagamento para este pedido
+        // Uma tentativa recusada pode ser substituída; nos demais estados, evita duplicidade.
         Pagamento existente = repository.findByPedidoId(pedidoId);
         if (existente != null) {
-            throw new WebApplicationException("Já existe pagamento para este pedido", 
-                Response.Status.CONFLICT);
+            if (existente.getStatus() != PagamentoStatus.RECUSADO) {
+                throw new WebApplicationException("Já existe pagamento para este pedido",
+                        Response.Status.CONFLICT);
+            }
+            repository.delete(existente);
+            repository.flush();
         }
 
         // Cria o pagamento de acordo com o tipo
@@ -269,6 +273,14 @@ public class PagamentoServiceImpl implements PagamentoService {
         }
 
         Pedido pedido = pagamento.getPedido();
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new WebApplicationException("Somente pagamentos pendentes podem ser confirmados",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+            throw new WebApplicationException("Somente pedidos aguardando pagamento podem ser confirmados",
+                    Response.Status.BAD_REQUEST);
+        }
         
         // Atualiza pagamento
         pagamento.setStatus(PagamentoStatus.AUTORIZADO);
@@ -296,8 +308,18 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
+        Pedido pedido = pagamento.getPedido();
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new WebApplicationException("Somente pagamentos pendentes podem ser recusados",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+            throw new WebApplicationException("Somente pedidos aguardando pagamento podem ser recusados",
+                    Response.Status.BAD_REQUEST);
+        }
+
         // Apenas altera o status do pagamento
-        // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa
+        // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa.
         pagamento.setStatus(PagamentoStatus.RECUSADO);
     }
 

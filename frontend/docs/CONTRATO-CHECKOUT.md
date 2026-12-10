@@ -1,6 +1,6 @@
 # Contrato do checkout (Etapa 3): como ficou implementado
 
-São três mudanças no backend, mais as regras novas do `POST /me/pedidos` e do `PUT /me/perfil`.
+São três mudanças no backend, mais as regras novas do `POST /me/pedidos`, do `PUT /me/perfil` e a nova tentativa de pagamento após recusa.
 Tudo segue o padrão dos DTOs existentes: records em `DTO/`, erros em `ProblemDetails` com
 `application/problem+json`. O front não calcula nenhum valor. Subtotal, desconto, frete, taxas e
 total vêm sempre destas respostas.
@@ -15,7 +15,7 @@ total vêm sempre destas respostas.
 | **422 Validation Error** **[mudou]** | Bean Validation do corpo (`ConstraintViolationExceptionMapper`) | `detail` genérico + `errors[{field, message}]` |
 | **400 Bad Request** | Regra de negócio (`BadRequestException`) | mensagem em `detail` |
 | **404 Not Found** | Recurso inexistente | mensagem em `detail` |
-| **409 Conflict** | CPF já usado por outra conta | mensagem em `detail` |
+| **409 Conflict** | CPF já usado por outra conta; pagamento já existe e não está RECUSADO | mensagem em `detail` |
 | **401 / 403** | Sem sessão / sem papel `CLIENTE` | - |
 
 O front mostra o `detail` ao usuário, como já faz com `mensagemErro()`. As mensagens são em
@@ -246,6 +246,14 @@ O corpo é o mesmo `UsuarioPerfilUpdateDTO` (`nome`, `cpf`, `telefone`).
    chama `POST /me/pedidos/{id}/pagamento` e limpa o carrinho local.
    `POST /me/pedidos/{id}/cancelar` não tem corpo e não exige `Content-Type`.
 5. Erros de validação vêm como **422**; os demais (400/404/409) trazem a mensagem em `detail`.
+6. Se o pagamento ficar `RECUSADO` e o pedido continuar `AGUARDANDO_PAGAMENTO`, o cliente pode
+   escolher outra forma e repetir `POST /me/pedidos/{id}/pagamento`. A API substitui o pagamento
+   recusado por uma nova tentativa `PENDENTE`, com novo identificador; o histórico recusado não é
+   mantido. Para pedido ainda `AGUARDANDO_PAGAMENTO`, um pagamento existente que não esteja
+   `RECUSADO` continua gerando **409**; pedidos fora desse status preservam o erro atual
+   **400** ("Pedido não está em estado de aguardando pagamento").
+   A simulação de confirmação e de recusa só aceita pagamento `PENDENTE` de pedido
+   `AGUARDANDO_PAGAMENTO`; portanto, uma recusa não pode ser confirmada sem uma nova tentativa.
 
 ---
 
@@ -266,3 +274,5 @@ O corpo é o mesmo `UsuarioPerfilUpdateDTO` (`nome`, `cpf`, `telefone`).
 6. **Pendência de estoque com singular e esgotado.** São textos mais naturais para 1 e 0 unidades.
 7. **CPF normalizado para 11 dígitos.** Sem isso, o mesmo CPF com e sem pontuação passaria pelo
    `unique` e burlaria a checagem de duplicado.
+8. **Nova tentativa após recusa.** Reutiliza o endpoint existente e substitui somente o pagamento
+   `RECUSADO`; não altera o schema nem mantém histórico de tentativas.

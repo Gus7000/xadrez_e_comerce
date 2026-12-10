@@ -143,9 +143,55 @@ class PagamentoServiceTest {
         pagamentoService.processarPagamento(pedidoTeste.getId(), pixDto);
 
         // Segundo pagamento deve falhar
-        assertThrows(WebApplicationException.class, () -> {
+        WebApplicationException erro = assertThrows(WebApplicationException.class, () -> {
             pagamentoService.processarPagamento(pedidoTeste.getId(), pixDto);
         });
+        assertEquals(409, erro.getResponse().getStatus());
+    }
+
+    @Test
+    @DisplayName("Deve substituir pagamento recusado por uma nova tentativa")
+    @Transactional
+    void testNovaTentativaDepoisDaRecusa() {
+        PagamentoPix pagamentoRecusado = (PagamentoPix) pagamentoService.processarPagamento(
+                pedidoTeste.getId(), new PagamentoPixDTO());
+        Long pagamentoRecusadoId = pagamentoRecusado.getId();
+        String transacaoRecusada = pagamentoRecusado.getIdentificadorTransacao();
+        pagamentoService.simularRecusa(pedidoTeste.getId());
+
+        PagamentoBoleto novaTentativa = (PagamentoBoleto) pagamentoService.processarPagamento(
+                pedidoTeste.getId(), new PagamentoBoletoDTO());
+
+        assertNotEquals(pagamentoRecusadoId, novaTentativa.getId());
+        assertNotEquals(transacaoRecusada, novaTentativa.getIdentificadorTransacao());
+        assertEquals(PagamentoStatus.PENDENTE, novaTentativa.getStatus());
+        assertEquals(pedidoTeste.getId(), novaTentativa.getPedido().getId());
+        assertNotNull(novaTentativa.getLinhaDigitavel());
+        assertNull(pagamentoRepository.findById(pagamentoRecusadoId));
+        assertEquals(novaTentativa.getId(), pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getId());
+
+        pagamentoService.simularConfirmacao(pedidoTeste.getId());
+
+        assertEquals(PagamentoStatus.AUTORIZADO,
+                pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getStatus());
+        assertEquals(PedidoStatus.PAGO, pedidoRepository.findById(pedidoTeste.getId()).getStatus());
+    }
+
+    @Test
+    @DisplayName("Não deve confirmar pagamento recusado sem uma nova tentativa")
+    @Transactional
+    void testNaoConfirmaPagamentoRecusado() {
+        pagamentoService.processarPagamento(pedidoTeste.getId(), new PagamentoPixDTO());
+        pagamentoService.simularRecusa(pedidoTeste.getId());
+
+        WebApplicationException erro = assertThrows(WebApplicationException.class,
+                () -> pagamentoService.simularConfirmacao(pedidoTeste.getId()));
+
+        assertEquals(400, erro.getResponse().getStatus());
+        assertEquals(PagamentoStatus.RECUSADO,
+                pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getStatus());
+        assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO,
+                pedidoRepository.findById(pedidoTeste.getId()).getStatus());
     }
 
     @Test

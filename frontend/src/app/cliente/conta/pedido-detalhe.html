@@ -35,9 +35,6 @@
     @if (mensagem(); as m) {
       <gb-aviso [tipo]="m.tipo" [titulo]="m.titulo">
         {{ m.texto }}
-        @if (p.pagamentoStatus === 'RECUSADO' && p.status === 'AGUARDANDO_PAGAMENTO') {
-          <a class="contato" [href]="linkContato('Pedido nº ' + p.id + ' - pagamento recusado')">Fale com a gente</a>
-        }
       </gb-aviso>
     }
 
@@ -74,6 +71,18 @@
     </section>
 
     <aside class="lateral">
+      @if (pagamentoRecusado()) {
+        <section class="bloco nova-tentativa" aria-labelledby="titulo-nova-tentativa">
+          <h2 id="titulo-nova-tentativa">Tentar outro pagamento</h2>
+          <p class="gb-pequeno">A tentativa recusada será substituída. Escolha uma forma de pagamento para continuar.</p>
+          <app-form-pagamento (mudou)="novaTentativa.set($event)" />
+          @if (erroNovaTentativa(); as e) { <gb-aviso tipo="erro">{{ e }}</gb-aviso> }
+          <button gbBotao type="button" [disabled]="!novaTentativa()" [carregando]="enviandoNovaTentativa()" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </section>
+      }
+
       <section class="bloco" aria-labelledby="titulo-valores">
         <h2 id="titulo-valores">Valores</h2>
         <app-resumo-valores [valores]="p" />
