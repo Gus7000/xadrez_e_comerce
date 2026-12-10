@@ -6,10 +6,13 @@ Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos e
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
-Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.cole o secret da api backend-api nas proprietis do codigo
+Antes de rodar a aplicação, inicie Keycloak, RabbitMQ e MailHog conforme o `README.md` da raiz.
+O SMTP do backend é configurado separadamente do SMTP do Keycloak; use variáveis de ambiente no
+`backend/.env` e não versione credenciais.
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
 
-Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
+Para que o e-commerce funcione corretamente, suba Keycloak, RabbitMQ e MailHog conforme as
+instruções do `README.md` da raiz.
 
 Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
 

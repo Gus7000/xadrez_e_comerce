@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoPixDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
@@ -45,6 +46,9 @@ class PagamentoServiceTest {
 
     @Inject
     UsuarioRepository usuarioRepository;
+
+    @Inject
+    PedidoEmailOutboxService pedidoEmailOutboxService;
 
     private Pedido pedidoTeste;
     private Usuario usuarioTeste;
@@ -198,6 +202,10 @@ class PagamentoServiceTest {
                 pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getStatus());
         assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO,
                 pedidoRepository.findById(pedidoTeste.getId()).getStatus());
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoTeste.getId(), EventoPedidoEmailTipo.PAGAMENTO_RECUSADO));
+        assertEquals(0, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoTeste.getId(), EventoPedidoEmailTipo.PAGAMENTO_APROVADO));
     }
 
     @Test
@@ -253,6 +261,8 @@ class PagamentoServiceTest {
 
         Pedido pedidoAtualizado = pedidoRepository.findById(pedidoTeste.getId());
         assertEquals(PedidoStatus.PAGO, pedidoAtualizado.getStatus());
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoTeste.getId(), EventoPedidoEmailTipo.PAGAMENTO_APROVADO));
     }
 
     @Test
@@ -273,6 +283,8 @@ class PagamentoServiceTest {
         // Pedido permanece AGUARDANDO_PAGAMENTO para permitir nova tentativa
         Pedido pedidoAtualizado = pedidoRepository.findById(pedidoTeste.getId());
         assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO, pedidoAtualizado.getStatus());
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoTeste.getId(), EventoPedidoEmailTipo.PAGAMENTO_RECUSADO));
     }
 
     @Test

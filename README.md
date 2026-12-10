@@ -21,8 +21,10 @@ cp .env.example .env                 # lido pelo docker compose
 sed -i "s|^GARAGE_RPC_SECRET=.*|GARAGE_RPC_SECRET=$(openssl rand -hex 32)|; s|^GARAGE_ADMIN_TOKEN=.*|GARAGE_ADMIN_TOKEN=$(openssl rand -base64 32)|" .env
 ```
 
-Crie também o `backend/.env` (lido pelo Quarkus) com `KEYCLOAK_API_SECRET`, `S3_ACCESS_KEY` e `S3_SECRET_KEY`.
-O modelo, com valores falsos, está no final do `.env.example`. Os dois `.env` são ignorados pelo Git.
+Crie também o `backend/.env` (lido pelo Quarkus) com `KEYCLOAK_API_SECRET`, `S3_ACCESS_KEY`,
+`S3_SECRET_KEY`, as credenciais do RabbitMQ copiadas do `.env` da raiz e as configurações de SMTP
+da loja. O modelo, com valores de exemplo, está no final do `.env.example`. Os dois `.env` são
+ignorados pelo Git.
 
 **2. Garage (object storage S3).**
 
@@ -39,7 +41,7 @@ O `garage-init.sh` mostra o Access Key ID. O último comando mostra o secret: co
 `application.properties`, Keycloak em `localhost:8180`) ou suba os do compose, se as portas estiverem livres:
 
 ```bash
-docker compose --profile completo up -d postgres keycloak
+docker compose --profile completo up -d postgres keycloak rabbitmq
 ```
 
 No Keycloak, importe o `backend/realm-export.json` (realm `xadrez-e-comerce`), copie o *Client secret* do
@@ -49,6 +51,8 @@ O Compose monta o tema de login Gambito. Para um realm já existente, selecione 
 Realm settings → Themes → Login theme. O tema de e-mail para redefinição de senha também é `gambito-login`;
 selecione-o em Realm settings → Themes → Email theme para realms existentes. O provedor Google está no realm,
 mas suas credenciais de desenvolvimento devem ser configuradas diretamente no Keycloak e não salvas no export.
+O RabbitMQ fica em `localhost:5672`; a interface de administração fica em `http://localhost:15672`
+e usa `RABBITMQ_USER`/`RABBITMQ_PASSWORD` do `.env` da raiz.
 
 **4. Backend.**
 
@@ -59,6 +63,24 @@ cd backend && ./mvnw quarkus:dev     # http://localhost:8080 (Swagger em /q/swag
 O banco é recriado a cada subida (`drop-and-create`) e o `import.sql` repõe o catálogo de exemplo.
 O `pom.xml` já passa `--enable-native-access=ALL-UNNAMED` para o dev mode e os testes (exigido pela lib
 WebP no Java 25); fora do Maven, `java -jar target/quarkus-app/quarkus-run.jar` já recebe isso pelo manifesto.
+
+**E-mails de pedido.** O backend grava cada evento na Outbox na mesma transação que altera o pedido;
+um job publica os eventos no RabbitMQ e um consumidor envia os e-mails pelo SMTP. São notificados:
+pedido criado, pagamento aprovado ou recusado, pedido enviado e entregue. O pagamento continua
+simulado pelas ações existentes; só as notificações são assíncronas.
+
+No modo de desenvolvimento, o mock de e-mail do Quarkus é desativado para usar o SMTP configurado.
+Inicie o MailHog local ou configure um SMTP real no `backend/.env`; os testes continuam usando o mock.
+
+Por padrão, o SMTP aponta para o MailHog (`localhost:1025`, interface em `http://localhost:8025`).
+Essa configuração é independente do SMTP do Keycloak. Para enviar pela conta Gmail usada no Keycloak,
+configure no `backend/.env` `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_START_TLS=REQUIRED`,
+`SMTP_FROM`, `SMTP_USERNAME` e `SMTP_PASSWORD` (senha de app). Nunca coloque essa senha no repositório.
+O backend habilita `PLAIN`/`LOGIN` para autenticar no Gmail com senha de app, protegida pelo STARTTLS.
+Se RabbitMQ ou SMTP estiver indisponível, os eventos continuam registrados e tentativas são refeitas.
+
+O banco local é recriado ao reiniciar o backend; portanto, a Outbox também reinicia junto com os dados
+de desenvolvimento. A garantia de recuperação após reinício depende de usar um banco persistente.
 
 **5. Frontend.**
 
@@ -95,7 +117,8 @@ Licenças e autores das fotos: [`docs/CREDITOS-IMAGENS.md`](docs/CREDITOS-IMAGEN
 
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
 
-Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
+Para que o e-commerce funcione corretamente, suba os serviços de autenticação (Keycloak), mensageria
+(RabbitMQ) e testes de e-mail (MailHog). O passo a passo principal está na seção "Subindo o ambiente".
 
 Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
 
@@ -116,6 +139,12 @@ docker run -d \
   -p 1025:1025 \
   -p 8025:8025 \
   mailhog/mailhog
+```
+
+O RabbitMQ pode ser iniciado separadamente pelo Compose, usando as credenciais do `.env` da raiz:
+
+```bash
+docker compose --profile completo up -d rabbitmq
 ```
 
 O tema personalizado é selecionado no `realm-export.json`. Para ativar o Google em um realm importado,

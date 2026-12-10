@@ -13,6 +13,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.MePedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoItemRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoPreviaResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.mapper.CheckoutMapper;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.util.MoneyUtil;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PedidoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
@@ -69,6 +70,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     EstoqueService estoqueService;
+
+    @Inject
+    PedidoEmailOutboxService pedidoEmailOutboxService;
 
     static final BigDecimal FRETE_PADRAO = BigDecimal.valueOf(20);
     static final BigDecimal TAXA = new BigDecimal("0.05");
@@ -166,6 +170,7 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setTaxas(calculo.taxas());
         pedido.setValorTotal(calculo.valorTotal());
 
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PEDIDO_CRIADO, pedido);
         return pedido;
     }
 
@@ -350,6 +355,7 @@ public class PedidoServiceImpl implements PedidoService {
                     Response.Status.BAD_REQUEST);
         }
         pedido.setStatus(PedidoStatus.ENVIADO_PARA_ENTREGA);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PEDIDO_ENVIADO, pedido);
     }
 
     @Override
@@ -362,6 +368,7 @@ public class PedidoServiceImpl implements PedidoService {
                     Response.Status.BAD_REQUEST);
         }
         pedido.setStatus(PedidoStatus.ENTREGUE);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PEDIDO_ENTREGUE, pedido);
     }
 
     private Pedido obterPedidoParaTransicao(Long pedidoId) {

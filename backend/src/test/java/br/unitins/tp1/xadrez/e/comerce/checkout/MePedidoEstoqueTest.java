@@ -21,11 +21,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoPixDTO;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.TipoCupomDesconto;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
 import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
+import br.unitins.tp1.xadrez.e.comerce.service.PedidoEmailOutboxService;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -45,6 +47,9 @@ class MePedidoEstoqueTest {
 
     @Inject
     PedidoService pedidoService;
+
+    @Inject
+    PedidoEmailOutboxService pedidoEmailOutboxService;
 
     @InjectMock
     JsonWebToken jwt;
@@ -70,9 +75,27 @@ class MePedidoEstoqueTest {
     void pedidoBaixaOEstoqueSomandoLinhasDoMesmoJogo() {
         Long jogo = dados.criarJogo("Jogo Baixa", 100, 5);
 
-        criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }, new long[] { jogo, 2 }));
+        long pedidoId = criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }, new long[] { jogo, 2 }));
 
         assertEquals(2, dados.estoque(jogo));
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoId, EventoPedidoEmailTipo.PEDIDO_CRIADO));
+    }
+
+    @Test
+    void envioEEntregaRegistramEventosNoOutbox() {
+        Long jogo = dados.criarJogo("Jogo E-mail Status", 100, 5);
+        long pedidoId = criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }));
+
+        pagamentoService.processarPagamento(pedidoId, new PagamentoPixDTO());
+        pagamentoService.simularConfirmacao(pedidoId);
+        pedidoService.simularEnvio(pedidoId);
+        pedidoService.simularEntrega(pedidoId);
+
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoId, EventoPedidoEmailTipo.PEDIDO_ENVIADO));
+        assertEquals(1, pedidoEmailOutboxService.contarPorPedidoETipo(
+                pedidoId, EventoPedidoEmailTipo.PEDIDO_ENTREGUE));
     }
 
     @Test

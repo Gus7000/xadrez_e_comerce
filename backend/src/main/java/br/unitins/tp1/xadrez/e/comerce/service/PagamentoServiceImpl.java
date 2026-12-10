@@ -20,6 +20,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
@@ -50,6 +51,9 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     EstoqueService estoqueService;
+
+    @Inject
+    PedidoEmailOutboxService pedidoEmailOutboxService;
 
     @Override
     public List<Pagamento> findAll() {
@@ -302,6 +306,7 @@ public class PagamentoServiceImpl implements PagamentoService {
 
         // Atualiza pedido
         pedido.setStatus(PedidoStatus.PAGO);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_APROVADO, pedido);
 
         // Atualiza uso do cupom se o pedido tiver um cupom associado
         if (pedido.getCupom() != null) {
@@ -342,6 +347,7 @@ public class PagamentoServiceImpl implements PagamentoService {
         // Apenas altera o status do pagamento
         // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa.
         pagamento.setStatus(PagamentoStatus.RECUSADO);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_RECUSADO, pedido);
     }
 
     @Override
