@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { PagamentoResponse } from '../../models/checkout.model';
+import { CarrinhoService } from '../../services/carrinho.service';
 import { FormPagamento } from '../checkout/form-pagamento';
 import { PedidoDetalhe } from './pedido-detalhe';
 import { etapasDoPedido, mensagemDoStatus } from './pedido-detalhe';
@@ -15,7 +16,13 @@ describe('detalhe do pedido: status', () => {
     expect(recusado.tipo).toBe('erro');
     expect(recusado.texto).toContain('tente novamente');
     expect(mensagemDoStatus({ status: 'PAGO', pagamentoStatus: 'AUTORIZADO' }).tipo).toBe('sucesso');
-    expect(mensagemDoStatus({ status: 'ESTORNADO', pagamentoStatus: 'ESTORNADO' }).titulo).toBe('Pagamento estornado.');
+    const cancelado = mensagemDoStatus({ status: 'CANCELADO', pagamentoStatus: null });
+    expect(cancelado.texto).toContain('72 horas');
+    expect(cancelado.texto).toContain('crie um novo pedido');
+    const estornado = mensagemDoStatus({ status: 'ESTORNADO', pagamentoStatus: 'ESTORNADO' });
+    expect(estornado.titulo).toContain('Algo deu errado');
+    expect(estornado.texto).toContain('pagamento estornado');
+    expect(estornado.texto).toContain('crie um novo pedido');
   });
 
   it('linha do tempo marca a etapa atual e a recusa', () => {
@@ -33,6 +40,8 @@ describe('detalhe do pedido: nova tentativa', () => {
 
   let fixture: ComponentFixture<PedidoDetalhe>;
   let http: HttpTestingController;
+  let carrinho: CarrinhoService;
+  let router: Router;
 
   const pedido = (pagamentoStatus: 'RECUSADO' | 'PENDENTE') => ({
     id: 42,
@@ -47,7 +56,15 @@ describe('detalhe do pedido: nova tentativa', () => {
     taxas: 5,
     valorTotal: 125,
     endereco: null,
-    items: [],
+    items: [{
+      id: 8,
+      jogoId: 17,
+      jogoNome: 'Conjunto de teste',
+      imagemUrl: null,
+      quantidade: 2,
+      precoUnitario: 100,
+      totalItem: 200,
+    }],
     dataCadastro: '2026-12-10T12:00:00',
   });
 
@@ -80,6 +97,9 @@ describe('detalhe do pedido: nova tentativa', () => {
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
+    carrinho = TestBed.inject(CarrinhoService);
+    carrinho.limpar();
+    router = TestBed.inject(Router);
     fixture = TestBed.createComponent(PedidoDetalhe);
     fixture.componentRef.setInput('id', 42);
     fixture.detectChanges();
@@ -140,5 +160,90 @@ describe('detalhe do pedido: nova tentativa', () => {
 
     expect(root.querySelector('.nova-tentativa')).not.toBeNull();
     expect(root.textContent).toContain('Já existe pagamento para este pedido');
+  });
+
+  it('restaura os itens do pedido cancelado e abre o carrinho', () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+
+    http.expectOne(PEDIDO_URL).flush({
+      ...pedido('RECUSADO'),
+      status: 'CANCELADO',
+      pagamentoStatus: null,
+    });
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Este pedido não pode mais ser pago.');
+    expect(root.textContent).toContain('72 horas');
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'))!
+      .click();
+
+    expect(carrinho.itens()).toEqual([{ jogoId: 17, quantidade: 2 }]);
+    expect(router.navigate).toHaveBeenCalledWith(['/carrinho']);
+  });
+
+  it('pede confirmação antes de substituir um carrinho existente', () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    carrinho.adicionar(33, 1);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+
+    http.expectOne(PEDIDO_URL).flush({
+      ...pedido('RECUSADO'),
+      status: 'CANCELADO',
+      pagamentoStatus: null,
+    });
+    fixture.detectChanges();
+
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'))!
+      .click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('O carrinho atual será substituído');
+    expect(carrinho.itens()).toEqual([{ jogoId: 33, quantidade: 1 }]);
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Manter carrinho'))!
+      .click();
+    fixture.detectChanges();
+    expect(carrinho.itens()).toEqual([{ jogoId: 33, quantidade: 1 }]);
+
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'))!
+      .click();
+    fixture.detectChanges();
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Substituir e continuar'))!
+      .click();
+
+    expect(carrinho.itens()).toEqual([{ jogoId: 17, quantidade: 2 }]);
+    expect(router.navigate).toHaveBeenCalledWith(['/carrinho']);
+  });
+
+  it('restaura os itens do pedido estornado e abre o carrinho', () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+
+    http.expectOne(PEDIDO_URL).flush({
+      ...pedido('RECUSADO'),
+      status: 'ESTORNADO',
+      pagamentoStatus: 'ESTORNADO',
+    });
+    fixture.detectChanges();
+    http.expectOne(PAGAMENTO_URL).flush(pagamento('ESTORNADO'));
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Algo deu errado com este pedido.');
+    expect(root.textContent).toContain('O pedido foi cancelado e o pagamento estornado.');
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'))!
+      .click();
+
+    expect(carrinho.itens()).toEqual([{ jogoId: 17, quantidade: 2 }]);
+    expect(router.navigate).toHaveBeenCalledWith(['/carrinho']);
   });
 });

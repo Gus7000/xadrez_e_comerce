@@ -37,6 +37,17 @@
         {{ m.texto }}
       </gb-aviso>
     }
+    @if (p.status === 'CANCELADO' || p.status === 'ESTORNADO') {
+      @if (confirmandoNovoPedido()) {
+        <div class="confirmacao-novo-pedido" role="group" aria-labelledby="confirmar-novo-pedido">
+          <p id="confirmar-novo-pedido" role="status">O carrinho atual será substituído pelos itens deste pedido. Deseja continuar?</p>
+          <button gbBotao type="button" (click)="confirmarNovoPedido()">Substituir e continuar</button>
+          <button gbBotao variante="texto" type="button" (click)="confirmandoNovoPedido.set(false)">Manter carrinho</button>
+        </div>
+      } @else {
+        <button gbBotao variante="secundario" type="button" (click)="iniciarNovoPedido()">Criar novo pedido</button>
+      }
+    }
 
     <div class="atualizar">
       @if (acompanhamento.acompanhando()) {

@@ -25,6 +25,23 @@ describe('CarrinhoService', () => {
     expect(carrinho.itens()).toEqual([]);
   });
 
+  it('substitui o carrinho e soma linhas repetidas do mesmo conjunto', () => {
+    const carrinho = criar();
+    carrinho.adicionar(9, 3);
+
+    carrinho.substituir([
+      { jogoId: 2, quantidade: 1 },
+      { jogoId: 2, quantidade: 2 },
+      { jogoId: 5, quantidade: 4 },
+    ]);
+
+    expect(carrinho.itens()).toEqual([
+      { jogoId: 2, quantidade: 3 },
+      { jogoId: 5, quantidade: 4 },
+    ]);
+    expect(JSON.parse(localStorage.getItem(CHAVE_CARRINHO)!)).toEqual(carrinho.itens());
+  });
+
   it('descarta dados inválidos do localStorage', () => {
     localStorage.setItem(CHAVE_CARRINHO, JSON.stringify([{ jogoId: 2, quantidade: 1 }, { jogoId: 'x', quantidade: 1 }, { jogoId: 4, quantidade: -2 }, null]));
     expect(criar().itens()).toEqual([{ jogoId: 2, quantidade: 1 }]);

@@ -1,5 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.CupomValidacaoRequestDTO;
@@ -35,6 +36,8 @@ public interface PedidoService {
     CupomValidacaoResponseDTO validarCupom(Usuario usuario, CupomValidacaoRequestDTO dto);
 
     Pedido cancel(Long usuarioId, Long pedidoId);
+
+    int expirarPedidosNaoPagos(LocalDateTime agora);
 
     void simularEnvio(Long pedidoId);
 

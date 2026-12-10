@@ -2,11 +2,12 @@ import { DatePipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { mensagemLoja } from '../../core/erro-loja';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Pedido } from '../../models/admin.model';
 import { PagamentoRequest, PagamentoResponse, TipoPagamento } from '../../models/checkout.model';
+import { CarrinhoService } from '../../services/carrinho.service';
 import { MePedidoService } from '../../services/me-pedido.service';
 import { Logo } from '../../shared/logo/logo';
 import { Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao } from '../../shared/ui';
@@ -43,9 +44,17 @@ export function mensagemDoStatus(p: Pick<Pedido, 'status' | 'pagamentoStatus'>):
     case 'ENTREGUE':
       return { tipo: 'sucesso', titulo: 'Pedido entregue.', texto: 'Bom jogo!' };
     case 'CANCELADO':
-      return { tipo: 'aviso', titulo: 'Pedido cancelado.', texto: 'Os itens voltaram para o estoque e nada foi cobrado.' };
+      return {
+        tipo: 'aviso',
+        titulo: 'Pedido cancelado.',
+        texto: 'Este pedido não pode mais ser pago. Pedidos sem pagamento são cancelados após 72 horas e os itens voltam ao estoque. Para comprar os itens novamente, crie um novo pedido.',
+      };
     case 'ESTORNADO':
-      return { tipo: 'aviso', titulo: 'Pagamento estornado.', texto: 'O pedido foi cancelado e o valor pago foi devolvido.' };
+      return {
+        tipo: 'aviso',
+        titulo: 'Algo deu errado com este pedido.',
+        texto: 'O pedido foi cancelado e o pagamento estornado. Para comprar os itens novamente, crie um novo pedido.',
+      };
     default:
       return { tipo: 'info', titulo: rotuloStatusPedido(p.status), texto: '' };
   }
@@ -78,6 +87,8 @@ export function etapasDoPedido(p: Pick<Pedido, 'status' | 'pagamentoStatus'>): E
 })
 export class PedidoDetalhe {
   private readonly service = inject(MePedidoService);
+  private readonly router = inject(Router);
+  private readonly carrinho = inject(CarrinhoService);
   protected readonly acompanhamento = inject(AcompanhamentoPedido);
 
   /** :id da rota (withComponentInputBinding). */
@@ -95,6 +106,7 @@ export class PedidoDetalhe {
   readonly confirmando = signal(false);
   readonly cancelando = signal(false);
   readonly retornoCancelar = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
+  readonly confirmandoNovoPedido = signal(false);
   readonly copiado = signal<string | null>(null);
 
   readonly pedido = this.acompanhamento.pedido;
@@ -176,6 +188,28 @@ export class PedidoDetalhe {
         );
       },
     });
+  }
+
+  iniciarNovoPedido(): void {
+    const pedido = this.pedido();
+    if (!pedido || (pedido.status !== 'CANCELADO' && pedido.status !== 'ESTORNADO')) return;
+    if (this.carrinho.itens().length) {
+      this.confirmandoNovoPedido.set(true);
+      return;
+    }
+    this.restaurarCarrinhoDoPedido(pedido);
+  }
+
+  confirmarNovoPedido(): void {
+    const pedido = this.pedido();
+    if (!pedido || !this.confirmandoNovoPedido()) return;
+    this.restaurarCarrinhoDoPedido(pedido);
+  }
+
+  private restaurarCarrinhoDoPedido(pedido: Pedido): void {
+    this.carrinho.substituir(pedido.items.map(({ jogoId, quantidade }) => ({ jogoId, quantidade })));
+    this.confirmandoNovoPedido.set(false);
+    void this.router.navigate(['/carrinho']);
   }
 
   copiar(texto: string, rotulo: string): void {

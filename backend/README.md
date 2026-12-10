@@ -167,6 +167,14 @@ Usar role `CLIENTE`.
  - `/me/lista-desejos/{jogoId}`
  - `/me/perfil`
 
+#### Expiração de pedidos não pagos
+
+Pedidos que permanecem em `AGUARDANDO_PAGAMENTO` são cancelados quando completam 72 horas
+desde a criação. O job verifica pedidos a cada 15 minutos, devolve o estoque uma única vez e
+não renova o prazo quando o cliente tenta pagar novamente. Tentativas e confirmações após o
+limite são rejeitadas; em testes, o agendamento fica desativado
+(`%test.app.pedidos.expiracao.interval=off`).
+
 #### Catálogo público
 
  - `/cliente/fabricante`

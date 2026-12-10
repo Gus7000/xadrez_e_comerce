@@ -4,6 +4,7 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -106,7 +107,7 @@ class PagamentoServiceTest {
         PagamentoBoleto boletoPagamento = (PagamentoBoleto) pagamento;
         assertNotNull(boletoPagamento.getLinhaDigitavel());
         assertEquals(47, boletoPagamento.getLinhaDigitavel().length());
-        assertNotNull(boletoPagamento.getDataVencimento());
+        assertEquals(pedidoTeste.dataLimitePagamento().toLocalDate(), boletoPagamento.getDataVencimento());
     }
 
     @Test
@@ -153,6 +154,10 @@ class PagamentoServiceTest {
     @DisplayName("Deve substituir pagamento recusado por uma nova tentativa")
     @Transactional
     void testNovaTentativaDepoisDaRecusa() {
+        LocalDateTime criado = LocalDateTime.now().minusHours(60);
+        pedidoTeste = pedidoRepository.findById(pedidoTeste.getId());
+        pedidoTeste.setDataCadastro(criado);
+
         PagamentoPix pagamentoRecusado = (PagamentoPix) pagamentoService.processarPagamento(
                 pedidoTeste.getId(), new PagamentoPixDTO());
         Long pagamentoRecusadoId = pagamentoRecusado.getId();
@@ -167,6 +172,7 @@ class PagamentoServiceTest {
         assertEquals(PagamentoStatus.PENDENTE, novaTentativa.getStatus());
         assertEquals(pedidoTeste.getId(), novaTentativa.getPedido().getId());
         assertNotNull(novaTentativa.getLinhaDigitavel());
+        assertEquals(criado.plus(Pedido.PRAZO_PAGAMENTO).toLocalDate(), novaTentativa.getDataVencimento());
         assertNull(pagamentoRepository.findById(pagamentoRecusadoId));
         assertEquals(novaTentativa.getId(), pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getId());
 
@@ -189,6 +195,40 @@ class PagamentoServiceTest {
 
         assertEquals(400, erro.getResponse().getStatus());
         assertEquals(PagamentoStatus.RECUSADO,
+                pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getStatus());
+        assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO,
+                pedidoRepository.findById(pedidoTeste.getId()).getStatus());
+    }
+
+    @Test
+    @DisplayName("Não deve criar tentativa depois do prazo fixo do pedido")
+    @Transactional
+    void testNaoCriaPagamentoDepoisDoPrazo() {
+        pedidoTeste = pedidoRepository.findById(pedidoTeste.getId());
+        pedidoTeste.setDataCadastro(LocalDateTime.now().minus(Pedido.PRAZO_PAGAMENTO).minusSeconds(1));
+
+        WebApplicationException erro = assertThrows(WebApplicationException.class,
+                () -> pagamentoService.processarPagamento(pedidoTeste.getId(), new PagamentoPixDTO()));
+
+        assertEquals(400, erro.getResponse().getStatus());
+        assertEquals(0, pagamentoRepository.count("pedido.id", pedidoTeste.getId()));
+        assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO,
+                pedidoRepository.findById(pedidoTeste.getId()).getStatus());
+    }
+
+    @Test
+    @DisplayName("Não deve confirmar pagamento pendente depois do prazo do pedido")
+    @Transactional
+    void testNaoConfirmaPagamentoDepoisDoPrazo() {
+        pagamentoService.processarPagamento(pedidoTeste.getId(), new PagamentoPixDTO());
+        pedidoTeste = pedidoRepository.findById(pedidoTeste.getId());
+        pedidoTeste.setDataCadastro(LocalDateTime.now().minus(Pedido.PRAZO_PAGAMENTO).minusSeconds(1));
+
+        WebApplicationException erro = assertThrows(WebApplicationException.class,
+                () -> pagamentoService.simularConfirmacao(pedidoTeste.getId()));
+
+        assertEquals(400, erro.getResponse().getStatus());
+        assertEquals(PagamentoStatus.PENDENTE,
                 pagamentoRepository.findByPedidoId(pedidoTeste.getId()).getStatus());
         assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO,
                 pedidoRepository.findById(pedidoTeste.getId()).getStatus());

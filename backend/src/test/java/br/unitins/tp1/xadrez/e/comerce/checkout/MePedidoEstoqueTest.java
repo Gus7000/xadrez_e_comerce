@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.time.LocalDateTime;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -148,6 +149,60 @@ class MePedidoEstoqueTest {
         // Cancelar de novo é recusado e não devolve outra vez.
         assertEquals(400, SemCorpo.post("/me/pedidos/" + pedido + "/cancelar", null));
         assertEquals(5, dados.estoque(jogo));
+    }
+
+    @Test
+    void expiraPedidoAoCompletar72HorasEDevolveEstoqueUmaVez() {
+        Long jogo = dados.criarJogo("Jogo Expirado", 100, 5);
+        long pedido = criarPedido(corpo(enderecoId, null, new long[] { jogo, 2 }));
+        LocalDateTime agora = LocalDateTime.now();
+        dados.definirDataCadastroPedido(pedido, agora.minusHours(72).minusSeconds(1));
+
+        assertEquals(3, dados.estoque(jogo));
+        pedidoService.expirarPedidosNaoPagos(agora);
+        assertEquals(PedidoStatus.CANCELADO, dados.statusPedido(pedido));
+        assertEquals(5, dados.estoque(jogo));
+
+        pedidoService.expirarPedidosNaoPagos(agora);
+        assertEquals(5, dados.estoque(jogo));
+    }
+
+    @Test
+    void naoExpiraPedidoAntesDeCompletar72Horas() {
+        Long jogo = dados.criarJogo("Jogo Ainda no Prazo", 100, 5);
+        long pedido = criarPedido(corpo(enderecoId, null, new long[] { jogo, 2 }));
+        LocalDateTime agora = LocalDateTime.now();
+        dados.definirDataCadastroPedido(pedido, agora.minusHours(72).plusSeconds(1));
+
+        assertEquals(0, pedidoService.expirarPedidosNaoPagos(agora));
+        assertEquals(PedidoStatus.AGUARDANDO_PAGAMENTO, dados.statusPedido(pedido));
+        assertEquals(3, dados.estoque(jogo));
+    }
+
+    @Test
+    void expiraPedidosPendentesERecusadosMasPreservaPedidoPago() {
+        Long jogo = dados.criarJogo("Jogo Tipos de Pagamento", 100, 5);
+        long pendente = criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }));
+        long recusado = criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }));
+        long pago = criarPedido(corpo(enderecoId, null, new long[] { jogo, 1 }));
+
+        pagamentoService.processarPagamento(pendente, new PagamentoPixDTO());
+        pagamentoService.processarPagamento(recusado, new PagamentoPixDTO());
+        pagamentoService.simularRecusa(recusado);
+        pagamentoService.processarPagamento(pago, new PagamentoPixDTO());
+        pagamentoService.simularConfirmacao(pago);
+
+        LocalDateTime agora = LocalDateTime.now();
+        LocalDateTime criado = agora.minusHours(72).minusSeconds(1);
+        dados.definirDataCadastroPedido(pendente, criado);
+        dados.definirDataCadastroPedido(recusado, criado);
+        dados.definirDataCadastroPedido(pago, criado);
+
+        assertEquals(2, pedidoService.expirarPedidosNaoPagos(agora));
+        assertEquals(PedidoStatus.CANCELADO, dados.statusPedido(pendente));
+        assertEquals(PedidoStatus.CANCELADO, dados.statusPedido(recusado));
+        assertEquals(PedidoStatus.PAGO, dados.statusPedido(pago));
+        assertEquals(4, dados.estoque(jogo));
     }
 
     @Test

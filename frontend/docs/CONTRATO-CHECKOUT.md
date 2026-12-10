@@ -13,7 +13,7 @@ total vêm sempre destas respostas.
 | Status | Quando | Corpo |
 |---|---|---|
 | **422 Validation Error** **[mudou]** | Bean Validation do corpo (`ConstraintViolationExceptionMapper`) | `detail` genérico + `errors[{field, message}]` |
-| **400 Bad Request** | Regra de negócio (`BadRequestException`) | mensagem em `detail` |
+| **400 Bad Request** | Regra de negócio (`BadRequestException`), incluindo prazo de pagamento expirado | mensagem em `detail` |
 | **404 Not Found** | Recurso inexistente | mensagem em `detail` |
 | **409 Conflict** | CPF já usado por outra conta; pagamento já existe e não está RECUSADO | mensagem em `detail` |
 | **401 / 403** | Sem sessão / sem papel `CLIENTE` | - |
@@ -207,13 +207,17 @@ Os casos que já existiam continuam iguais: cadastro incompleto devolve **400** 
   - O estoque nunca fica negativo, e duas compras simultâneas não vendem a mesma unidade.
 - **Pagamento** aprovado ou recusado não mexe no estoque. O pedido recusado continua
   AGUARDANDO_PAGAMENTO e segura as unidades.
+- **Expiração**: pedidos ainda em `AGUARDANDO_PAGAMENTO` são cancelados após 72 horas contadas
+  da criação do pedido, inclusive quando não há pagamento ou ele está pendente/recusado. O job
+  verifica o status atual e devolve o estoque uma única vez.
+- O limite é fixo e não é renovado por uma nova tentativa. Tentativas e confirmações após o limite
+  respondem **400** com "O prazo para pagamento deste pedido expirou.". O vencimento do boleto é
+  calculado a partir do mesmo limite do pedido.
 - **Devolução**, uma única vez, quando o pedido sai de AGUARDANDO_PAGAMENTO ou PAGO para:
   - CANCELADO: o cliente cancela antes de pagar.
   - ESTORNADO: o cliente cancela um pedido pago, ou o admin simula o estorno.
 - Estorno de pedido já ENVIADO_PARA_ENTREGA ou ENTREGUE **não** devolve: a mercadoria saiu.
   Estorno repetido também não devolve de novo.
-- Limitação conhecida: um pedido abandonado em AGUARDANDO_PAGAMENTO segura o estoque. Ainda não
-  há job de expiração.
 
 ---
 
@@ -249,8 +253,9 @@ O corpo é o mesmo `UsuarioPerfilUpdateDTO` (`nome`, `cpf`, `telefone`).
 6. Se o pagamento ficar `RECUSADO` e o pedido continuar `AGUARDANDO_PAGAMENTO`, o cliente pode
    escolher outra forma e repetir `POST /me/pedidos/{id}/pagamento`. A API substitui o pagamento
    recusado por uma nova tentativa `PENDENTE`, com novo identificador; o histórico recusado não é
-   mantido. Para pedido ainda `AGUARDANDO_PAGAMENTO`, um pagamento existente que não esteja
-   `RECUSADO` continua gerando **409**; pedidos fora desse status preservam o erro atual
+   mantido, sem renovar o prazo de 72 horas. Para pedido ainda `AGUARDANDO_PAGAMENTO`, um pagamento
+   existente que não esteja `RECUSADO` continua gerando **409**; pedidos fora desse status preservam
+   o erro atual
    **400** ("Pedido não está em estado de aguardando pagamento").
    A simulação de confirmação e de recusa só aceita pagamento `PENDENTE` de pedido
    `AGUARDANDO_PAGAMENTO`; portanto, uma recusa não pode ser confirmada sem uma nova tentativa.

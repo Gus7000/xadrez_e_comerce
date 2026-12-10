@@ -1,5 +1,6 @@
 package br.unitins.tp1.xadrez.e.comerce.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
@@ -53,6 +54,31 @@ public class PedidoRepository implements PanacheRepository<Pedido> {
 
 	public Pedido findByUsuarioAndId(Long usuarioId, Long id) {
 		return find("usuario.id = ?1 and id = ?2", usuarioId, id).firstResult();
+	}
+
+	public Pedido findByUsuarioAndIdForUpdate(Long usuarioId, Long id) {
+		Pedido pedido = findByIdForUpdate(id);
+		if (pedido == null || pedido.getUsuario() == null || !pedido.getUsuario().getId().equals(usuarioId)) {
+		    return null;
+		}
+		return pedido;
+	}
+
+	public Pedido findByIdForUpdate(Long id) {
+		List<?> ids = entityManager.createNativeQuery("SELECT id FROM pedido WHERE id = ?1 FOR UPDATE")
+				.setParameter(1, id)
+				.getResultList();
+		return ids.isEmpty() ? null : entityManager.find(Pedido.class, id);
+	}
+
+	public List<Long> findIdsAguardandoPagamentoAte(LocalDateTime limite, int maximo) {
+		return entityManager.createQuery(
+		        "select p.id from Pedido p where p.status = :status and p.dataCadastro <= :limite order by p.dataCadastro, p.id",
+		        Long.class)
+		        .setParameter("status", PedidoStatus.AGUARDANDO_PAGAMENTO)
+		        .setParameter("limite", limite)
+		        .setMaxResults(maximo)
+		        .getResultList();
 	}
 
 	public boolean existeEmAndamentoPorUsuarioId(Long usuarioId) {

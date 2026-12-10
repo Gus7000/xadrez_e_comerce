@@ -3,6 +3,7 @@ package br.unitins.tp1.xadrez.e.comerce.service;
 import java.math.BigDecimal;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +43,8 @@ import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class PedidoServiceImpl implements PedidoService {
+
+    private static final int MAX_PEDIDOS_POR_EXECUCAO = 100;
 
     @Inject
     PedidoRepository repository;
@@ -272,7 +275,7 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional
     public Pedido cancel(Long usuarioId, Long pedidoId) {
-        Pedido pedido = repository.findByUsuarioAndId(usuarioId, pedidoId);
+        Pedido pedido = repository.findByUsuarioAndIdForUpdate(usuarioId, pedidoId);
 
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
@@ -294,6 +297,35 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         throw new WebApplicationException("Não é possível cancelar o pedido no status atual", Response.Status.BAD_REQUEST);
+    }
+
+    @Override
+    @Transactional
+    public int expirarPedidosNaoPagos(LocalDateTime agora) {
+        LocalDateTime limite = agora.minus(Pedido.PRAZO_PAGAMENTO);
+        List<Long> ids = repository.findIdsAguardandoPagamentoAte(limite, MAX_PEDIDOS_POR_EXECUCAO);
+        int expirados = 0;
+
+        for (Long id : ids) {
+            Pedido pedido = repository.findByIdForUpdate(id);
+            if (pedido == null
+                    || pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO
+                    || pedido.getDataCadastro() == null
+                    || pedido.dataLimitePagamento().isAfter(agora)) {
+                continue;
+            }
+
+            Pagamento pagamento = pedido.getPagamento();
+            if (pagamento != null && pagamento.getStatus() == PagamentoStatus.AUTORIZADO) {
+                continue;
+            }
+
+            estoqueService.devolver(pedido);
+            pedido.setStatus(PedidoStatus.CANCELADO);
+            expirados++;
+        }
+
+        return expirados;
     }
 
     @Override
