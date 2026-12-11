@@ -364,7 +364,10 @@ Todas devolvem/logam `{ verificados, ignorados, apagados }` (objetos listados, s
 1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
 2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
    (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
-   em *Role mapping → Assign role → Filter by realm roles*. Faça login de novo para o token trazer a role.
+   em *Role mapping → Assign role → Filter by realm roles*. No primeiro login após receber a role, o
+   administrador configura um autenticador TOTP; nos logins seguintes, informa o código. Usuários sem
+   `ADMIN` continuam entrando sem OTP. Se o usuário já tinha uma sessão ativa no Keycloak ao receber a
+   role, encerre essa sessão para que o próximo login passe pelo novo fluxo.
 3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
    *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
    Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,

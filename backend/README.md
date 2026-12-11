@@ -41,6 +41,12 @@ de redefinição mantém o template padrão do Keycloak e usa mensagens em portu
 no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de redirecionamento
 exibida pelo provedor. Não armazene client secrets no repositório.
 
+O fluxo do realm solicita OTP somente para usuários com a role `ADMIN`, inclusive após login pelo Google.
+No primeiro login administrativo, o Keycloak exige o cadastro de um autenticador TOTP; depois, solicita
+o código em cada novo login. Em realms já existentes, importar o JSON novamente não atualiza a configuração:
+é necessário aplicar os fluxos `Gambito Browser` e `Gambito Post Broker OTP` e selecionar o tema `gambito-login`.
+Se o usuário já tinha uma sessão SSO ativa ao receber `ADMIN`, encerre essa sessão antes do próximo login.
+
 > **Depois de importar o `realm-export.json`, regenere o secret do client `backend-api`.**
 > O export guarda o secret mascarado (`**********`), então o valor antigo não vale no realm importado.
 > No console do Keycloak: Clients → `backend-api` → Credentials → *Regenerate*, e copie o novo valor
@@ -218,7 +224,10 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
 2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
    (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
-   em *Role mapping → Assign role → Filter by realm roles*. Faça login de novo para o token trazer a role.
+   em *Role mapping → Assign role → Filter by realm roles*. No primeiro login após receber a role, o
+   administrador configura um autenticador TOTP; nos logins seguintes, informa o código. Usuários sem
+   `ADMIN` continuam entrando sem OTP. Se o usuário já tinha uma sessão ativa no Keycloak ao receber a
+   role, encerre essa sessão para que o próximo login passe pelo novo fluxo.
 3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
    *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
    Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,
