@@ -28,7 +28,7 @@ server {
     }
 
     # API: mesmo limite do backend (quarkus.http.limits.max-body-size=21M)
-    location /api/ {
+    location ^~ /api/ {
         client_max_body_size 21m;
         include /etc/nginx/conf.d/proxy.inc;
         proxy_set_header X-Forwarded-Prefix /api;
@@ -38,7 +38,7 @@ server {
         include /etc/nginx/snippets/seguranca.conf;
     }
 
-    location /auth/ {
+    location ^~ /auth/ {
         include /etc/nginx/conf.d/proxy.inc;
         # Cookies e cabeçalhos grandes do Keycloak
         proxy_buffer_size 128k;
