@@ -6,10 +6,13 @@ Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos e
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
-Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.cole o secret da api backend-api nas proprietis do codigo
+Antes de rodar a aplicação, inicie Keycloak, RabbitMQ e MailHog conforme o `README.md` da raiz.
+O SMTP do backend é configurado separadamente do SMTP do Keycloak; use variáveis de ambiente no
+`backend/.env` e não versione credenciais.
 ## 🛠️ Como Rodar a Infraestrutura (Docker)
 
-Para que o e-commerce funcione corretamente, é necessário subir os serviços de autenticação (Keycloak) e o servidor de testes de e-mail (Mailhog). 
+Para que o e-commerce funcione corretamente, suba Keycloak, RabbitMQ e MailHog conforme as
+instruções do `README.md` da raiz.
 
 Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
 
@@ -37,6 +40,12 @@ Para um realm já existente, selecione-o em Realm settings → Themes → Login 
 de redefinição mantém o template padrão do Keycloak e usa mensagens em português. O provedor Google já está
 no realm; configure suas credenciais diretamente no Keycloak e confirme no Google a URI de redirecionamento
 exibida pelo provedor. Não armazene client secrets no repositório.
+
+O fluxo do realm solicita OTP somente para usuários com a role `ADMIN`, inclusive após login pelo Google.
+No primeiro login administrativo, o Keycloak exige o cadastro de um autenticador TOTP; depois, solicita
+o código em cada novo login. Em realms já existentes, importar o JSON novamente não atualiza a configuração:
+é necessário aplicar os fluxos `Gambito Browser` e `Gambito Post Broker OTP` e selecionar o tema `gambito-login`.
+Se o usuário já tinha uma sessão SSO ativa ao receber `ADMIN`, encerre essa sessão antes do próximo login.
 
 > **Depois de importar o `realm-export.json`, regenere o secret do client `backend-api`.**
 > O export guarda o secret mascarado (`**********`), então o valor antigo não vale no realm importado.
@@ -167,6 +176,14 @@ Usar role `CLIENTE`.
  - `/me/lista-desejos/{jogoId}`
  - `/me/perfil`
 
+#### Expiração de pedidos não pagos
+
+Pedidos que permanecem em `AGUARDANDO_PAGAMENTO` são cancelados quando completam 72 horas
+desde a criação. O job verifica pedidos a cada 15 minutos, devolve o estoque uma única vez e
+não renova o prazo quando o cliente tenta pagar novamente. Tentativas e confirmações após o
+limite são rejeitadas; em testes, o agendamento fica desativado
+(`%test.app.pedidos.expiracao.interval=off`).
+
 #### Catálogo público
 
  - `/cliente/fabricante`
@@ -207,7 +224,10 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
 2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
    (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
-   em *Role mapping → Assign role → Filter by realm roles*. Faça login de novo para o token trazer a role.
+   em *Role mapping → Assign role → Filter by realm roles*. No primeiro login após receber a role, o
+   administrador configura um autenticador TOTP; nos logins seguintes, informa o código. Usuários sem
+   `ADMIN` continuam entrando sem OTP. Se o usuário já tinha uma sessão ativa no Keycloak ao receber a
+   role, encerre essa sessão para que o próximo login passe pelo novo fluxo.
 3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
    *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
    Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,

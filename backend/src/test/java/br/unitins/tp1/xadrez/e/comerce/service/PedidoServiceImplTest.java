@@ -72,6 +72,9 @@ class PedidoServiceImplTest {
     @InjectMock
     EstoqueService estoqueService;
 
+    @InjectMock
+    PedidoEmailOutboxService pedidoEmailOutboxService;
+
     private static final Long ENDERECO_ID = 10L;
 
     @BeforeEach

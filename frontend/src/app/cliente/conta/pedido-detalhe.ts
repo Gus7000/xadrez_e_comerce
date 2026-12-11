@@ -2,16 +2,17 @@ import { DatePipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { mensagemLoja } from '../../core/erro-loja';
-import { linkContato } from '../../core/loja.config';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Pedido } from '../../models/admin.model';
-import { PagamentoResponse, TipoPagamento } from '../../models/checkout.model';
+import { PagamentoRequest, PagamentoResponse, TipoPagamento } from '../../models/checkout.model';
+import { CarrinhoService } from '../../services/carrinho.service';
 import { MePedidoService } from '../../services/me-pedido.service';
 import { Logo } from '../../shared/logo/logo';
 import { Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao } from '../../shared/ui';
 import type { EstadoNavegacaoPedido } from '../checkout/checkout';
+import { FormPagamento } from '../checkout/form-pagamento';
 import { ResumoValores } from '../checkout/resumo-valores';
 import { podeCancelar, rotuloStatusPedido } from '../pedido-status';
 import { AcompanhamentoPedido, pagamentoEmAndamento } from './acompanhamento-pedido';
@@ -29,7 +30,7 @@ export function mensagemDoStatus(p: Pick<Pedido, 'status' | 'pagamentoStatus'>):
     case 'AGUARDANDO_PAGAMENTO':
       if (p.pagamentoStatus === 'RECUSADO') {
         return { tipo: 'erro', titulo: 'O pagamento foi recusado.',
-          texto: 'Nenhum valor foi cobrado. Confira os dados com seu banco ou operadora e fale com a gente para concluir esta compra.' };
+          texto: 'Nenhum valor foi cobrado. Confira os dados com seu banco ou operadora e tente novamente para concluir a compra.' };
       }
       if (p.pagamentoStatus === 'PENDENTE') {
         return { tipo: 'info', titulo: 'Aguardando a confirmação do pagamento.',
@@ -43,9 +44,17 @@ export function mensagemDoStatus(p: Pick<Pedido, 'status' | 'pagamentoStatus'>):
     case 'ENTREGUE':
       return { tipo: 'sucesso', titulo: 'Pedido entregue.', texto: 'Bom jogo!' };
     case 'CANCELADO':
-      return { tipo: 'aviso', titulo: 'Pedido cancelado.', texto: 'Os itens voltaram para o estoque e nada foi cobrado.' };
+      return {
+        tipo: 'aviso',
+        titulo: 'Pedido cancelado.',
+        texto: 'Este pedido não pode mais ser pago. Pedidos sem pagamento são cancelados após 72 horas e os itens voltam ao estoque. Para comprar os itens novamente, crie um novo pedido.',
+      };
     case 'ESTORNADO':
-      return { tipo: 'aviso', titulo: 'Pagamento estornado.', texto: 'O pedido foi cancelado e o valor pago foi devolvido.' };
+      return {
+        tipo: 'aviso',
+        titulo: 'Algo deu errado com este pedido.',
+        texto: 'O pedido foi cancelado e o pagamento estornado. Para comprar os itens novamente, crie um novo pedido.',
+      };
     default:
       return { tipo: 'info', titulo: rotuloStatusPedido(p.status), texto: '' };
   }
@@ -70,7 +79,7 @@ export function etapasDoPedido(p: Pick<Pedido, 'status' | 'pagamentoStatus'>): E
 /** Detalhe do pedido, com acompanhamento do pagamento. Valores exatamente como a API devolve. */
 @Component({
   selector: 'app-pedido-detalhe',
-  imports: [DatePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao, ResumoValores],
+  imports: [DatePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao, FormPagamento, ResumoValores],
   providers: [AcompanhamentoPedido],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pedido-detalhe.html',
@@ -78,6 +87,8 @@ export function etapasDoPedido(p: Pick<Pedido, 'status' | 'pagamentoStatus'>): E
 })
 export class PedidoDetalhe {
   private readonly service = inject(MePedidoService);
+  private readonly router = inject(Router);
+  private readonly carrinho = inject(CarrinhoService);
   protected readonly acompanhamento = inject(AcompanhamentoPedido);
 
   /** :id da rota (withComponentInputBinding). */
@@ -89,15 +100,25 @@ export class PedidoDetalhe {
   readonly recemCriado = !!this.estadoNavegacao.recemCriado;
 
   readonly pagamento = signal<PagamentoResponse | null>(null);
+  readonly novaTentativa = signal<PagamentoRequest | null>(null);
+  readonly enviandoNovaTentativa = signal(false);
+  readonly erroNovaTentativa = signal<string | null>(null);
   readonly confirmando = signal(false);
   readonly cancelando = signal(false);
   readonly retornoCancelar = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
+  readonly confirmandoNovoPedido = signal(false);
   readonly copiado = signal<string | null>(null);
 
   readonly pedido = this.acompanhamento.pedido;
   readonly mensagem = computed(() => { const p = this.pedido(); return p ? mensagemDoStatus(p) : null; });
   readonly etapas = computed(() => { const p = this.pedido(); return p ? etapasDoPedido(p) : []; });
   readonly emAndamento = computed(() => { const p = this.pedido(); return !!p && pagamentoEmAndamento(p); });
+  readonly pagamentoRecusado = computed(() => {
+    const p = this.pedido();
+    return p?.status === 'AGUARDANDO_PAGAMENTO'
+      && p.pagamentoStatus === 'RECUSADO'
+      && this.pagamento()?.status !== 'PENDENTE';
+  });
   readonly mensagemErro = computed(() => {
     const e = this.acompanhamento.erro();
     if (!e) return null;
@@ -108,7 +129,6 @@ export class PedidoDetalhe {
   protected readonly rotulo = rotuloStatusPedido;
   protected readonly podeCancelar = podeCancelar;
   protected readonly rotuloTipo = ROTULO_TIPO;
-  protected readonly linkContato = linkContato;
 
   constructor() {
     effect(() => {
@@ -144,6 +164,52 @@ export class PedidoDetalhe {
         this.retornoCancelar.set({ tipo: 'erro', texto: mensagemLoja(e, 'Não foi possível cancelar este pedido agora.') ?? 'Não foi possível cancelar este pedido agora.' });
       },
     });
+  }
+
+  tentarNovamente(): void {
+    const p = this.pedido();
+    const pagamento = this.novaTentativa();
+    if (!p || !this.pagamentoRecusado() || !pagamento || this.enviandoNovaTentativa()) return;
+
+    this.enviandoNovaTentativa.set(true);
+    this.erroNovaTentativa.set(null);
+    this.service.pagar(p.id, pagamento).subscribe({
+      next: (resposta) => {
+        this.pagamento.set(resposta);
+        this.novaTentativa.set(null);
+        this.enviandoNovaTentativa.set(false);
+        this.acompanhamento.atualizar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.enviandoNovaTentativa.set(false);
+        this.erroNovaTentativa.set(
+          mensagemLoja(e, 'Não foi possível registrar a nova tentativa agora.')
+            ?? 'Não foi possível registrar a nova tentativa agora.',
+        );
+      },
+    });
+  }
+
+  iniciarNovoPedido(): void {
+    const pedido = this.pedido();
+    if (!pedido || (pedido.status !== 'CANCELADO' && pedido.status !== 'ESTORNADO')) return;
+    if (this.carrinho.itens().length) {
+      this.confirmandoNovoPedido.set(true);
+      return;
+    }
+    this.restaurarCarrinhoDoPedido(pedido);
+  }
+
+  confirmarNovoPedido(): void {
+    const pedido = this.pedido();
+    if (!pedido || !this.confirmandoNovoPedido()) return;
+    this.restaurarCarrinhoDoPedido(pedido);
+  }
+
+  private restaurarCarrinhoDoPedido(pedido: Pedido): void {
+    this.carrinho.substituir(pedido.items.map(({ jogoId, quantidade }) => ({ jogoId, quantidade })));
+    this.confirmandoNovoPedido.set(false);
+    void this.router.navigate(['/carrinho']);
   }
 
   copiar(texto: string, rotulo: string): void {

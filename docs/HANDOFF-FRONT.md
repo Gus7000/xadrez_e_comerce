@@ -88,46 +88,32 @@ Erros: **422** com `errors[{field, message}]` para validação; 400/404/409 com 
 
 ## 4. TODOs do Gustavo
 
-### 4.1 Pagamento pela fila (RabbitMQ): o que o front precisa que continue igual
+### 4.1 Pagamento permanece simulado
 
-O front cria o pagamento e depois **só lê o pedido**. Para o polling continuar funcionando:
+O pagamento continua no fluxo simulado/manual existente: a requisição cria `PENDENTE` e as ações
+administrativas simulam aprovação ou recusa. Não há gateway real nem processamento de pagamento na
+fila. O front mantém o polling atual para acompanhar essas transições; não foi necessário alterar o
+contrato do checkout.
 
-- `POST /me/pedidos/{id}/pagamento` pode continuar respondendo **201** na hora, com
-  `status: PENDENTE`, e publicar a mensagem na fila. Não precisa esperar o processamento.
-- `GET /me/pedidos/{id}` precisa manter os campos `status` e `pagamentoStatus` com os mesmos valores:
-  - em andamento: `status = AGUARDANDO_PAGAMENTO` e `pagamentoStatus = PENDENTE`;
-  - aprovado: `pagamentoStatus = AUTORIZADO` e `status = PAGO`;
-  - recusado: `pagamentoStatus = RECUSADO` e `status` continua `AGUARDANDO_PAGAMENTO`.
-- O front consulta de novo **só** enquanto `AGUARDANDO_PAGAMENTO` + `PENDENTE`
-  (`pagamentoEmAndamento()` em `cliente/conta/acompanhamento-pedido.ts`), com esperas de
-  2, 4, 8, 16, 32 e 60 s (`ESPERAS_S`). Depois disso mostra "Atualizar". `RECUSADO` é final.
-  Se a fila puder demorar mais de ~2 min, aumente `ESPERAS_S`; o resto não muda.
-- O consumidor da fila faz o que hoje fazem `simularConfirmacao` / `simularRecusa` em
-  `PagamentoServiceImpl` (as rotas `/admin/pagamentos/pedidos/{id}/simular-*` podem continuar para testes).
+### 4.2 Nova tentativa depois de pagamento recusado — implementado
 
-### 4.2 Nova tentativa depois de pagamento recusado (hoje 409)
+Depois de uma recusa, o cliente pode tentar pagar novamente. O pedido volta para `PENDENTE`, e uma
+confirmação da tentativa recusada anterior não pode aprová-lo; pagamentos ainda pendentes ou já
+autorizados continuam protegidos contra duplicidade.
 
-Hoje um segundo `POST /me/pedidos/{id}/pagamento` responde **409** "Já existe pagamento para este
-pedido" (`PagamentoServiceImpl.create`), mesmo quando o anterior foi `RECUSADO`. Proposta:
-permitir um novo pagamento quando o atual está `RECUSADO` (substituir ou criar outro), mantendo 409
-para `PENDENTE`/`AUTORIZADO`.
+### 4.3 Job de expiração que devolve o estoque — implementado
 
-No front, o ponto de entrada é o bloco de pagamento recusado em
-`cliente/conta/pedido-detalhe.html` (hoje mostra "Fale com a gente"). Ali entra um botão
-"Tentar outra forma de pagamento" que abre o `app-form-pagamento` (`cliente/checkout/form-pagamento.ts`),
-chama `MePedidoService.pagar(id, pagamento)` e depois `AcompanhamentoPedido.atualizar()` para voltar ao polling.
+Pedidos não pagos são cancelados após 72 horas (3 dias), inclusive os que tiveram pagamento recusado,
+e o estoque é devolvido uma única vez. A tela informa que o prazo expirou e permite criar outro pedido,
+recuperando os itens do pedido anterior no carrinho.
 
-### 4.3 Job de expiração que devolve o estoque
+### 4.4 E-mails do pedido por mensageria — implementado
 
-O estoque é baixado na criação do pedido. Um pedido abandonado em `AGUARDANDO_PAGAMENTO` (inclusive
-recusado) segura as unidades para sempre. Falta um job (ex.: `@Scheduled`) que cancele pedidos
-parados há X horas e devolva o estoque pelo mesmo caminho do cancelamento (devolução uma única vez).
-O front já trata `CANCELADO` no detalhe e na lista.
-
-### 4.4 E-mails do pedido por mensageria
-
-Pedido criado, pagamento aprovado/recusado, enviado, entregue: publicar eventos e enviar os e-mails
-por um consumidor (o Mailhog do README serve para testar). O front não depende disso.
+Pedido criado, pagamento aprovado/recusado, enviado e entregue: cada mudança grava uma mensagem na
+Outbox dentro da mesma transação do pedido. Um job publica no RabbitMQ; o consumidor envia o e-mail
+por SMTP. O MailHog do README serve para testes locais. Se o broker falhar, a Outbox tenta publicar
+novamente; se o SMTP falhar, a mensagem é reagendada e tentada novamente. Após o envio, o payload
+com e-mail e nome é removido da Outbox.
 
 ### 4.5 Contato real da loja
 
@@ -168,6 +154,9 @@ Mesmo assim, o secret do `backend-api` precisa ser regenerado depois (seção 2)
   (`backend/RFC7807.md`); o front leva `errors[].field` para o campo certo.
 - **CPF só com dígitos** no banco. Sem isso, o mesmo CPF com e sem pontuação passaria pelo `unique`.
   O front mostra com máscara (`gbMascara="cpf"`) e envia só os dígitos.
+- **Outbox de e-mails.** A atualização do pedido e o evento são persistidos na mesma transação.
+  Publicação e envio são tentados novamente; pode haver duplicidade se o processo cair depois que o
+  SMTP aceitar o e-mail e antes de o banco registrar o envio.
 - **Fotos de produto fora do front.** Elas vêm do backend (como em produção). No dev, o script
   `scripts/seed-imagens.sh` as envia depois de cada subida. Só as fotos editoriais (ambiente) ficam em
   `frontend/public/editorial/`, com crédito visível e em `/creditos`.

@@ -1636,6 +1636,7 @@
       "internalId": "74059360-6fb3-4c28-a6d6-02969e56f685",
       "providerId": "google",
       "enabled": true,
+      "postBrokerLoginFlowAlias": "Gambito Post Broker OTP",
       "updateProfileFirstLoginMode": "on",
       "trustEmail": false,
       "storeToken": false,
@@ -2349,6 +2350,112 @@
           "userSetupAllowed": false
         }
       ]
+    },
+    {
+      "id": "60b306dd-b75e-452f-bd62-ba38558c9a45",
+      "alias": "Gambito Browser",
+      "description": "Browser flow with role-based OTP for administrators",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-spnego",
+          "authenticatorFlow": false,
+          "requirement": "DISABLED",
+          "priority": 20,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 25,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "autheticatorFlow": true,
+          "flowAlias": "Gambito Forms",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "c23eef05-238d-4412-a47a-e1e4c6831514",
+      "alias": "Gambito Forms",
+      "description": "Username and password followed by role-based OTP",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "autheticatorFlow": true,
+          "flowAlias": "Gambito Admin OTP",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "06514591-4f7a-469d-aaf6-eb3fdbb615de",
+      "alias": "Gambito Admin OTP",
+      "description": "Requires OTP only for users with the ADMIN role",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "OTP only for ADMIN",
+          "authenticator": "auth-conditional-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "autheticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "26be55aa-741d-47f2-90e8-1d5bf984bfbe",
+      "alias": "Gambito Post Broker OTP",
+      "description": "Requires role-based OTP after identity-provider login",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "OTP only for ADMIN",
+          "authenticator": "auth-conditional-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "autheticatorFlow": false,
+          "userSetupAllowed": true
+        }
+      ]
     }
   ],
   "authenticatorConfig": [
@@ -2364,6 +2471,14 @@
       "alias": "review profile config",
       "config": {
         "update.profile.on.first.login": "missing"
+      }
+    },
+    {
+      "id": "73ed5735-11a0-4cc8-be69-57fd11f9380f",
+      "alias": "OTP only for ADMIN",
+      "config": {
+        "forceOtpRole": "ADMIN",
+        "defaultOtpOutcome": "skip"
       }
     }
   ],
@@ -2468,7 +2583,7 @@
       "config": {}
     }
   ],
-  "browserFlow": "browser",
+  "browserFlow": "Gambito Browser",
   "registrationFlow": "registration",
   "directGrantFlow": "direct grant",
   "resetCredentialsFlow": "reset credentials",

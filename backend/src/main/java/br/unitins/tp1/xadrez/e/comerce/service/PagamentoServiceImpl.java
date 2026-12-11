@@ -1,6 +1,5 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +20,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.PagamentoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.CupomDesconto;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
@@ -51,6 +51,9 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     EstoqueService estoqueService;
+
+    @Inject
+    PedidoEmailOutboxService pedidoEmailOutboxService;
 
     @Override
     public List<Pagamento> findAll() {
@@ -225,7 +228,7 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Transactional
     public Pagamento processarPagamento(Long pedidoId, PagamentoDTO dto) {
         // Busca o pedido
-        Pedido pedido = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
         }
@@ -235,12 +238,20 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new WebApplicationException("Pedido não está em estado de aguardando pagamento", 
                 Response.Status.BAD_REQUEST);
         }
+        if (!LocalDateTime.now().isBefore(pedido.dataLimitePagamento())) {
+            throw new WebApplicationException("O prazo para pagamento deste pedido expirou.",
+                    Response.Status.BAD_REQUEST);
+        }
 
-        // Verifica se já existe pagamento para este pedido
+        // Uma tentativa recusada pode ser substituída; nos demais estados, evita duplicidade.
         Pagamento existente = repository.findByPedidoId(pedidoId);
         if (existente != null) {
-            throw new WebApplicationException("Já existe pagamento para este pedido", 
-                Response.Status.CONFLICT);
+            if (existente.getStatus() != PagamentoStatus.RECUSADO) {
+                throw new WebApplicationException("Já existe pagamento para este pedido",
+                        Response.Status.CONFLICT);
+            }
+            repository.delete(existente);
+            repository.flush();
         }
 
         // Cria o pagamento de acordo com o tipo
@@ -268,7 +279,26 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
-        Pedido pedido = pagamento.getPedido();
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+        pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new WebApplicationException("Somente pagamentos pendentes podem ser confirmados",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+            throw new WebApplicationException("Somente pedidos aguardando pagamento podem ser confirmados",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (!LocalDateTime.now().isBefore(pedido.dataLimitePagamento())) {
+            throw new WebApplicationException("O prazo para pagamento deste pedido expirou.",
+                    Response.Status.BAD_REQUEST);
+        }
         
         // Atualiza pagamento
         pagamento.setStatus(PagamentoStatus.AUTORIZADO);
@@ -276,6 +306,7 @@ public class PagamentoServiceImpl implements PagamentoService {
 
         // Atualiza pedido
         pedido.setStatus(PedidoStatus.PAGO);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_APROVADO, pedido);
 
         // Atualiza uso do cupom se o pedido tiver um cupom associado
         if (pedido.getCupom() != null) {
@@ -296,9 +327,27 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+        pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
+        if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+            throw new WebApplicationException("Somente pagamentos pendentes podem ser recusados",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+            throw new WebApplicationException("Somente pedidos aguardando pagamento podem ser recusados",
+                    Response.Status.BAD_REQUEST);
+        }
+
         // Apenas altera o status do pagamento
-        // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa
+        // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa.
         pagamento.setStatus(PagamentoStatus.RECUSADO);
+        pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_RECUSADO, pedido);
     }
 
     @Override
@@ -309,7 +358,14 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
-        Pedido pedido = pagamento.getPedido();
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
+        pagamento = repository.findByPedidoId(pedidoId);
+        if (pagamento == null) {
+            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        }
 
         // Devolve o estoque antes de mudar o status (só se o pedido ainda não foi enviado
         // e não estava cancelado/estornado: estorno repetido não devolve duas vezes).
@@ -350,8 +406,7 @@ public class PagamentoServiceImpl implements PagamentoService {
         } else if (pagamento instanceof PagamentoBoleto boleto && dto instanceof PagamentoBoletoDTO) {
             // BOLETO: gera linha digitável e código de barras
             boleto.setLinhaDigitavel(gerarLinhaDigitavel());
-            // dataVencimento é 3 dias no futuro
-            boleto.setDataVencimento(LocalDate.now().plusDays(3));
+            boleto.setDataVencimento(pagamento.getPedido().dataLimitePagamento().toLocalDate());
         } else if (pagamento instanceof PagamentoCartaoCredito credito && dto instanceof PagamentoCartaoCreditoDTO) {
             // CARTÃO CRÉDITO: salva dados mascarados
             PagamentoCartaoCreditoDTO cartaoDto = (PagamentoCartaoCreditoDTO) dto;

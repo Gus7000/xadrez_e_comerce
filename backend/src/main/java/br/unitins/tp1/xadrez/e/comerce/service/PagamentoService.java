@@ -26,6 +26,7 @@ public interface PagamentoService {
 
     /**
      * Processa um novo pagamento para um pedido.
+     * Um pagamento recusado é substituído pela nova tentativa; nos demais estados aplica os conflitos atuais.
      * 
      * @param pedidoId ID do pedido que será pago
      * @param dto DTO polimórfico contendo dados do pagamento

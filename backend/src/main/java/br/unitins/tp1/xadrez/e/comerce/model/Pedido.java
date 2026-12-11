@@ -1,6 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.model;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +22,8 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "pedido")
 public class Pedido extends DefaultEntity {
+
+    public static final Duration PRAZO_PAGAMENTO = Duration.ofHours(72);
 
     @ManyToOne
     @JoinColumn(name = "usuario_id")
@@ -134,5 +138,9 @@ public class Pedido extends DefaultEntity {
 
     public void setPagamento(Pagamento pagamento) {
         this.pagamento = pagamento;
+    }
+
+    public LocalDateTime dataLimitePagamento() {
+        return getDataCadastro().plus(PRAZO_PAGAMENTO);
     }
 }

@@ -2,6 +2,7 @@ package br.unitins.tp1.xadrez.e.comerce.checkout;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -171,6 +172,13 @@ public class CheckoutDados {
     public long pedidosDoUsuario(Long usuarioId) {
         return em.createQuery("select count(p) from Pedido p where p.usuario.id = ?1", Long.class)
                 .setParameter(1, usuarioId).getSingleResult();
+    }
+
+    @Transactional
+    public void definirDataCadastroPedido(Long pedidoId, LocalDateTime dataCadastro) {
+        em.find(Pedido.class, pedidoId).setDataCadastro(dataCadastro);
+        em.flush();
+        em.clear();
     }
 
     @Transactional

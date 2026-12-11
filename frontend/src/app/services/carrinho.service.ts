@@ -60,6 +60,21 @@ export class CarrinhoService {
     this.atualizar((itens) => itens.filter((i) => i.jogoId !== jogoId));
   }
 
+  substituir(itens: readonly ItemCarrinho[]): void {
+    const quantidades = new Map<number, number>();
+    for (const item of itens) {
+      if (!Number.isInteger(item.jogoId) || item.jogoId < 1
+          || !Number.isInteger(item.quantidade) || item.quantidade < 1) {
+        throw new RangeError('Itens inválidos para substituir o carrinho.');
+      }
+      quantidades.set(item.jogoId, Math.min(
+        QUANTIDADE_MAXIMA,
+        (quantidades.get(item.jogoId) ?? 0) + item.quantidade,
+      ));
+    }
+    this.atualizar(() => [...quantidades].map(([jogoId, quantidade]) => ({ jogoId, quantidade })));
+  }
+
   limpar(): void {
     this.atualizar(() => []);
   }

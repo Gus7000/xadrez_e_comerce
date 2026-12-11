@@ -44,7 +44,21 @@ services:
     ports:
       - "127.0.0.1:8180:8080"
 
+  rabbitmq:
+    profiles: ["completo"]
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-gambito}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?defina RABBITMQ_PASSWORD no .env}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
 volumes:
   garage-meta:
   garage-data:
   postgres-data:
+  rabbitmq-data:
