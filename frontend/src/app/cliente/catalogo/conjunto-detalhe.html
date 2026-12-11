@@ -50,6 +50,12 @@
           <gb-preco [valor]="jogo.preco" tamanho="g" />
           @if (estoque(); as e) { <gb-tag [variante]="e.esgotado ? 'neutra' : 'acento'">{{ e.texto }}</gb-tag> }
         </div>
+        @if (jogo.totalAvaliacoes; as total) {
+          <a class="nota-topo gb-pequeno" [routerLink]="[]" fragment="avaliacoes" (click)="irParaAvaliacoes($event)">
+            <gb-estrelas [valor]="jogo.mediaAvaliacoes" tamanho="p" />
+            <span>{{ total }} {{ total === 1 ? 'avaliação' : 'avaliações' }}</span>
+          </a>
+        }
         <p class="descricao">{{ jogo.descricao }}</p>
 
         <div class="acoes">
@@ -131,6 +137,20 @@
         </section>
       </article>
     </div>
+
+    <section id="avaliacoes" class="avaliacoes" aria-labelledby="titulo-avaliacoes">
+      <gb-titulo-secao #tituloAvaliacoes id="titulo-avaliacoes" tamanho="h2" rotulo="De quem recebeu" tabindex="-1">Avaliações</gb-titulo-secao>
+      <!-- Parte de avaliações em chunk próprio: carrega ao chegar perto da seção ou na hora, se veio para avaliar.
+           O título fica fora do @defer e o esqueleto ocupa o lugar do resumo (coluna da esquerda, ou a largura
+           toda no celular): a seção nunca some. Sem @loading, o Angular mantém este @placeholder até o chunk chegar. -->
+      @defer (on viewport; when querAvaliar()) {
+        <app-avaliacoes-produto [jogoId]="jogo.id" [focarFormulario]="querAvaliar()" (resumoMudou)="atualizarResumo($event)" />
+      } @placeholder {
+        <div class="avaliacoes-espera" role="status" aria-label="Carregando as avaliações">
+          <gb-esqueleto altura="17em" largura="min(100%, 20rem)" />
+        </div>
+      }
+    </section>
 
     @if (relacionados().length) {
       <section class="relacionados" aria-labelledby="titulo-relacionados">

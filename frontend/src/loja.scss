@@ -251,6 +251,24 @@
     border: 0;
   }
 
+  // Confirmação inline (DESIGN.md §5): pergunta + botões, sem diálogo. O grupo recebe o foco ao
+  // abrir (role="group" + aria-labelledby + tabindex="-1"); Esc e o botão de desistir fecham e
+  // devolvem o foco a quem abriu. Desktop: botões lado a lado; < 768px: empilhados, largura toda.
+  .gb-confirmacao {
+    display: grid;
+    gap: var(--gb-esp-3);
+    padding: var(--gb-esp-4) var(--gb-esp-5);
+    background: var(--gb-cor-superficie-2);
+    border-radius: var(--gb-raio-1);
+    > p { margin: 0; color: var(--gb-cor-texto); }
+  }
+  .gb-confirmacao-acoes { display: flex; flex-wrap: wrap; gap: var(--gb-esp-2); }
+  @media (max-width: 767px) {
+    .gb-confirmacao { padding: var(--gb-esp-4); }
+    .gb-confirmacao-acoes { flex-direction: column; }
+    .gb-confirmacao-acoes > [gbBotao] { width: 100%; }
+  }
+
   // Grão: ruído SVG estático sobre o fundo noite
   .gb-grao {
     position: relative;

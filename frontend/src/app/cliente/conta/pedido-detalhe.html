@@ -38,15 +38,22 @@
       </gb-aviso>
     }
     @if (p.status === 'CANCELADO' || p.status === 'ESTORNADO') {
-      @if (confirmandoNovoPedido()) {
-        <div class="confirmacao-novo-pedido" role="group" aria-labelledby="confirmar-novo-pedido">
-          <p id="confirmar-novo-pedido" role="status">O carrinho atual será substituído pelos itens deste pedido. Deseja continuar?</p>
-          <button gbBotao type="button" (click)="confirmarNovoPedido()">Substituir e continuar</button>
-          <button gbBotao variante="texto" type="button" (click)="confirmandoNovoPedido.set(false)">Manter carrinho</button>
-        </div>
-      } @else {
-        <button gbBotao variante="secundario" type="button" (click)="iniciarNovoPedido()">Criar novo pedido</button>
-      }
+      <!-- Bloco comum (não grid): o botão fica com a largura do conteúdo, à esquerda, logo abaixo do aviso. -->
+      <div>
+        @if (confirmandoNovoPedido()) {
+          <!-- Confirmação inline da loja (.gb-confirmacao, DESIGN.md §5): o foco vem para o grupo ao abrir. -->
+          <div #confirmacaoNovoPedido class="gb-confirmacao confirmacao-novo-pedido" role="group" aria-labelledby="confirmar-novo-pedido"
+               tabindex="-1" (keydown.escape)="fecharConfirmacaoNovoPedido()">
+            <p id="confirmar-novo-pedido">O carrinho atual será substituído pelos itens deste pedido. Deseja continuar?</p>
+            <div class="gb-confirmacao-acoes">
+              <button gbBotao type="button" (click)="confirmarNovoPedido()">Substituir e continuar</button>
+              <button gbBotao variante="secundario" type="button" (click)="fecharConfirmacaoNovoPedido()">Manter carrinho</button>
+            </div>
+          </div>
+        } @else {
+          <button #botaoNovoPedido gbBotao variante="secundario" type="button" (click)="iniciarNovoPedido()">Criar novo pedido</button>
+        }
+      </div>
     }
 
     <div class="atualizar">
@@ -76,6 +83,10 @@
               <small>{{ item.quantidade }} × <gb-preco [valor]="item.precoUnitario" /></small>
             </span>
             <gb-preco [valor]="item.totalItem" />
+            @if (p.status === 'ENTREGUE') {
+              <a gbBotao variante="texto" tamanho="p" class="avaliar" [routerLink]="['/catalogo', item.jogoId]" fragment="avaliar"
+                 [attr.aria-label]="'Avaliar ' + item.jogoNome">Avaliar</a>
+            }
           </li>
         }
       </ul>

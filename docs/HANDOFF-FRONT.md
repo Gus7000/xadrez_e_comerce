@@ -69,7 +69,11 @@ Endpoints que o front do cliente usa:
 
 | Método e rota | Para quê |
 |---|---|
-| `GET /cliente/jogo-xadrez`, `GET /cliente/jogo-xadrez/{id}` | catálogo e detalhe (com `estoqueDisponivel`, `imagemPrincipalUrl`, `galeria`) |
+| `GET /cliente/jogo-xadrez`, `GET /cliente/jogo-xadrez/{id}` | catálogo e detalhe (com `estoqueDisponivel`, `imagemPrincipalUrl`, `galeria`, `mediaAvaliacoes`, `totalAvaliacoes`) |
+| `GET /cliente/jogo-xadrez/{id}/avaliacoes?page&pageSize&ordenacao`, `GET …/avaliacoes/resumo` | lista paginada (`RECENTES`, `MAIOR_NOTA`, `MENOR_NOTA`) e resumo (média, total, quantidade por nota) |
+| `GET /me/avaliacoes/jogo/{jogoId}` | `{ podeAvaliar, avaliacao }`: decide entre formulário, "Editar/Excluir" e o aviso da regra |
+| `POST /me/avaliacoes`, `PUT/DELETE /me/avaliacoes/{id}` | avaliar (só quem tem pedido ENTREGUE do conjunto; 403 sem compra, 409 se já avaliou), editar e excluir a própria |
+| `GET /admin/avaliacoes?page&pageSize&jogoId&nota`, `DELETE /admin/avaliacoes/{id}` | moderação (tela `/admin/avaliacoes`) |
 | `GET /imagens/{id}` | foto (WebP, pública) |
 | `GET /me`, `PUT /me/perfil` | perfil (CPF só com dígitos; 409 CPF de outra conta; 502 Keycloak) |
 | `GET/POST /me/enderecos`, `PUT/DELETE /me/enderecos/{id}`, `GET /ceps/{cep}`, `GET /cliente/estado`, `/cliente/cidade/…` | endereços |
@@ -81,8 +85,14 @@ Endpoints que o front do cliente usa:
 | `POST /me/pedidos/{id}/cancelar` | cancela (sem corpo) |
 | `GET /me/lista-desejos`, `POST/DELETE /me/lista-desejos/{jogoId}` | favoritos |
 
-Erros: **422** com `errors[{field, message}]` para validação; 400/404/409 com a mensagem em `detail`
-(o front mostra o texto da API).
+Erros: **422** com `errors[{field, message}]` para validação; 400/403/404/409 com a mensagem em `detail`
+(o front mostra o texto da API; nas avaliações, o 403 traz "Só quem recebeu este produto pode avaliá-lo.").
+
+**Avaliações no front:** estrelas `gb-estrelas` (`shared/ui/estrelas.ts`) no card (só com avaliações),
+no topo do detalhe e na seção "Avaliações" (`cliente/catalogo/avaliacoes/`, carregada por `@defer` ao
+chegar perto da seção). "Avaliar" em cada item de pedido ENTREGUE abre `/catalogo/{id}#avaliar`; o
+"Entre para avaliar" volta do login com `?avaliar=1` (o OAuth não aceita fragmento no `redirect_uri`).
+Os dois abrem a seção na hora e levam o foco ao formulário. Contrato completo em `backend/README.md`.
 
 ---
 

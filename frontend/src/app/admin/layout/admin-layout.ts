@@ -40,6 +40,7 @@ export class AdminLayout {
     { rota: '/admin/componentes', rotulo: 'Componentes', icone: 'extension' },
     { rota: '/admin/pedidos', rotulo: 'Pedidos', icone: 'receipt_long' },
     { rota: '/admin/cupons', rotulo: 'Cupons', icone: 'sell' },
+    { rota: '/admin/avaliacoes', rotulo: 'Avaliações', icone: 'star_rate' },
     { rota: '/admin/usuarios', rotulo: 'Usuários', icone: 'group' },
     { rota: '/admin/auxiliares', rotulo: 'Cadastros auxiliares', icone: 'category' },
   ];

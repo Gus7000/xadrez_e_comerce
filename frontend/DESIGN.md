@@ -190,6 +190,13 @@ Tamanhos: **`m`** (padrão) 48px de altura, padding 0 24px, rótulo 13px; **`p`*
 Rótulo em caixa alta (`--gb-fs-rotulo`). Raio 2px. Ícone sempre à direita para "ir" (seta) e à
 esquerda para o resto. Em `<a>` desabilitado: `aria-disabled="true"` e `tabindex="-1"`.
 
+**Confirmação inline** — classes `.gb-confirmacao` + `.gb-confirmacao-acoes` (`src/loja.scss`), para
+ações que pedem confirmação sem abrir diálogo ("Criar novo pedido" com carrinho cheio, excluir a
+própria avaliação). Pergunta em `<p>` + botões: o que confirma é o **primário**, o que desiste é o
+**secundário**. Lado a lado no desktop; abaixo de 768px, empilhados e com a largura toda. O grupo
+tem `role="group"` + `aria-labelledby` (a pergunta) + `tabindex="-1"` e recebe o foco ao abrir; Esc
+e o botão de desistir fecham e devolvem o foco ao botão que abriu.
+
 ## 6. Formulários
 
 - **Campos de formulário** (endereço, perfil, checkout, cupom): `mat-form-field appearance="outline"`
@@ -238,7 +245,26 @@ Hanken 600 `tabular-nums`. Mostra **só o que a API devolve** (`preco`, `subtota
 
 **Estoque/disponibilidade**: o modelo tem `estoqueDisponivel`, mas o
 `JogoXadrezClienteResponseDTO` **não expõe**. Sem selo de estoque até o backend expor (ver a
-tabela de filtros). **Avaliações**: não existem no modelo; não entram.
+tabela de filtros).
+
+**Avaliações** — componente `gb-estrelas` (`shared/ui/estrelas.ts`), só `mat-icon` + CSS:
+
+- Cor: estrela cheia em `--gb-cor-acento` (latão), vazia em `--gb-cor-linha-forte` (contorno de
+  controle, ≥ 3:1). Na área admin cai nos equivalentes `--gb-brass`/`--gb-muted`. Nunca cor fixa.
+- **Exibição** (`[valor]="4.5"`, tamanhos `p`/`m`/`g`): arredonda para meia estrela; `role="img"` com
+  `aria-label` "4,5 de 5 estrelas".
+- **Entrada** (`modo="entrada"` + `formControlName`): rádios nativos num `role="radiogroup"` rotulado
+  (`rotuloId`), alvo de 48px, setas/Home/End, foco visível da loja e rótulo por nota ("4 estrelas:
+  Muito bom"). Erro embaixo, em `--gb-cor-erro`, ligado por `descricaoId`.
+- Card: estrelas `p` + "(12)" abaixo do nome, **só se houver avaliações** (sem avaliações não mostra
+  nada). Os números vêm do backend (`mediaAvaliacoes`, `totalAvaliacoes`); nada inventado.
+- Seção "Avaliações" do detalhe: **sempre presente**, mesmo sem avaliações (o título fica fora do `@defer`;
+  o placeholder é o esqueleto do resumo). Desktop em duas colunas (resumo | ordenação + lista), uma só abaixo
+  de 768px. Sem avaliações, o resumo mantém a estrutura zerada (estrelas vazias, "0 avaliações", 5 barras em
+  0, sem média) e a lista vira o estado vazio com a ação do caso: "Entre para avaliar", a regra da compra
+  entregue ou o formulário "Seja o primeiro a avaliar". Cada barra tem texto acessível ("5 estrelas: 8 avaliações").
+- Seção "Avaliações" do detalhe: campos no padrão dos formulários (seção 6: `mat-form-field`
+  outline com `mat-select` para a ordenação e `textarea matInput` com contador em `mat-hint`).
 
 ## 8. Ícones
 

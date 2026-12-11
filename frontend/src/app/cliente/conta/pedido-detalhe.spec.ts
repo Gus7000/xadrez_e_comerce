@@ -1,3 +1,4 @@
+import { TIMEOUT_AXE, violacoesAxe } from '../../../testing/axe';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -8,6 +9,9 @@ import { CarrinhoService } from '../../services/carrinho.service';
 import { FormPagamento } from '../checkout/form-pagamento';
 import { PedidoDetalhe } from './pedido-detalhe';
 import { etapasDoPedido, mensagemDoStatus } from './pedido-detalhe';
+
+// O axe é lento na primeira execução de cada worker (vale só para este arquivo).
+vi.setConfig({ testTimeout: TIMEOUT_AXE });
 
 describe('detalhe do pedido: status', () => {
   it('mensagem por status, com recusado orientando o cliente', () => {
@@ -221,6 +225,85 @@ describe('detalhe do pedido: nova tentativa', () => {
 
     expect(carrinho.itens()).toEqual([{ jogoId: 17, quantidade: 2 }]);
     expect(router.navigate).toHaveBeenCalledWith(['/carrinho']);
+  });
+
+  it('leva o foco para a confirmação e o devolve a "Criar novo pedido" ao fechar (Esc ou Manter carrinho)', async () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    carrinho.adicionar(33, 1);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+    http.expectOne(PEDIDO_URL).flush({ ...pedido('RECUSADO'), status: 'CANCELADO', pagamentoStatus: null });
+    fixture.detectChanges();
+
+    const botaoCriar = () => [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'));
+    const abrir = async () => {
+      botaoCriar()!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    await abrir();
+    const grupo = root.querySelector<HTMLElement>('.confirmacao-novo-pedido')!;
+    expect(grupo.getAttribute('role')).toBe('group');
+    expect(grupo.getAttribute('aria-labelledby')).toBe('confirmar-novo-pedido');
+    expect(root.querySelector('#confirmar-novo-pedido')!.hasAttribute('role')).toBe(false);
+    expect(document.activeElement).toBe(grupo);
+
+    // Esc fecha e devolve o foco.
+    grupo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root.querySelector('.confirmacao-novo-pedido')).toBeNull();
+    expect(document.activeElement).toBe(botaoCriar());
+
+    // "Manter carrinho" também.
+    await abrir();
+    expect(document.activeElement).toBe(root.querySelector('.confirmacao-novo-pedido'));
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Manter carrinho'))!
+      .click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(root.querySelector('.confirmacao-novo-pedido')).toBeNull();
+    expect(document.activeElement).toBe(botaoCriar());
+    expect(carrinho.itens()).toEqual([{ jogoId: 33, quantidade: 1 }]);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('pedido entregue: "Avaliar" em cada item leva ao formulário do produto (#avaliar)', async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('a.avaliar')).toBeNull(); // pedido ainda não entregue
+
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+    http.expectOne(PEDIDO_URL).flush({ ...pedido('RECUSADO'), status: 'ENTREGUE', pagamentoStatus: 'AUTORIZADO' });
+    fixture.detectChanges();
+    http.match(PAGAMENTO_URL).forEach((r) => r.flush(pagamento('AUTORIZADO')));
+    fixture.detectChanges();
+
+    const link = root.querySelector<HTMLAnchorElement>('a.avaliar')!;
+    expect(link.textContent!.trim()).toBe('Avaliar');
+    expect(link.getAttribute('aria-label')).toBe('Avaliar Conjunto de teste');
+    expect(link.getAttribute('href')).toBe('/catalogo/17#avaliar');
+
+    vi.useRealTimers(); // o axe usa timers de verdade
+    expect(await violacoesAxe(root)).toEqual([]);
+  });
+
+  it('confirmação de "Criar novo pedido" sem violações de acessibilidade (axe)', async () => {
+    carrinho.adicionar(33, 1);
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.atualizar button')!.click();
+    http.expectOne(PEDIDO_URL).flush({ ...pedido('RECUSADO'), status: 'CANCELADO', pagamentoStatus: null });
+    fixture.detectChanges();
+    [...root.querySelectorAll<HTMLButtonElement>('button')]
+      .find((button) => button.textContent?.includes('Criar novo pedido'))!
+      .click();
+    fixture.detectChanges();
+    expect(root.querySelector('.gb-confirmacao .gb-confirmacao-acoes')).not.toBeNull();
+
+    vi.useRealTimers();
+    expect(await violacoesAxe(root)).toEqual([]);
   });
 
   it('restaura os itens do pedido estornado e abre o carrinho', () => {

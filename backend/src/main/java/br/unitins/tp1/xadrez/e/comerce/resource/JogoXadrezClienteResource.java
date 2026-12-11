@@ -1,10 +1,13 @@
 package br.unitins.tp1.xadrez.e.comerce.resource;
 
 import java.util.List;
+import java.util.Map;
 
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.ResumoAvaliacoes;
 import br.unitins.tp1.xadrez.e.comerce.mapper.JogoXadrezMapper;
 import br.unitins.tp1.xadrez.e.comerce.model.JogoXadrez;
+import br.unitins.tp1.xadrez.e.comerce.service.AvaliacaoService;
 import br.unitins.tp1.xadrez.e.comerce.service.JogoXadrezService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -25,40 +28,38 @@ public class JogoXadrezClienteResource {
     @Inject
     JogoXadrezService service;
 
+    @Inject
+    AvaliacaoService avaliacaoService;
+
+    /** Média e total das avaliações vêm de uma consulta agregada para a lista inteira (sem N+1). */
+    private List<JogoXadrezClienteResponseDTO> paraCliente(List<JogoXadrez> jogos) {
+        Map<Long, ResumoAvaliacoes> resumos = avaliacaoService.resumosPorJogos(jogos.stream().map(JogoXadrez::getId).toList());
+        return jogos.stream().map(j -> JogoXadrezMapper.toClienteResponseDTO(j, resumos.get(j.getId()))).toList();
+    }
+
     @GET
     public Response findAll() {
-        List<JogoXadrez> jogos = service.findAll();
-        List<JogoXadrezClienteResponseDTO> lista = jogos.stream().map(JogoXadrezMapper::toClienteResponseDTO).toList();
-        return Response.ok(lista).build();
+        return Response.ok(paraCliente(service.findAll())).build();
     }
 
     @GET
     @Path("/find/kit-peca/{kitPecaId}")
     public Response findByKitPeca(@PathParam("kitPecaId") Long kitPecaId) {
-        List<JogoXadrezClienteResponseDTO> lista = service.findByKitPeca(kitPecaId)
-                .stream()
-                .map(JogoXadrezMapper::toClienteResponseDTO)
-                .toList();
-
-        return Response.ok(lista).build();
+        return Response.ok(paraCliente(service.findByKitPeca(kitPecaId))).build();
     }
 
     @GET
     @Path("/find/tabuleiro/{tabuleiroId}")
     public Response findByTabuleiro(@PathParam("tabuleiroId") Long tabuleiroId) {
-        List<JogoXadrezClienteResponseDTO> lista = service.findByTabuleiro(tabuleiroId)
-                .stream()
-                .map(JogoXadrezMapper::toClienteResponseDTO)
-                .toList();
-
-        return Response.ok(lista).build();
+        return Response.ok(paraCliente(service.findByTabuleiro(tabuleiroId))).build();
     }
 
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
         JogoXadrez jogoXadrez = service.findById(id);
-        return Response.ok(JogoXadrezMapper.toClienteResponseDTO(jogoXadrez)).build();
+        ResumoAvaliacoes resumo = avaliacaoService.resumosPorJogos(List.of(id)).get(id);
+        return Response.ok(JogoXadrezMapper.toClienteResponseDTO(jogoXadrez, resumo)).build();
     }
 
 }

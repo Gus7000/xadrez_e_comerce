@@ -5,6 +5,7 @@ import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { JogoCliente } from '../../models/cliente.model';
 import { Logo } from '../logo/logo';
 import { Botao } from './botao';
+import { Estrelas } from './estrelas';
 import { Preco } from './preco';
 import { avisoEstoque } from './estoque';
 import { Revelar } from './revelar';
@@ -24,11 +25,11 @@ export function rotuloRelogio(jogo: Partial<Pick<JogoCliente, 'relogio'>>): stri
  */
 /** O que o card precisa: o catálogo manda o conjunto inteiro, a lista de desejos só o resumo. */
 export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrincipalUrl'> &
-  Partial<Pick<JogoCliente, 'tabuleiro' | 'relogio' | 'galeria' | 'estoqueDisponivel'>>;
+  Partial<Pick<JogoCliente, 'tabuleiro' | 'relogio' | 'galeria' | 'estoqueDisponivel' | 'mediaAvaliacoes' | 'totalAvaliacoes'>>;
 
 @Component({
   selector: 'gb-card-produto',
-  imports: [RouterLink, MatIconModule, ImagemUrlPipe, Logo, Botao, Preco, Revelar, Tag],
+  imports: [RouterLink, MatIconModule, ImagemUrlPipe, Logo, Botao, Estrelas, Preco, Revelar, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="card">
@@ -48,6 +49,14 @@ export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrinci
       <div class="info">
         @if (rotulo(); as r) { <p class="rotulo">{{ r }}</p> }
         <h3 class="nome"><a [routerLink]="['/catalogo', jogo().id]">{{ jogo().nome }}</a></h3>
+        <!-- Só com avaliações: estrelas + "(12)". Sem avaliações não mostra nada. -->
+        @if (jogo().totalAvaliacoes; as total) {
+          <p class="avaliacoes">
+            <gb-estrelas [valor]="jogo().mediaAvaliacoes" tamanho="p" />
+            <span aria-hidden="true">({{ total }})</span>
+            <span class="gb-sr-only">{{ total }} {{ total === 1 ? 'avaliação' : 'avaliações' }}</span>
+          </p>
+        }
         <div class="linha-preco">
           <gb-preco [valor]="jogo().preco" />
           @if (estoque(); as e) { <gb-tag [variante]="e.esgotado ? 'neutra' : 'acento'">{{ e.texto }}</gb-tag> }
@@ -71,6 +80,7 @@ export type JogoCard = Pick<JogoCliente, 'id' | 'nome' | 'preco' | 'imagemPrinci
     .sem-foto { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--gb-esp-3); color: var(--gb-cor-texto-3); font-size: var(--gb-fs-pequeno); }
     .sem-foto app-logo { font-size: 72px; color: var(--gb-cor-acento); opacity: .4; }
     .info { display: grid; gap: var(--gb-esp-2); }
+    .avaliacoes { margin: 0; display: flex; align-items: center; gap: var(--gb-esp-1); color: var(--gb-cor-texto-3); font-size: var(--gb-fs-pequeno); }
     .rotulo { margin: 0; color: var(--gb-cor-acento); font: 600 var(--gb-fs-rotulo) / 1.2 var(--gb-fonte-sans); letter-spacing: var(--gb-ls-rotulo); text-transform: uppercase; }
     .nome { margin: 0; font: 400 var(--gb-fs-h3) / 1.25 var(--gb-fonte-serifa); }
     .nome a { color: var(--gb-cor-texto); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--gb-dur-3) var(--gb-curva-saida); }

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoItem;
+import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -25,6 +26,12 @@ public class PedidoItemRepository implements PanacheRepository<PedidoItem> {
                 .createQuery("select distinct i.imagem.id from PedidoItem i where i.imagem.id in :ids", Long.class)
                 .setParameter("ids", imagemIds)
                 .getResultList());
+    }
+
+    /** Compra verificada: o usuário tem algum pedido ENTREGUE com este conjunto. */
+    public boolean existeEntreguePorUsuarioEJogo(Long usuarioId, Long jogoId) {
+        return count("pedido.usuario.id = ?1 and jogo.id = ?2 and pedido.status = ?3",
+                usuarioId, jogoId, PedidoStatus.ENTREGUE) > 0;
     }
 
     /** O conjunto já foi vendido em algum pedido. */

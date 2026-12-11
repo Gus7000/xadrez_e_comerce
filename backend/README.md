@@ -156,6 +156,7 @@ Usar role `ADMIN`.
 - `/admin/pagamentos/{id}`
 - `/admin/utilizadores/{utilizadorId}/enderecos`
 - `/admin/lista-desejos`
+- `/admin/avaliacoes` (moderação, ver [Avaliações](#avaliações-de-produtos))
 
 #### Cliente autenticado
 
@@ -175,6 +176,7 @@ Usar role `CLIENTE`.
  - `/me/lista-desejos`
  - `/me/lista-desejos/{jogoId}`
  - `/me/perfil`
+ - `/me/avaliacoes` (ver [Avaliações](#avaliações-de-produtos))
 
 #### Expiração de pedidos não pagos
 
@@ -193,6 +195,43 @@ limite são rejeitadas; em testes, o agendamento fica desativado
  - `/cliente/relogio`
  - `/cliente/peca`
  - `/cliente/material`
+ - `/cliente/jogo-xadrez/{id}/avaliacoes` e `/cliente/jogo-xadrez/{id}/avaliacoes/resumo`
+
+#### Avaliações de produtos
+
+Nota inteira de 1 a 5 e comentário opcional (até 1000 caracteres; espaços das pontas removidos,
+vazio vira `null`). **Só avalia quem recebeu**: o usuário precisa de um pedido `ENTREGUE` com o
+conjunto. Uma avaliação por usuário e conjunto (constraint `uk_avaliacao_usuario_jogo`). Publicação
+imediata; o ADMIN modera removendo.
+
+| Método e rota | Papel | Resposta |
+|---|---|---|
+| `GET /cliente/jogo-xadrez/{id}/avaliacoes?page=0&pageSize=10&ordenacao=RECENTES` | público | `PageResponse<AvaliacaoResponseDTO>`; `ordenacao`: `RECENTES` (padrão), `MAIOR_NOTA`, `MENOR_NOTA`; `pageSize` de 1 a 50 |
+| `GET /cliente/jogo-xadrez/{id}/avaliacoes/resumo` | público | `{ media, total, distribuicao: {"1":n,…,"5":n} }`; `media` com 1 casa, `null` sem avaliações |
+| `GET /me/avaliacoes/jogo/{jogoId}` | CLIENTE | `{ podeAvaliar, avaliacao \| null }` (`podeAvaliar` = tem pedido ENTREGUE do conjunto) |
+| `POST /me/avaliacoes` `{ jogoId, nota, comentario }` | CLIENTE | 201 + `AvaliacaoResponseDTO` |
+| `PUT /me/avaliacoes/{id}` `{ nota, comentario }` | CLIENTE | 200 + `AvaliacaoResponseDTO` |
+| `DELETE /me/avaliacoes/{id}` | CLIENTE | 204 |
+| `GET /admin/avaliacoes?page&pageSize&jogoId&nota` | ADMIN | `PageResponse<AvaliacaoAdminResponseDTO>`, mais recentes primeiro |
+| `DELETE /admin/avaliacoes/{id}` | ADMIN | 204 |
+
+`AvaliacaoResponseDTO`: `id, nota, comentario, autor, dataCadastro, dataAtualizacao`. O `autor` é
+"Primeiro nome + inicial do último sobrenome" ("Ana S."), ou "Cliente" se o nome estiver vazio ou for
+um e-mail; a listagem pública **nunca** traz e-mail, CPF ou id do usuário. A versão do admin traz
+também `jogoId`, `jogoNome`, `usuarioNome` e `usuarioEmail`.
+
+Erros (Problem Details): **403** "Só quem recebeu este produto pode avaliá-lo." (sem pedido
+entregue); **409** segunda avaliação do mesmo conjunto; **422** nota ausente, fora de 1 a 5 ou com
+casas decimais (`4.5`), ou comentário acima de 1000 caracteres; **404** conjunto inexistente ou
+avaliação que não é do usuário (editar/excluir a de outro responde 404); **400** `ordenacao`,
+`page`/`pageSize` ou filtro `nota` inválidos.
+
+O catálogo (`GET /cliente/jogo-xadrez`, `/{id}` e `/find/*`) traz `mediaAvaliacoes` (1 casa, ou
+`null`) e `totalAvaliacoes` em cada conjunto, calculados numa única consulta agregada para a lista.
+
+Produto e usuário: um conjunto já vendido não pode ser excluído (409, regra existente; para tirá-lo
+da loja zera-se o estoque), então avaliações nunca ficam órfãs e continuam visíveis enquanto o
+conjunto aparece na loja. Ao excluir um usuário, as avaliações dele saem na mesma transação.
 
 #### Autenticação
 
@@ -212,11 +251,30 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 - Banco em desenvolvimento: PostgreSQL configurado em `src/main/resources/application.properties`
 - Banco em testes: H2 em memoria configurado em `src/test/resources/application.properties`
 
+### Migrations (Flyway)
+
+- Ficam em `src/main/resources/db/migration` (`V1.0.1` estados e cidades, `V1.0.2` outbox de e-mail,
+  `V1.0.3` avaliações). Só rodam no perfil de produção (`%prod.quarkus.flyway.migrate-at-start=true`,
+  `baseline-on-migrate` com `baseline-version=0`). No dev o Hibernate recria o esquema
+  (`drop-and-create`) e nos testes o Flyway fica desligado (H2).
+- Em produção o Hibernate **não** cria tabelas (`generation=none`): toda entidade nova precisa de uma
+  migration que bata exatamente com o mapeamento JPA.
+- **Dependência pendente (tarefa de deploy):** ainda não existe migration do esquema inicial. As
+  tabelas-base (`jogo_xadrez`, `usuario`, `estado` etc.) hoje só são criadas pelo Hibernate. A `V1.0.1`
+  insere em `estado`/`cidade` e a `V1.0.3` cria FKs para `jogo_xadrez` e `usuario`; num banco de produção
+  **limpo** elas falham até existir essa migration inicial (que deve vir antes delas).
+- **Dependência pendente (tarefa de deploy):** o `pom.xml` tem `quarkus-flyway`, mas não
+  `org.flywaydb:flyway-database-postgresql`, que o Flyway 10+ exige para PostgreSQL.
+- A `V1.0.3` foi conferida num banco descartável do PostgreSQL 16 local: tabelas-base criadas pelo
+  Hibernate, migrations aplicadas pelo Flyway com a configuração de produção, `hbm2ddl=validate` sem
+  erros e a estrutura (colunas, PK, unique, check, FKs e índice) idêntica à que o Hibernate gera.
+
 ### Padrao de erros da API
 
 - O projeto usa Problem Details for HTTP APIs com `application/problem+json`
 - Validacao de Bean Validation retorna status `422`
 - Recurso nao encontrado retorna status `404`
+- Regra de permissão de negócio (ex.: avaliar sem ter recebido o produto) retorna `403`
 - Detalhes completos em `RFC7807.md`
 
 ## 🛡️ Painel administrativo (Angular)

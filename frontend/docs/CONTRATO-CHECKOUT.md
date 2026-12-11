@@ -49,6 +49,24 @@ O estoque já está baixado pelos pedidos em aberto (veja "Modelo de estoque").
 **[mudou]** O admin agora pode cadastrar estoque `0` (`@PositiveOrZero` no `JogoXadrezRequestDTO`,
 mensagem "O estoque não pode ser negativo"). É assim que um conjunto fica "Esgotado".
 
+### 1.1 `mediaAvaliacoes` e `totalAvaliacoes` no catálogo **[novo]**
+
+Mesmas rotas (`GET /cliente/jogo-xadrez`, `/{id}` e `/find/*`). Dois campos no **fim** do
+`JogoXadrezClienteResponseDTO`, depois de `estoqueDisponivel`; os outros não mudaram:
+
+```java
+    Integer estoqueDisponivel,
+    BigDecimal mediaAvaliacoes,      // NOVO: 1 casa decimal (4.5), ou null sem avaliações
+    long totalAvaliacoes             // NOVO: 0 sem avaliações
+```
+
+- Calculados numa única consulta agregada para a lista inteira (sem N+1).
+- O card mostra estrelas + "(12)" só quando `totalAvaliacoes > 0`; sem avaliações não mostra nada.
+- No front os dois são opcionais em `JogoCliente` (respostas antigas não os têm).
+- A lista de desejos usa o DTO simples (`JogoXadrezSimplesResponseDTO`) e não traz esses campos.
+- Rotas das avaliações e regras (compra verificada, 403/409/422): `backend/README.md`,
+  seção "Avaliações de produtos".
+
 Este endpoint não tem erros novos.
 
 ---

@@ -2,15 +2,18 @@ import { LowerCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
+import { ResumoAvaliacoes } from '../../models/avaliacao.model';
 import { GaleriaCliente, JogoCliente } from '../../models/cliente.model';
 import { AuthService } from '../../services/auth.service';
 import { CarrinhoService } from '../../services/carrinho.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { ListaDesejosService } from '../../services/lista-desejos.service';
 import { Logo } from '../../shared/logo/logo';
-import { Aviso, Botao, CardProduto, Esqueleto, Estado, JogoCard, Migalhas, Preco, Tag, TituloSecao, avisoEstoque, esgotado, rotuloRelogio } from '../../shared/ui';
+import { Aviso, Botao, CardProduto, Esqueleto, Estado, Estrelas, JogoCard, Migalhas, Preco, Tag, TituloSecao, avisoEstoque, esgotado, rotuloRelogio } from '../../shared/ui';
+import { AvaliacoesProduto } from './avaliacoes/avaliacoes-produto';
 import { agruparKit, relacionados, totalPorCor } from './ficha';
 import { capitalizar } from './filtros';
 import { Lightbox } from './lightbox';
@@ -24,13 +27,20 @@ const ORIGEM: Record<Aba, GaleriaCliente['origem']> = { conjunto: 'jogo-xadrez',
  */
 @Component({
   selector: 'app-conjunto-detalhe',
-  imports: [LowerCasePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, CardProduto, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao, Lightbox],
+  imports: [LowerCasePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, AvaliacoesProduto, Botao, CardProduto, Esqueleto, Estado, Estrelas, Migalhas, Preco, Tag, TituloSecao, Lightbox],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conjunto-detalhe.html',
   styleUrl: './conjunto-detalhe.css',
 })
 export class ConjuntoDetalhe {
   readonly id = input.required<string>();
+  /** ?avaliar=1 (volta do login pelo "Entre para avaliar"). */
+  readonly avaliar = input<string | undefined>();
+  /** #avaliar ("Avaliar" no pedido entregue). */
+  private readonly fragmento = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
+  /** Abre a seção de avaliações na hora (sem esperar a rolagem) e leva o foco ao formulário. */
+  readonly querAvaliar = computed(() => this.fragmento() === 'avaliar' || !!this.avaliar());
+  private readonly tituloAvaliacoes = viewChild('tituloAvaliacoes', { read: ElementRef<HTMLElement> });
   private readonly service = inject(CatalogoService);
   protected readonly auth = inject(AuthService);
   private readonly carrinho = inject(CarrinhoService);
@@ -116,6 +126,19 @@ export class ConjuntoDetalhe {
         },
       });
     }
+  }
+
+  /** A seção de avaliações criou/editou/excluiu: média e total do topo acompanham. */
+  atualizarResumo(resumo: ResumoAvaliacoes): void {
+    this.jogo.update((j) => (j ? { ...j, mediaAvaliacoes: resumo.media, totalAvaliacoes: resumo.total } : j));
+  }
+
+  /** Link "N avaliações" do topo: rola até a seção e põe o foco no título dela. */
+  irParaAvaliacoes(evento: Event): void {
+    evento.preventDefault();
+    const titulo = this.tituloAvaliacoes()?.nativeElement;
+    titulo?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    titulo?.focus({ preventScroll: true });
   }
 
   selecionarAba(aba: Aba): void {

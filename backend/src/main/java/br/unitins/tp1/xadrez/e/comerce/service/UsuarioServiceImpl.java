@@ -10,6 +10,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Imagem;
 import br.unitins.tp1.xadrez.e.comerce.DTO.MeResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.UsuarioPerfilUpdateDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
+import br.unitins.tp1.xadrez.e.comerce.repository.AvaliacaoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.EnderecoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
@@ -32,6 +33,9 @@ import org.keycloak.representations.idm.UserRepresentation;
 
 @ApplicationScoped
 public class UsuarioServiceImpl implements UsuarioService {
+
+    @Inject
+    AvaliacaoRepository avaliacaoRepository;
 
     @Inject
     UsuarioRepository repository;
@@ -328,6 +332,9 @@ public class UsuarioServiceImpl implements UsuarioService {
             }
             keycloakAdminService.deletarUsuario(usuario.getKeycloakId());
         }
+
+        // Avaliações são do usuário (FK avaliacao.usuario_id): saem junto, na mesma transação.
+        avaliacaoRepository.deleteByUsuario(usuario.getId());
 
         // A foto sai junto (banco agora, storage depois do commit): nada de imagem órfã.
         Imagem foto = usuario.getFoto();
