@@ -93,6 +93,7 @@ export const routes: Routes = [
 
       { path: 'pedidos', loadComponent: () => import('./admin/pedidos/pedido-board').then((m) => m.PedidoBoard), title: 'Pedidos | Gambito', data: { breadcrumb: 'Pedidos' } },
       { path: 'cupons', loadComponent: () => import('./admin/cupons/cupom-list').then((m) => m.CupomList), title: 'Cupons | Gambito', data: { breadcrumb: 'Cupons' } },
+      { path: 'avaliacoes', loadComponent: () => import('./admin/avaliacoes/avaliacao-list').then((m) => m.AvaliacaoList), title: 'Avaliações | Gambito', data: { breadcrumb: 'Avaliações' } },
       { path: 'usuarios', loadComponent: () => import('./admin/usuarios/usuario-list').then((m) => m.UsuarioList), title: 'Usuários | Gambito', data: { breadcrumb: 'Usuários' } },
 
       {

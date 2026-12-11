@@ -1,6 +1,6 @@
 import { DatePipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, numberAttribute, signal, untracked, viewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { mensagemLoja } from '../../core/erro-loja';
@@ -107,6 +107,9 @@ export class PedidoDetalhe {
   readonly cancelando = signal(false);
   readonly retornoCancelar = signal<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
   readonly confirmandoNovoPedido = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly confirmacaoNovoPedido = viewChild<ElementRef<HTMLElement>>('confirmacaoNovoPedido');
+  private readonly botaoNovoPedido = viewChild('botaoNovoPedido', { read: ElementRef<HTMLElement> });
   readonly copiado = signal<string | null>(null);
 
   readonly pedido = this.acompanhamento.pedido;
@@ -195,9 +198,18 @@ export class PedidoDetalhe {
     if (!pedido || (pedido.status !== 'CANCELADO' && pedido.status !== 'ESTORNADO')) return;
     if (this.carrinho.itens().length) {
       this.confirmandoNovoPedido.set(true);
+      // O foco vai para a confirmação (o leitor de tela lê a pergunta pelo aria-labelledby).
+      afterNextRender(() => this.confirmacaoNovoPedido()?.nativeElement.focus(), { injector: this.injector });
       return;
     }
     this.restaurarCarrinhoDoPedido(pedido);
+  }
+
+  /** "Manter carrinho" ou Esc: fecha a confirmação e devolve o foco a "Criar novo pedido". */
+  fecharConfirmacaoNovoPedido(): void {
+    if (!this.confirmandoNovoPedido()) return;
+    this.confirmandoNovoPedido.set(false);
+    afterNextRender(() => this.botaoNovoPedido()?.nativeElement.focus(), { injector: this.injector });
   }
 
   confirmarNovoPedido(): void {

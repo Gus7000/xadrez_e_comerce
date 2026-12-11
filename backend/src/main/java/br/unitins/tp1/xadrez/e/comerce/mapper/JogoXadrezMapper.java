@@ -6,6 +6,7 @@ import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.JogoXadrezResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaClienteResponseDTO;
+import br.unitins.tp1.xadrez.e.comerce.DTO.ResumoAvaliacoes;
 import br.unitins.tp1.xadrez.e.comerce.DTO.KitPecaResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioClienteResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.RelogioResponseDTO;
@@ -68,7 +69,13 @@ public class JogoXadrezMapper {
         );
     }
 
+    /** Sem resumo de avaliações (conjunto sem avaliação: média null, total 0). */
     public static JogoXadrezClienteResponseDTO toClienteResponseDTO(JogoXadrez jogoXadrez) {
+        return toClienteResponseDTO(jogoXadrez, null);
+    }
+
+    /** resumo = média e total já calculados numa consulta agregada (ver AvaliacaoService.resumosPorJogos). */
+    public static JogoXadrezClienteResponseDTO toClienteResponseDTO(JogoXadrez jogoXadrez, ResumoAvaliacoes resumo) {
         if (jogoXadrez == null)
             return null;
         if (jogoXadrez.getKitPeca() == null || jogoXadrez.getTabuleiro() == null)
@@ -88,7 +95,9 @@ public class JogoXadrezMapper {
             relogioDTO,
             ImagemMapper.url(jogoXadrez.imagemPrincipal()),
             ImagemMapper.galeria(jogoXadrez),
-            Math.max(0, jogoXadrez.getEstoqueDisponivel())
+            Math.max(0, jogoXadrez.getEstoqueDisponivel()),
+            resumo != null ? resumo.media() : null,
+            resumo != null ? resumo.total() : 0
         );
     }
 }

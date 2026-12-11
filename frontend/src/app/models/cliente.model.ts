@@ -71,5 +71,9 @@ export interface JogoCliente {
   galeria: GaleriaCliente[];
   /** >= 0. Já descontados os pedidos em aberto. Pode faltar em respostas antigas. */
   estoqueDisponivel?: number | null;
+  /** Média das avaliações (1 casa decimal) ou null sem avaliações. Pode faltar em respostas antigas. */
+  mediaAvaliacoes?: number | null;
+  /** Quantidade de avaliações (0 sem avaliações). */
+  totalAvaliacoes?: number;
 }
 

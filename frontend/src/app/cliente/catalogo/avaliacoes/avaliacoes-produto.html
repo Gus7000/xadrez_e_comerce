@@ -1,0 +1,167 @@
+<!-- Duas colunas (resumo | lista) no desktop; uma só abaixo de 768px. Fica dentro da <section> rotulada por "Avaliações". -->
+<div class="grade">
+  <!-- Resumo: média, total e distribuição. Sem avaliações mantém a estrutura, zerada (sem inventar média). -->
+  <section class="resumo" aria-labelledby="titulo-resumo-avaliacoes">
+    <h3 id="titulo-resumo-avaliacoes" class="gb-sr-only">Resumo das avaliações</h3>
+    @if (resumo(); as r) {
+      <p class="media">
+        @if (r.total) { <span class="numero" aria-hidden="true">{{ r.media | number: '1.1-1' }}</span> }
+        <gb-estrelas [valor]="r.total ? r.media : null" tamanho="g" />
+        <span class="total">{{ r.total }} {{ r.total === 1 ? 'avaliação' : 'avaliações' }}</span>
+      </p>
+      <ul class="barras" aria-label="Avaliações por nota">
+        @for (n of notasDecrescentes; track n) {
+          <li>
+            <span class="gb-sr-only">{{ rotuloBarra(n) }}</span>
+            <span class="rotulo-barra" aria-hidden="true">{{ n }} {{ n === 1 ? 'estrela' : 'estrelas' }}</span>
+            <span class="barra" aria-hidden="true"><span class="preenchimento" [style.width.%]="percentual(n)"></span></span>
+            <span class="contagem" aria-hidden="true">{{ r.distribuicao[n] ?? 0 }}</span>
+          </li>
+        }
+      </ul>
+    } @else if (erroResumo(); as e) {
+      <gb-aviso tipo="erro">{{ e }}</gb-aviso>
+    } @else {
+      <div role="status" aria-label="Carregando o resumo das avaliações" class="esqueleto">
+        <gb-esqueleto altura="3em" largura="50%" /><gb-esqueleto altura="7em" />
+      </div>
+    }
+  </section>
+
+  <div class="principal">
+    @if (retorno(); as r) { <gb-aviso [tipo]="r.tipo">{{ r.texto }}</gb-aviso> }
+
+    @if (semAvaliacoes()) {
+      <!-- Estado vazio: no lugar da lista, a mensagem e a ação de cada caso. -->
+      <div class="estado-vazio">
+        <p class="mensagem-vazio">Este conjunto ainda não tem avaliações.</p>
+        <div #areaAvaliar id="avaliar" class="area-avaliar" tabindex="-1">
+          <ng-container [ngTemplateOutlet]="acaoAvaliar" />
+        </div>
+      </div>
+    } @else {
+      <div #areaAvaliar id="avaliar" class="area-avaliar" tabindex="-1">
+        <ng-container [ngTemplateOutlet]="acaoAvaliar" />
+      </div>
+
+      <!-- Lista paginada -->
+      <section class="lista" aria-labelledby="titulo-lista-avaliacoes">
+        <div class="cabecalho-lista">
+          <h3 #tituloLista id="titulo-lista-avaliacoes" tabindex="-1">O que dizem os clientes</h3>
+          <mat-form-field appearance="outline" class="ordenacao" subscriptSizing="dynamic">
+            <mat-label>Ordenar por</mat-label>
+            <mat-select [value]="ordenacao()" (selectionChange)="ordenar($event.value)">
+              @for (o of ordenacoes; track o.valor) { <mat-option [value]="o.valor">{{ o.rotulo }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        @if (erroLista(); as e) {
+          <gb-aviso tipo="erro">{{ e }}</gb-aviso>
+        } @else if (carregandoLista()) {
+          <div role="status" aria-label="Carregando as avaliações" class="esqueleto">
+            <gb-esqueleto altura="5em" /><gb-esqueleto altura="5em" />
+          </div>
+        } @else if (avaliacoes().length) {
+          <ul class="itens">
+            @for (a of avaliacoes(); track a.id) {
+              <li class="item">
+                <div class="linha-item">
+                  <gb-estrelas [valor]="a.nota" tamanho="p" />
+                  <strong class="autor">{{ a.autor }}</strong>
+                  @if (a.id === minhaAvaliacao()?.id) { <gb-tag variante="acento">Sua avaliação</gb-tag> }
+                  <span class="data">{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</span>
+                </div>
+                @if (a.comentario) { <p class="texto">{{ a.comentario }}</p> }
+              </li>
+            }
+          </ul>
+          @if (totalPaginas() > 1) {
+            <nav class="paginas" aria-label="Páginas de avaliações">
+              <button gbBotao variante="secundario" tamanho="p" type="button" [disabled]="pagina() === 0" (click)="irParaPagina(pagina() - 1)">Anteriores</button>
+              <span class="gb-pequeno" aria-live="polite">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+              <button gbBotao variante="secundario" tamanho="p" type="button" [disabled]="pagina() + 1 >= totalPaginas()" (click)="irParaPagina(pagina() + 1)">Próximas</button>
+            </nav>
+          }
+        } @else if (resumo()?.total) {
+          <p class="vazio">Nenhuma avaliação nesta página.</p>
+        }
+      </section>
+    }
+  </div>
+</div>
+
+<!-- Ação de avaliar (a mesma com ou sem avaliações): convite, regra, formulário ou a própria avaliação. -->
+<ng-template #acaoAvaliar>
+  @if (!logado()) {
+    <p class="convite">
+      Recebeu este conjunto?
+      <button gbBotao variante="texto" tamanho="p" type="button" (click)="entrar()">Entre para avaliar</button>
+    </p>
+  } @else if (cliente()) {
+    @if (carregandoMinha() && !minha()) {
+      <div role="status" aria-label="Verificando se você pode avaliar"><gb-esqueleto altura="4em" /></div>
+    } @else if (erroMinha(); as e) {
+      <gb-aviso tipo="erro">{{ e }}</gb-aviso>
+    } @else if (minha(); as m) {
+      @if (mostrarFormulario()) {
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="formulario" aria-labelledby="titulo-form-avaliacao">
+          <h3 id="titulo-form-avaliacao">{{ tituloFormulario() }}</h3>
+          @if (erroEnvio(); as e) { <gb-aviso tipo="erro">{{ e }}</gb-aviso> }
+
+          <div class="campo-nota">
+            <span id="rotulo-nota-avaliacao" class="gb-rotulo">Sua nota</span>
+            <gb-estrelas #campoNota modo="entrada" formControlName="nota" rotuloId="rotulo-nota-avaliacao"
+                         [invalido]="form.controls.nota.touched && form.controls.nota.invalid"
+                         [descricaoId]="form.controls.nota.touched && form.controls.nota.invalid ? 'erro-nota-avaliacao' : null" />
+            @if (form.controls.nota.touched && form.controls.nota.invalid) {
+              <p id="erro-nota-avaliacao" class="erro-campo">
+                {{ form.controls.nota.getError('apiError') ?? 'Escolha uma nota de 1 a 5 estrelas.' }}
+              </p>
+            }
+          </div>
+
+          <mat-form-field appearance="outline" class="comentario">
+            <mat-label>Comentário (opcional)</mat-label>
+            <textarea matInput formControlName="comentario" rows="4" [attr.maxlength]="tamanhoComentario"></textarea>
+            <mat-hint align="end">{{ tamanhoAtual() }}/{{ tamanhoComentario }}</mat-hint>
+            @if (form.controls.comentario.hasError('maxlength')) { <mat-error>O comentário pode ter até {{ tamanhoComentario }} caracteres.</mat-error> }
+            @if (form.controls.comentario.getError('apiError'); as msg) { <mat-error>{{ msg }}</mat-error> }
+          </mat-form-field>
+
+          <div class="acoes">
+            <button gbBotao type="submit" [carregando]="enviando()">{{ editando() ? 'Salvar alterações' : 'Publicar avaliação' }}</button>
+            @if (editando()) {
+              <button gbBotao variante="secundario" type="button" [disabled]="enviando()" (click)="cancelarEdicao()">Cancelar</button>
+            }
+          </div>
+        </form>
+      } @else if (m.avaliacao; as a) {
+        <article class="minha" aria-labelledby="titulo-minha-avaliacao">
+          <h3 id="titulo-minha-avaliacao">Sua avaliação</h3>
+          <gb-estrelas [valor]="a.nota" />
+          @if (a.comentario) { <p class="texto">{{ a.comentario }}</p> }
+          @if (confirmandoExclusao()) {
+            <div #confirmacaoExclusao class="gb-confirmacao" role="group" aria-labelledby="confirmar-exclusao-avaliacao"
+                 tabindex="-1" (keydown.escape)="manterAvaliacao()">
+              <p id="confirmar-exclusao-avaliacao">Excluir a sua avaliação deste conjunto? Você poderá avaliar de novo depois.</p>
+              <div class="gb-confirmacao-acoes">
+                <button gbBotao type="button" [carregando]="excluindo()" (click)="excluir()">Sim, excluir</button>
+                <button gbBotao variante="secundario" type="button" [disabled]="excluindo()" (click)="manterAvaliacao()">Manter avaliação</button>
+              </div>
+            </div>
+          } @else {
+            <div class="acoes">
+              <button #botaoEditar gbBotao variante="secundario" tamanho="p" type="button" (click)="editar()">Editar</button>
+              <button #botaoExcluir gbBotao variante="texto" tamanho="p" type="button" (click)="pedirExclusao()">Excluir</button>
+            </div>
+          }
+        </article>
+      } @else if (semAvaliacoes()) {
+        <p class="regra">Só quem recebeu o conjunto pode avaliar. Depois da entrega, avalie por aqui ou pelo seu pedido.</p>
+      } @else {
+        <p class="regra">Só quem recebeu este produto pode avaliá-lo. Depois que um pedido com este conjunto for entregue, você poderá dar sua nota aqui.</p>
+      }
+    }
+  }
+</ng-template>

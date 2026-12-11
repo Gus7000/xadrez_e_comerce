@@ -14,3 +14,4 @@ export { Avatar } from './avatar';
 export { Migalhas, type Migalha } from './migalhas';
 export { avisoEstoque, esgotado, LIMITE_ULTIMAS } from './estoque';
 export { Mascara, mascarar, type TipoMascara } from './mascara';
+export { Estrelas, NOTAS, ROTULO_NOTA, arredondarMeia, rotuloEstrelas } from './estrelas';

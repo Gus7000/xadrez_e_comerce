@@ -41,7 +41,8 @@ dd { margin: 0; }
 .kit td { color: var(--gb-cor-texto-2); }
 .kit tfoot td, .kit tfoot th { border-bottom: 0; color: var(--gb-cor-texto); }
 .num { text-align: right !important; padding-right: var(--gb-esp-5) !important; font-variant-numeric: tabular-nums; }
-.relacionados { display: grid; gap: var(--gb-esp-6); margin-top: var(--gb-esp-8); }
+.nota-topo { display: flex; align-items: center; gap: var(--gb-esp-2); }
+.relacionados, .avaliacoes { display: grid; gap: var(--gb-esp-6); margin-top: var(--gb-esp-8); }
 .grade-rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gb-calha); }
 @media (max-width: 1100px) { .grade-rel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .kit .medida { display: none; } }
