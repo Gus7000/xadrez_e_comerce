@@ -1,0 +1,4 @@
+# Contexto = raiz do repositório: envia só o tema e os arquivos do Keycloak.
+*
+!backend/themes/gambito-login/**
+!deploy/keycloak/**

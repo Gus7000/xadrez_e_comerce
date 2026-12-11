@@ -1,0 +1,16 @@
+#!/bin/sh
+# Sourced pelo entrypoint oficial do Nginx antes do envsubst dos templates.
+# Deriva do PUBLIC_URL (URL pública, ex.: https://loja.tailnet.ts.net) o esquema, o host
+# e a porta que vão nos X-Forwarded-*. Atrás do tailscale serve/funnel o Nginx recebe HTTP,
+# mas o Keycloak e o backend precisam saber que a URL pública é HTTPS.
+url="${PUBLIC_URL:?defina PUBLIC_URL no .env}"
+url="${url%/}"
+esquema="${url%%://*}"
+resto="${url#*://}"
+hostporta="${resto%%/*}"
+case "$hostporta" in
+  *:*) porta="${hostporta##*:}" ;;
+  *) if [ "$esquema" = "https" ]; then porta=443; else porta=80; fi ;;
+esac
+export PUBLIC_SCHEME="$esquema" PUBLIC_HOST="$hostporta" PUBLIC_PORT="$porta"
+echo "05-public-url: esquema=$PUBLIC_SCHEME host=$PUBLIC_HOST porta=$PUBLIC_PORT"

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { API_URL } from '../core/api';
 import { Observable, map } from 'rxjs';
 import { Fabricante } from '../models/fabricante.model';
 import { PAGE_SIZE_TODOS, paramsPagina } from '../core/paginacao';
@@ -10,7 +11,7 @@ import { PageResponse } from '../models/page-response.model';
 })
 export class FabricanteService {
 
-  private readonly apiUrl = 'http://localhost:8080/admin/fabricante';
+  private readonly apiUrl = `${API_URL}/admin/fabricante`;
 
   constructor(private http: HttpClient) {}
 

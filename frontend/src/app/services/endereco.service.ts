@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { API_URL } from '../core/api';
 import { Observable } from 'rxjs';
 import {
   Cidade,
@@ -14,7 +15,7 @@ import {
 })
 export class EnderecoService {
 
-  private readonly apiUrl = 'http://localhost:8080';
+  private readonly apiUrl = API_URL;
 
   constructor(private http: HttpClient) {}
 

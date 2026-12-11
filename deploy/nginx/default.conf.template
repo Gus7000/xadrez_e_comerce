@@ -1,0 +1,69 @@
+# Gambito Store — único serviço com porta publicada no host.
+#   /       SPA Angular (try_files para as rotas do front)
+#   /api/*  backend Quarkus (o prefixo /api é removido)
+#   /auth/* Keycloak (KC_HTTP_RELATIVE_PATH=/auth, mantém o prefixo)
+server_tokens off;
+
+# DNS interno do Docker: resolve backend/keycloak a cada 10s (sobrevive a recriação de containers).
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+gzip on;
+gzip_vary on;
+gzip_proxied any;
+gzip_min_length 1024;
+gzip_types text/plain text/css application/javascript application/json image/svg+xml application/xml;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    set $backend  http://backend:8080;
+    set $keycloak http://keycloak:8080;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # API: mesmo limite do backend (quarkus.http.limits.max-body-size=21M)
+    location /api/ {
+        client_max_body_size 21m;
+        include /etc/nginx/conf.d/proxy.inc;
+        proxy_set_header X-Forwarded-Prefix /api;
+        proxy_read_timeout 120s;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend;
+        include /etc/nginx/snippets/seguranca.conf;
+    }
+
+    location /auth/ {
+        include /etc/nginx/conf.d/proxy.inc;
+        # Cookies e cabeçalhos grandes do Keycloak
+        proxy_buffer_size 128k;
+        proxy_buffers 4 256k;
+        proxy_busy_buffers_size 256k;
+        proxy_pass $keycloak;
+        include /etc/nginx/snippets/seguranca.conf;
+    }
+
+    # index.html nunca em cache (aponta para os bundles com hash do build atual)
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        include /etc/nginx/snippets/seguranca.conf;
+    }
+
+    # Arquivos com hash no nome (main-ABC123.js, chunk-XYZ.js, styles-....css): cache longo
+    location ~* "-[A-Za-z0-9_]{8,}\.(?:js|css|mjs)$" {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        include /etc/nginx/snippets/seguranca.conf;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "public, max-age=3600" always;
+        include /etc/nginx/snippets/seguranca.conf;
+    }
+}

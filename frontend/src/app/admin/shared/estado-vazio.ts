@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SessaoDialog } from './sessao-dialog';
+import { API_URL } from '../../core/api';
 
 // Estado exibido quando a lista está vazia ou a API recusou o acesso (401/403) / está fora do ar (0).
 @Component({
@@ -26,7 +27,7 @@ import { SessaoDialog } from './sessao-dialog';
         }
         @case (0) {
           <h3 class="gb-serif">Backend indisponível</h3>
-          <p>Não houve resposta de <code>http://localhost:8080</code>. Verifique se o Quarkus está rodando.</p>
+          <p>Não houve resposta de <code>{{ apiUrl }}</code>. Verifique se o Quarkus está rodando.</p>
         }
         @default {
           <h3 class="gb-serif">{{ titulo() }}</h3>
@@ -47,6 +48,7 @@ export class EstadoVazio {
   private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected readonly apiUrl = API_URL;
 
   readonly status = input<number | null>(null);
   readonly rota = input('');
