@@ -13,9 +13,10 @@ import { mensagemErro } from '../../core/http-erro';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Imagem } from '../../models/admin.model';
 import { DonoImagem, ImagemService } from '../../services/imagem.service';
+import { problemaImagem } from '../../shared/recorte/recorte-imagem';
+import { RecorteImagemService } from '../../shared/recorte/recorte-imagem.service';
 
-const TIPOS_ACEITOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const LIMITE_BYTES = 20 * 1024 * 1024;
+const LIMITE_IMAGENS = 5;
 const TEMPO_MINIMO_PREVIEW_MS = 100;
 
 @Component({
@@ -37,7 +38,7 @@ const TEMPO_MINIMO_PREVIEW_MS = 100;
         <mat-icon aria-hidden="true">cloud_upload</mat-icon>
         <strong>{{ enviando() ? 'Enviando e otimizando imagem...' : 'Arraste imagens aqui' }}</strong>
         <span class="gb-muted">ou selecione arquivos no seu dispositivo</span>
-        <button mat-stroked-button type="button" [disabled]="enviando()" (click)="arquivoInput.click()">
+        <button mat-stroked-button type="button" [disabled]="enviando() || recortando()" (click)="arquivoInput.click()">
           <mat-icon>folder_open</mat-icon> Selecionar imagens
         </button>
         <input #arquivoInput type="file" hidden accept="image/jpeg,image/png,image/webp"
@@ -149,9 +150,12 @@ export class GaleriaImagens implements OnInit, OnDestroy {
   private readonly service = inject(ImagemService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly recorte = inject(RecorteImagemService);
 
   readonly imagens = signal<Imagem[]>([]);
   readonly enviando = signal(false);
+  /** Diálogos de recorte abertos (um por arquivo escolhido). */
+  readonly recortando = signal(false);
   readonly arrastando = signal(false);
   readonly erroStatus = signal<number | null>(null);
   readonly pendentes = signal<{ arquivo: File; preview: string; chave: string; carregando: boolean }[]>([]);
@@ -197,13 +201,14 @@ export class GaleriaImagens implements OnInit, OnDestroy {
   soltar(event: DragEvent): void {
     event.preventDefault();
     this.arrastando.set(false);
-    if (!this.enviando()) this.adicionarPendentes(Array.from(event.dataTransfer?.files ?? []));
+    if (!this.enviando() && !this.recortando()) void this.escolherArquivos(Array.from(event.dataTransfer?.files ?? []));
   }
 
   selecionar(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.adicionarPendentes(Array.from(input.files ?? []));
+    const arquivos = Array.from(input.files ?? []);
     input.value = '';
+    void this.escolherArquivos(arquivos);
   }
 
   definirPrincipal(imagem: Imagem): void {
@@ -254,10 +259,31 @@ export class GaleriaImagens implements OnInit, OnDestroy {
     );
   }
 
+  /**
+   * Arquivos escolhidos ou soltos: valida tipo/tamanho e o limite ANTES de abrir o recorte, abre o
+   * diálogo um por vez e só então entram nos pendentes (prévia e envio continuam como antes).
+   */
+  async escolherArquivos(arquivos: File[]): Promise<void> {
+    const validos = arquivos.filter((arquivo) => this.validar(arquivo));
+    if (!validos.length) return;
+    const vagas = Math.max(0, LIMITE_IMAGENS - this.imagensVisiveis().length - this.pendentes().length);
+    if (validos.length > vagas) this.aviso('O máximo é de 5 imagens por dono.');
+    const fila = validos.slice(0, vagas);
+    if (!fila.length) return;
+    this.recortando.set(true);
+    try {
+      const { arquivos: recortados, falhas } = await this.recorte.recortarFila(fila);
+      if (falhas) this.aviso(falhas === 1 ? 'Não foi possível preparar 1 imagem.' : `Não foi possível preparar ${falhas} imagens.`);
+      if (recortados.length) this.adicionarPendentes(recortados);
+    } finally {
+      this.recortando.set(false);
+    }
+  }
+
   adicionarPendentes(arquivos: File[]): void {
     const validos = arquivos.filter((arquivo) => this.validar(arquivo));
     if (!validos.length) return;
-    const limiteDisponivel = Math.max(0, 5 - this.imagensVisiveis().length);
+    const limiteDisponivel = Math.max(0, LIMITE_IMAGENS - this.imagensVisiveis().length);
     const aceitos = validos.slice(0, Math.max(0, limiteDisponivel - this.pendentes().length));
     if (!aceitos.length) {
       this.aviso('O máximo é de 5 imagens por dono.');
@@ -326,11 +352,12 @@ export class GaleriaImagens implements OnInit, OnDestroy {
   }
 
   private validar(arquivo: File): boolean {
-    if (!TIPOS_ACEITOS.has(arquivo.type)) {
+    const problema = problemaImagem(arquivo);
+    if (problema === 'tipo') {
       this.aviso('Formato não aceito. Use JPG, PNG ou WebP.');
       return false;
     }
-    if (arquivo.size > LIMITE_BYTES) {
+    if (problema === 'tamanho') {
       this.aviso('Arquivo original muito grande. Selecione uma imagem de até 20 MB.');
       return false;
     }

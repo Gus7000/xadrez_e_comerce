@@ -1,0 +1,102 @@
+<h2 mat-dialog-title id="titulo-recorte" class="gb-serif">{{ titulo() }}</h2>
+<mat-dialog-content>
+  <p class="gb-muted ajuda">
+    Arraste o quadro ou use os botões abaixo. No quadro focado, setas movem e Shift + setas mudam o tamanho.
+  </p>
+  <div class="area">
+    <div class="palco" [class.perfil]="perfil">
+      @if (!falhou()) {
+        <image-cropper
+          [imageFile]="data.arquivo" [imageAltText]="'Imagem a recortar: ' + data.arquivo.name"
+          cropperFrameAriaLabel="Área de recorte"
+          [maintainAspectRatio]="manterProporcao()" [aspectRatio]="razao()" [roundCropper]="perfil"
+          [canvasRotation]="rotacao()" [transform]="transformacao()" [cropper]="selecao()"
+          [autoCrop]="true" output="blob" format="webp" [imageQuality]="qualidade"
+          [resizeToWidth]="ladoMaximo" [resizeToHeight]="ladoMaximo" [onlyScaleDown]="true"
+          (cropperReady)="pronto.set(true)" (loadImageFailed)="falhou.set(true)" (imageCropped)="recortado($event)" />
+      }
+      @if (!pronto() && !falhou()) {
+        <div class="carregando" role="status"><mat-spinner diameter="28" aria-hidden="true" /> Carregando imagem...</div>
+      }
+      @if (falhou()) {
+        <p class="falha" role="alert">Não foi possível abrir esta imagem. Escolha outro arquivo JPG, PNG ou WebP.</p>
+      }
+    </div>
+
+    <aside class="previa" aria-labelledby="titulo-previa">
+      <h3 id="titulo-previa" class="gb-caps">Prévia</h3>
+      @if (perfil) {
+        <div class="avatar">@if (previa(); as url) { <img [src]="url" alt="Prévia da foto de perfil"> }</div>
+        <span class="gb-muted">Como aparece no seu perfil</span>
+      } @else {
+        <div class="card">@if (previa(); as url) { <img [src]="url" alt="Prévia no card do catálogo"> }</div>
+        <span class="gb-muted">Card do catálogo</span>
+        <div class="mini">@if (previa(); as url) { <img [src]="url" alt="Prévia da miniatura"> }</div>
+        <span class="gb-muted">Miniatura</span>
+      }
+    </aside>
+  </div>
+
+  <div class="controles">
+    @if (!perfil) {
+      <div class="grupo">
+        <span class="gb-caps" id="rotulo-proporcao">Proporção</span>
+        <mat-button-toggle-group aria-labelledby="rotulo-proporcao" [value]="proporcao()" [disabled]="!pronto()"
+                                 (change)="mudarProporcao($event.value)">
+          @for (p of opcoes; track p) { <mat-button-toggle [value]="p">{{ rotulo(p) }}</mat-button-toggle> }
+        </mat-button-toggle-group>
+      </div>
+    }
+    <div class="grupo">
+      <span class="gb-caps" id="rotulo-zoom">Zoom</span>
+      <mat-slider min="1" max="3" step="0.1" discrete [disabled]="!pronto()">
+        <input matSliderThumb aria-labelledby="rotulo-zoom" [value]="zoom()" (valueChange)="mudarZoom($event)">
+      </mat-slider>
+    </div>
+    <div class="grupo" role="group" aria-labelledby="rotulo-imagem">
+      <span class="gb-caps" id="rotulo-imagem">Imagem</span>
+      <div class="botoes">
+        @for (b of botoesImagem; track b.acao) {
+          @if (loja) {
+            <button gbBotao variante="secundario" type="button" [disabled]="!pronto()" [attr.aria-pressed]="pressionado(b.acao)" (click)="executar(b.acao)"><mat-icon>{{ b.icone }}</mat-icon> {{ b.rotulo }}</button>
+          } @else {
+            <button mat-stroked-button type="button" [disabled]="!pronto()" [attr.aria-pressed]="pressionado(b.acao)" (click)="executar(b.acao)"><mat-icon>{{ b.icone }}</mat-icon> {{ b.rotulo }}</button>
+          }
+        }
+      </div>
+    </div>
+    <div class="grupo" role="group" aria-labelledby="rotulo-selecao">
+      <span class="gb-caps" id="rotulo-selecao">Seleção</span>
+      <div class="botoes">
+        @for (b of botoesSelecao; track b.acao) {
+          @if (loja) {
+            <button gbBotao variante="secundario" type="button" [disabled]="!pronto()" (click)="ajustar(b.acao)"><mat-icon>{{ b.icone }}</mat-icon> {{ b.rotulo }}</button>
+          } @else {
+            <button mat-stroked-button type="button" [disabled]="!pronto()" (click)="ajustar(b.acao)"><mat-icon>{{ b.icone }}</mat-icon> {{ b.rotulo }}</button>
+          }
+        }
+      </div>
+    </div>
+    @if (restantes > 0) {
+      <mat-checkbox [checked]="aplicarNasRestantes()" (change)="aplicarNasRestantes.set($event.checked)">
+        Aplicar 1:1 centralizado nas {{ restantes }} {{ restantes === 1 ? 'restante' : 'restantes' }}
+      </mat-checkbox>
+    }
+  </div>
+  <p class="sr" aria-live="polite">{{ anuncio() }}</p>
+  @if (erro()) { <p class="falha" role="alert">{{ erro() }}</p> }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  @if (loja) {
+    <!-- DESIGN.md, seção 5: quem desiste é o secundário, quem confirma é o primário -->
+    <button gbBotao variante="secundario" type="button" (click)="cancelar()">Cancelar</button>
+    <button gbBotao type="button" [disabled]="!pronto()" [carregando]="gerando()" (click)="usar()">
+      {{ gerando() ? 'Gerando...' : 'Usar imagem' }}
+    </button>
+  } @else {
+    <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!pronto() || gerando()" (click)="usar()">
+      {{ gerando() ? 'Gerando...' : 'Usar imagem' }}
+    </button>
+  }
+</mat-dialog-actions>

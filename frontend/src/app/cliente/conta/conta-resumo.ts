@@ -6,9 +6,9 @@ import { mensagemLoja } from '../../core/erro-loja';
 import { FormPerfil } from './form-perfil';
 import { MeService, MeuPerfil } from '../../services/me.service';
 import { Aviso, Avatar, Botao, Esqueleto, TituloSecao } from '../../shared/ui';
+import { problemaImagem } from '../../shared/recorte/recorte-imagem';
+import { RecorteImagemService } from '../../shared/recorte/recorte-imagem.service';
 
-const TIPOS_FOTO = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const LIMITE_FOTO = 20 * 1024 * 1024;
 type Retorno = { tipo: 'sucesso' | 'erro'; texto: string } | null;
 
 /** "Meus dados": foto de perfil (PUT/DELETE /me/foto) e nome, CPF e telefone (PUT /me/perfil). */
@@ -72,6 +72,7 @@ type Retorno = { tipo: 'sucesso' | 'erro'; texto: string } | null;
 })
 export class ContaResumo {
   protected readonly me = inject(MeService);
+  private readonly recorte = inject(RecorteImagemService);
 
   readonly perfil = signal<MeuPerfil | null>(null);
   readonly erro = signal(false);
@@ -97,14 +98,23 @@ export class ContaResumo {
     const arquivo = campo.files?.[0];
     campo.value = '';
     if (!arquivo) return;
-    if (!TIPOS_FOTO.has(arquivo.type)) {
+    const problema = problemaImagem(arquivo);
+    if (problema === 'tipo') {
       this.retornoFoto.set({ tipo: 'erro', texto: 'Formato não aceito. Use JPG, PNG ou WebP.' });
       return;
     }
-    if (arquivo.size > LIMITE_FOTO) {
+    if (problema === 'tamanho') {
       this.retornoFoto.set({ tipo: 'erro', texto: 'Arquivo muito grande. Escolha uma imagem de até 20 MB.' });
       return;
     }
+    this.retornoFoto.set(null);
+    // recorte 1:1 antes de enviar; Cancelar não envia nada
+    this.recorte.abrir(arquivo, 'perfil', { tema: 'loja' }).subscribe((resultado) => {
+      if (resultado) this.enviarFoto(resultado.arquivo);
+    });
+  }
+
+  private enviarFoto(arquivo: File): void {
     this.enviandoFoto.set(true);
     this.retornoFoto.set(null);
     this.me.enviarFoto(arquivo).subscribe({

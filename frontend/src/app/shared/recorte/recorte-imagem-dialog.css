@@ -1,0 +1,43 @@
+/* Tokens --gb-* do admin; dentro da loja o painel recebe .gb-loja, que os mapeia para o tema escuro. */
+.ajuda { margin: 0 0 12px; font-size: 13px; }
+.area { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: 20px; align-items: start; }
+.palco { position: relative; display: grid; place-items: center; height: min(52vh, 440px); background: var(--gb-surface-high); border-radius: 4px; overflow: hidden; }
+image-cropper {
+  height: 100%; padding: 0;
+  --cropper-overlay-color: var(--gb-surface-high);
+  --cropper-outline-color: rgb(0 0 0 / .55);
+  --cropper-border: 1px solid #fff;
+  --cropper-focus-border: 3px solid var(--gb-brass);
+  --cropper-resize-square-bg: var(--gb-brass);
+}
+/* a imagem cabe no palco também quando é vertical */
+image-cropper ::ng-deep .ngx-ic-source-image { max-height: min(52vh, 440px) !important; }
+.carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--gb-ink-2); }
+.falha { color: var(--gb-danger); margin: 8px 0 0; padding: 0 16px; }
+.previa { display: grid; gap: 6px; justify-items: start; font-size: 12px; }
+.previa h3 { margin: 0; }
+.previa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar, .card, .mini { overflow: hidden; background: var(--gb-surface-high); border: 1px solid var(--gb-line); }
+.avatar { width: 96px; aspect-ratio: 1; border-radius: 50%; }
+.card { width: 176px; aspect-ratio: 4 / 5; border-radius: 4px; }
+.mini { width: 72px; aspect-ratio: 1; border-radius: 3px; }
+.controles { display: grid; gap: 14px; margin-top: 16px; }
+.grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.grupo > .gb-caps { min-width: 84px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+mat-slider { flex: 1 1 200px; max-width: 320px; }
+/* alvo mínimo de 44px e foco sempre visível */
+/* o gbBotao (loja) já tem 48px e o foco do DESIGN.md */
+button:not(.gb-botao), :host ::ng-deep .mat-button-toggle-button { min-height: 44px; }
+button:not(.gb-botao):focus-visible, :host ::ng-deep .mat-button-toggle-button:focus-visible, mat-slider:has(input:focus-visible) {
+  outline: 2px solid var(--gb-brass); outline-offset: 2px;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 700px) {
+  .area { grid-template-columns: 1fr; }
+  .palco { height: min(46vh, 360px); }
+  image-cropper ::ng-deep .ngx-ic-source-image { max-height: min(46vh, 360px) !important; }
+  .previa { grid-template-columns: auto auto; align-items: center; }
+  .previa h3 { grid-column: 1 / -1; }
+  .card { width: 96px; }
+}
