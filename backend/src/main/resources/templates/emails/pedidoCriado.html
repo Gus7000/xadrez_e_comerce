@@ -1,0 +1,52 @@
+{#include emails/base.html}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:normal;color:#322214;">Recebemos seu pedido #{pedido.pedidoId}</h1>
+<p style="margin:0 0 16px 0;">{pedido.saudacao}</p>
+<p style="margin:0 0 24px 0;">Obrigado por comprar na Gambito Store. Seu pedido foi registrado e está <strong>aguardando o pagamento</strong>. Assim que ele for confirmado, avisaremos por e-mail.</p>
+{#if pedido.itens}
+<h2 style="margin:0 0 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;font-weight:normal;color:#322214;">Resumo do pedido</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:22px;color:#322214;">
+  <tr>
+    <td style="padding:8px 0;border-bottom:1px solid #D2C4BB;font-size:13px;color:#5C4A3D;">Conjunto</td>
+    <td align="center" style="padding:8px 8px;border-bottom:1px solid #D2C4BB;font-size:13px;color:#5C4A3D;width:48px;">Qtd.</td>
+    <td align="right" style="padding:8px 0;border-bottom:1px solid #D2C4BB;font-size:13px;color:#5C4A3D;">Preço</td>
+  </tr>
+  {#for item in pedido.itens}
+  <tr>
+    <td style="padding:12px 8px 12px 0;border-bottom:1px solid #D2C4BB;">{item.nome}{#if item.quantidade > 1 && item.precoUnitario}<br><span style="font-size:13px;color:#5C4A3D;">{item.precoUnitario} cada</span>{/if}</td>
+    <td align="center" style="padding:12px 8px;border-bottom:1px solid #D2C4BB;">{item.quantidade}</td>
+    <td align="right" style="padding:12px 0;border-bottom:1px solid #D2C4BB;white-space:nowrap;">{item.totalLinha ?: '–'}</td>
+  </tr>
+  {/for}
+</table>
+{/if}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:8px 0 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:22px;color:#322214;">
+  {#if pedido.subtotal}
+  <tr><td style="padding:6px 0;">Subtotal</td><td align="right" style="padding:6px 0;white-space:nowrap;">{pedido.subtotal}</td></tr>
+  {/if}
+  {#if pedido.desconto}
+  <tr><td style="padding:6px 0;color:#775A19;">Desconto</td><td align="right" style="padding:6px 0;white-space:nowrap;color:#775A19;">− {pedido.desconto}</td></tr>
+  {/if}
+  {#if pedido.frete}
+  <tr><td style="padding:6px 0;">Frete</td><td align="right" style="padding:6px 0;white-space:nowrap;">{pedido.frete}</td></tr>
+  {/if}
+  {#if pedido.taxas}
+  <tr><td style="padding:6px 0;">Taxas</td><td align="right" style="padding:6px 0;white-space:nowrap;">{pedido.taxas}</td></tr>
+  {/if}
+  <tr>
+    <td style="padding:12px 0 6px 0;border-top:1px solid #D2C4BB;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;">Total</td>
+    <td align="right" style="padding:12px 0 6px 0;border-top:1px solid #D2C4BB;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;white-space:nowrap;">{pedido.total}</td>
+  </tr>
+  {#if pedido.metodoPagamento}
+  <tr><td colspan="2" style="padding:6px 0;font-size:14px;color:#5C4A3D;">Forma de pagamento: {pedido.metodoPagamento}</td></tr>
+  {/if}
+</table>
+{#if pedido.codigoPix}
+<h2 style="margin:0 0 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;font-weight:normal;color:#322214;">Pague com Pix</h2>
+<p style="margin:0 0 8px 0;">Copie o código abaixo e cole na opção “Pix copia e cola” do aplicativo do seu banco:</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 24px 0;">
+  <tr>
+    <td bgcolor="#F3EDE8" style="background-color:#F3EDE8;border:1px dashed #D2C4BB;padding:14px 16px;font-family:'Courier New',Courier,monospace;font-size:15px;line-height:22px;color:#322214;word-break:break-all;-webkit-user-select:all;user-select:all;">{pedido.codigoPix}</td>
+  </tr>
+</table>
+{/if}
+{/include}

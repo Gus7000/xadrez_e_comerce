@@ -5,15 +5,19 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import br.unitins.tp1.xadrez.e.comerce.mapper.PedidoEmailDadosMapper;
 import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.mensageria.MensagemPedidoEmail;
 import br.unitins.tp1.xadrez.e.comerce.mensageria.PedidoEmailDados;
+import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoEmailOutbox;
+import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoEmailOutboxRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -25,9 +29,16 @@ public class PedidoEmailOutboxServiceImpl implements PedidoEmailOutboxService {
 
     private static final int LIMITE_POR_EXECUCAO = 25;
     private static final int MAX_TAMANHO_ERRO = 2000;
+    /** Tamanho da coluna pedido_email_outbox.payload (V1.0.2). */
+    static final int MAX_TAMANHO_PAYLOAD = 4000;
+
+    private static final Logger LOG = Logger.getLogger(PedidoEmailOutboxServiceImpl.class);
 
     @Inject
     PedidoEmailOutboxRepository repository;
+
+    @Inject
+    PagamentoRepository pagamentoRepository;
 
     @Inject
     ObjectMapper objectMapper;
@@ -43,16 +54,10 @@ public class PedidoEmailOutboxServiceImpl implements PedidoEmailOutboxService {
             throw new IllegalStateException("O pedido não possui e-mail de destinatário");
         }
 
-        PedidoEmailDados dados = new PedidoEmailDados(
-                pedido.getId(),
-                pedido.getUsuario().getEmail(),
-                pedido.getUsuario().getNome(),
-                pedido.getValorTotal());
-
         PedidoEmailOutbox evento = new PedidoEmailOutbox();
         evento.setPedidoId(pedido.getId());
         evento.setTipoEvento(tipo);
-        evento.setPayload(serializar(dados));
+        evento.setPayload(serializarCabendoNaColuna(PedidoEmailDadosMapper.de(pedido, pagamentoAtual(pedido))));
         evento.setProximaTentativaEm(LocalDateTime.now());
         repository.persist(evento);
     }
@@ -125,6 +130,29 @@ public class PedidoEmailOutboxServiceImpl implements PedidoEmailOutboxService {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Não foi possível ler o payload do evento " + evento.getId(), e);
         }
+    }
+
+    private Pagamento pagamentoAtual(Pedido pedido) {
+        return pedido.getId() == null ? null : pagamentoRepository.findByPedidoId(pedido.getId());
+    }
+
+    /**
+     * A coluna payload é VARCHAR(4000). Se um pedido com muitos itens passar disso, guarda o
+     * retrato sem a lista de itens (o e-mail mostra só os totais), em vez de falhar o pedido.
+     */
+    private String serializarCabendoNaColuna(PedidoEmailDados dados) {
+        String json = serializar(dados);
+        if (json.length() <= MAX_TAMANHO_PAYLOAD) {
+            return json;
+        }
+        LOG.warnf("Payload do e-mail do pedido %d com %d caracteres; itens omitidos do e-mail",
+                dados.pedidoId(), json.length());
+        String semItens = serializar(dados.semItens());
+        if (semItens.length() <= MAX_TAMANHO_PAYLOAD) {
+            return semItens;
+        }
+        return serializar(new PedidoEmailDados(dados.pedidoId(), dados.emailCliente(), dados.nomeCliente(),
+                dados.valorTotal()));
     }
 
     private String serializar(PedidoEmailDados dados) {

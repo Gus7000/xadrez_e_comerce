@@ -1,0 +1,16 @@
+{#include emails/base.txt}
+SEU PEDIDO ESTÁ A CAMINHO
+
+{pedido.saudacao}
+
+O pedido #{pedido.pedidoId} foi enviado e está a caminho.
+{#if pedido.endereco}
+
+Endereço de entrega:
+{#each pedido.endereco}
+{it}
+{/each}
+{#else}
+A entrega será feita no endereço informado na compra.
+{/if}
+{/include}

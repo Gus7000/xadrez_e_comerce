@@ -1,8 +1,5 @@
 package br.unitins.tp1.xadrez.e.comerce.mensageria;
 
-import java.text.NumberFormat;
-import java.util.Locale;
-
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.jboss.logging.Logger;
 
@@ -24,15 +21,18 @@ public class ConsumidorEmailPedido {
     private final ObjectMapper objectMapper;
     private final Mailer mailer;
     private final PedidoEmailOutboxService outboxService;
+    private final MontadorEmailPedido montador;
 
     @Inject
     public ConsumidorEmailPedido(
             ObjectMapper objectMapper,
             Mailer mailer,
-            PedidoEmailOutboxService outboxService) {
+            PedidoEmailOutboxService outboxService,
+            MontadorEmailPedido montador) {
         this.objectMapper = objectMapper;
         this.mailer = mailer;
         this.outboxService = outboxService;
+        this.montador = montador;
     }
 
     @Incoming("pedido-email-in")
@@ -43,7 +43,7 @@ public class ConsumidorEmailPedido {
             return;
         }
 
-        Mail email = criarEmail(mensagem);
+        Mail email = montador.montar(mensagem);
         try {
             mailer.send(email);
         } catch (RuntimeException e) {
@@ -68,34 +68,5 @@ public class ConsumidorEmailPedido {
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException("Mensagem de e-mail de pedido inválida", e);
         }
-    }
-
-    private Mail criarEmail(MensagemPedidoEmail mensagem) {
-        String saudacao = mensagem.pedido().nomeCliente() == null
-                || mensagem.pedido().nomeCliente().isBlank()
-                        ? "Olá,"
-                        : "Olá " + mensagem.pedido().nomeCliente() + ",";
-        String pedidoId = mensagem.pedido().pedidoId().toString();
-        String total = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"))
-                .format(mensagem.pedido().valorTotal());
-
-        String assunto = switch (mensagem.tipo()) {
-            case PEDIDO_CRIADO -> "Recebemos seu pedido #" + pedidoId;
-            case PAGAMENTO_APROVADO -> "Pagamento aprovado para o pedido #" + pedidoId;
-            case PAGAMENTO_RECUSADO -> "Pagamento recusado para o pedido #" + pedidoId;
-            case PEDIDO_ENVIADO -> "Seu pedido #" + pedidoId + " foi enviado";
-            case PEDIDO_ENTREGUE -> "Seu pedido #" + pedidoId + " foi entregue";
-        };
-        String detalhe = switch (mensagem.tipo()) {
-            case PEDIDO_CRIADO -> "Recebemos seu pedido, no valor de " + total
-                    + ". Ele está aguardando o pagamento.";
-            case PAGAMENTO_APROVADO -> "O pagamento do pedido no valor de " + total + " foi aprovado.";
-            case PAGAMENTO_RECUSADO -> "Não foi possível aprovar o pagamento do pedido no valor de " + total
-                    + ". Você pode tentar novamente pela sua conta.";
-            case PEDIDO_ENVIADO -> "Seu pedido foi enviado e está a caminho.";
-            case PEDIDO_ENTREGUE -> "Seu pedido consta como entregue.";
-        };
-        return Mail.withText(mensagem.pedido().emailCliente(), assunto,
-                saudacao + "\n\n" + detalhe + "\n\nGambito Store");
     }
 }

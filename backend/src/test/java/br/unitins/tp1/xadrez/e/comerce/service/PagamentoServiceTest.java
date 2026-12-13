@@ -11,10 +11,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoPixDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoBoletoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoCartaoCreditoDTO;
 import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
+import br.unitins.tp1.xadrez.e.comerce.mensageria.PedidoEmailDados;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
@@ -24,6 +27,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pedido;
 import br.unitins.tp1.xadrez.e.comerce.model.PedidoStatus;
 import br.unitins.tp1.xadrez.e.comerce.model.Usuario;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
+import br.unitins.tp1.xadrez.e.comerce.repository.PedidoEmailOutboxRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.UsuarioRepository;
 import io.quarkus.test.junit.QuarkusTest;
@@ -49,6 +53,9 @@ class PagamentoServiceTest {
 
     @Inject
     PedidoEmailOutboxService pedidoEmailOutboxService;
+
+    @Inject
+    PedidoEmailOutboxRepository pedidoEmailOutboxRepository;
 
     private Pedido pedidoTeste;
     private Usuario usuarioTeste;
@@ -305,5 +312,22 @@ class PagamentoServiceTest {
 
         Pedido pedidoAtualizado = pedidoRepository.findById(pedidoTeste.getId());
         assertEquals(PedidoStatus.ESTORNADO, pedidoAtualizado.getStatus());
+    }
+
+    @Test
+    @DisplayName("E-mail de pagamento aprovado leva o método de pagamento, sem a chave Pix já paga")
+    @Transactional
+    void emailDePagamentoAprovadoLevaOMetodo() throws Exception {
+        pagamentoService.processarPagamento(pedidoTeste.getId(), new PagamentoPixDTO());
+        pagamentoService.simularConfirmacao(pedidoTeste.getId());
+
+        String payload = pedidoEmailOutboxRepository
+                .find("pedidoId = ?1 and tipoEvento = ?2", pedidoTeste.getId(), EventoPedidoEmailTipo.PAGAMENTO_APROVADO)
+                .singleResult()
+                .getPayload();
+        PedidoEmailDados dados = new ObjectMapper().readValue(payload, PedidoEmailDados.class);
+        assertEquals("PIX", dados.metodoPagamento());
+        assertNull(dados.codigoPix());
+        assertEquals(0, BigDecimal.valueOf(100.00).compareTo(dados.valorTotal()));
     }
 }

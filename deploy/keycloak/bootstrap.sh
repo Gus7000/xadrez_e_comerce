@@ -6,6 +6,8 @@
 #  - backend-api: client secret = KC_BACKEND_API_SECRET (nunca os asteriscos do export) e
 #    service account com realm-management/realm-admin (a importação não aplica esse mapeamento)
 #  - IdP google: clientId/secret do .env; desligado se GOOGLE_CLIENT_SECRET estiver vazio
+#  - temas do realm: loginTheme e emailTheme = gambito-login (e-mails do Keycloak com o
+#    layout da loja; o realm de um volume antigo pode ter sido importado sem eles)
 #  - SMTP do realm = mesmo SMTP/remetente do backend (redefinição de senha)
 #  - administrador inicial da loja: criado SÓ se não existir, com senha temporária
 #    (UPDATE_PASSWORD) e role ADMIN; o TOTP é exigido pelo fluxo "Gambito Browser".
@@ -36,7 +38,7 @@ kcadm config credentials --server "$SERVER" --realm master \
 
 id_client() { kcadm get clients -r "$REALM" -q "clientId=$1" --fields id --format csv --noquotes | head -n1; }
 
-echo "==> Realm: sslRequired=external e SMTP ($SMTP_HOST:$SMTP_PORT, starttls=$KC_SMTP_STARTTLS, auth=$KC_SMTP_AUTH)"
+echo "==> Realm: sslRequired=external, temas gambito-login (login e e-mail) e SMTP ($SMTP_HOST:$SMTP_PORT, starttls=$KC_SMTP_STARTTLS, auth=$KC_SMTP_AUTH)"
 kcadm update "realms/$REALM" -f - <<EOF
 {
   "sslRequired": "external",

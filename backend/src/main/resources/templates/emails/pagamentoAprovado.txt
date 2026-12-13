@@ -1,0 +1,12 @@
+{#include emails/base.txt}
+PAGAMENTO APROVADO
+
+{pedido.saudacao}
+
+O pagamento do pedido #{pedido.pedidoId}, no valor de {pedido.total}{#if pedido.metodoPagamento} ({pedido.metodoPagamento}){/if}, foi confirmado.
+
+Próximos passos
+1. Separamos e embalamos o seu conjunto.
+2. Quando ele sair para entrega, você recebe outro e-mail.
+3. Você pode acompanhar o andamento a qualquer momento em Meus pedidos.
+{/include}

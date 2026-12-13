@@ -33,7 +33,8 @@ public class PagamentoMapper {
                 pagamento.getDataCadastro());
     }
 
-    private static String resolveTipo(Pagamento pagamento) {
+    /** Tipo do pagamento no mesmo formato do PagamentoDTO (PIX, BOLETO, CARTAO_CREDITO, CARTAO_DEBITO). */
+    public static String resolveTipo(Pagamento pagamento) {
         if (pagamento instanceof PagamentoPix) {
             return "PIX";
         }

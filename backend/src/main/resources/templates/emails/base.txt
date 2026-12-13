@@ -1,0 +1,11 @@
+{@br.unitins.tp1.xadrez.e.comerce.mensageria.EmailPedidoVisao pedido}
+GAMBITO STORE
+=============
+
+{#insert /}
+
+{pedido.rotuloBotao}: {pedido.linkPedido}
+
+--
+Gambito Store
+Este é um e-mail automático. Por favor, não responda: as respostas não são lidas.
