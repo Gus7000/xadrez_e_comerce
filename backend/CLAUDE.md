@@ -17,7 +17,7 @@ E-commerce de **jogos de xadrez** (UNITINS · Tópicos em Programação II). Dup
 - O cliente só compra **Conjunto** (`JogoXadrez`) completo: kit de peças + tabuleiro + relógio **opcional**.
 - Kit de peças, peça, tabuleiro e relógio são **componentes**: não são vendidos separadamente.
 - Estoque é informado manualmente pelo admin (`estoqueDisponivel`).
-- Pagamentos são **simulados** (sem gateway real).
+- Pagamentos: cartão e boleto **simulados**; o Pix usa o gateway configurado (`PIX_GATEWAY`: `simulado` por padrão, ou `mercadopago` real — ver `docs/DEPLOY_VPS_LOCAL.md`, seção 14).
 
 ## Arquitetura backend
 - `resource` → `service` (interface + `Impl`) → `repository` (`PanacheRepository`) → `model`.

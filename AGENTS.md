@@ -3,7 +3,7 @@
 ## Contexto do repositório
 - Este repositório contém `backend/` (Java/Quarkus) e `frontend/` (Angular). Consulte as instruções locais da pasta antes de alterar código nela; elas complementam estas diretrizes.
 - Consulte requisitos, documentação do domínio e contratos existentes antes de implementar. Não invente regras de negócio, entidades, endpoints, campos ou permissões.
-- O produto vendável é o conjunto completo (`JogoXadrez`); componentes não são vendidos separadamente e pagamentos são simulados. Preserve essas regras aprovadas.
+- O produto vendável é o conjunto completo (`JogoXadrez`); componentes não são vendidos separadamente; cartão e boleto são simulados e o Pix pode ser real via Mercado Pago (`PIX_GATEWAY`, padrão simulado). Preserve essas regras aprovadas.
 
 ## Regras compartilhadas
 - Mantenha alterações dentro do escopo solicitado. Mudanças que atravessem backend e frontend, alterem contratos de API ou introduzam decisões de domínio exigem aprovação explícita.

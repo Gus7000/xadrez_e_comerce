@@ -63,7 +63,8 @@ public final class PedidoEmailDadosMapper {
     /** Só faz sentido mostrar a chave enquanto o pagamento Pix está pendente. */
     private static String codigoPix(Pagamento pagamento) {
         if (pagamento instanceof PagamentoPix pix && pix.getStatus() == PagamentoStatus.PENDENTE) {
-            return pix.getChavePix();
+            // Pix real: código copia-e-cola; simulado: a chave fictícia de sempre.
+            return pix.getPixCopiaCola() != null ? pix.getPixCopiaCola() : pix.getChavePix();
         }
         return null;
     }

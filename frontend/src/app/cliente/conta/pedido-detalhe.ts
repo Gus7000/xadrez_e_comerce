@@ -16,6 +16,7 @@ import { FormPagamento } from '../checkout/form-pagamento';
 import { ResumoValores } from '../checkout/resumo-valores';
 import { podeCancelar, rotuloStatusPedido } from '../pedido-status';
 import { AcompanhamentoPedido, pagamentoEmAndamento } from './acompanhamento-pedido';
+import { PixCobranca } from './pix-cobranca';
 
 
 const ROTULO_TIPO: Record<TipoPagamento, string> = {
@@ -79,7 +80,7 @@ export function etapasDoPedido(p: Pick<Pedido, 'status' | 'pagamentoStatus'>): E
 /** Detalhe do pedido, com acompanhamento do pagamento. Valores exatamente como a API devolve. */
 @Component({
   selector: 'app-pedido-detalhe',
-  imports: [DatePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao, FormPagamento, ResumoValores],
+  imports: [DatePipe, RouterLink, MatIconModule, ImagemUrlPipe, Logo, Aviso, Botao, Esqueleto, Estado, Migalhas, Preco, Tag, TituloSecao, FormPagamento, ResumoValores, PixCobranca],
   providers: [AcompanhamentoPedido],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pedido-detalhe.html',
@@ -111,6 +112,13 @@ export class PedidoDetalhe {
   private readonly confirmacaoNovoPedido = viewChild<ElementRef<HTMLElement>>('confirmacaoNovoPedido');
   private readonly botaoNovoPedido = viewChild('botaoNovoPedido', { read: ElementRef<HTMLElement> });
   readonly copiado = signal<string | null>(null);
+  readonly gerandoPix = signal(false);
+  readonly erroGerarPix = signal<string | null>(null);
+  /** Pix real (Mercado Pago): QR, copia-e-cola e expiração. */
+  readonly pixReal = computed(() => {
+    const pg = this.pagamento();
+    return pg?.tipo === 'PIX' && pg.gateway === 'MERCADOPAGO';
+  });
 
   readonly pedido = this.acompanhamento.pedido;
   readonly mensagem = computed(() => { const p = this.pedido(); return p ? mensagemDoStatus(p) : null; });
@@ -144,7 +152,7 @@ export class PedidoDetalhe {
       const status = p?.pagamentoStatus;
       if (!p || !status) return;
       untracked(() => this.service.pagamento(p.id).subscribe({
-        next: (pg) => this.pagamento.set(pg),
+        next: (pg) => this.definirPagamento(pg),
         error: () => this.pagamento.set(null),
       }));
     });
@@ -178,7 +186,7 @@ export class PedidoDetalhe {
     this.erroNovaTentativa.set(null);
     this.service.pagar(p.id, pagamento).subscribe({
       next: (resposta) => {
-        this.pagamento.set(resposta);
+        this.definirPagamento(resposta);
         this.novaTentativa.set(null);
         this.enviandoNovaTentativa.set(false);
         this.acompanhamento.atualizar();
@@ -191,6 +199,31 @@ export class PedidoDetalhe {
         );
       },
     });
+  }
+
+  /** Pix vencido: gera outro (o servidor só aceita depois do vencimento). */
+  gerarNovoPix(): void {
+    const p = this.pedido();
+    if (!p || this.gerandoPix()) return;
+    this.gerandoPix.set(true);
+    this.erroGerarPix.set(null);
+    this.service.pagar(p.id, { tipo: 'PIX' }).subscribe({
+      next: (resposta) => {
+        this.gerandoPix.set(false);
+        this.definirPagamento(resposta);
+        this.acompanhamento.atualizar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.gerandoPix.set(false);
+        this.erroGerarPix.set(mensagemLoja(e, 'Não foi possível gerar um novo Pix agora.') ?? 'Não foi possível gerar um novo Pix agora.');
+      },
+    });
+  }
+
+  private definirPagamento(pg: PagamentoResponse): void {
+    this.pagamento.set(pg);
+    // Pix real: o acompanhamento segue consultando até o vencimento do código.
+    this.acompanhamento.acompanharAte(pg.tipo === 'PIX' && pg.gateway === 'MERCADOPAGO' && pg.status === 'PENDENTE' ? pg.pixExpiraEm : null);
   }
 
   iniciarNovoPedido(): void {

@@ -66,8 +66,12 @@ services:
       SMTP_FROM: ${SMTP_FROM}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_START_TLS: ${SMTP_START_TLS:-DISABLED}
+      # Pix: simulado (padrão) ou mercadopago. Token e assinatura do webhook chegam por secrets.
+      PIX_GATEWAY: ${PIX_GATEWAY:-simulado}
+      PIX_VALOR_DEMO: ${PIX_VALOR_DEMO:-}
       JAVA_OPTS: -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
-    secrets: [db_password, kc_backend_api_secret, s3_secret_key, rabbitmq_password, smtp_password]
+    secrets: [db_password, kc_backend_api_secret, s3_secret_key, rabbitmq_password, smtp_password,
+              mp_access_token, mp_webhook_secret]
     depends_on:
       postgres: { condition: service_healthy }
       keycloak: { condition: service_healthy }
@@ -238,3 +242,6 @@ secrets:
   smtp_password: { environment: SMTP_PASSWORD }
   admin_initial_password: { environment: ADMIN_INITIAL_PASSWORD }
   google_client_secret: { environment: GOOGLE_CLIENT_SECRET }
+  # Mercado Pago: as chaves precisam existir no .env (vazias = Pix simulado).
+  mp_access_token: { environment: MP_ACCESS_TOKEN }
+  mp_webhook_secret: { environment: MP_WEBHOOK_SECRET }

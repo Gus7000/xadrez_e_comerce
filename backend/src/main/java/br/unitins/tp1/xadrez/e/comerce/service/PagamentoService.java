@@ -5,6 +5,8 @@ import java.util.List;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoDTO;
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoRequestDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix.ConsultaPix;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix.ResultadoEstorno;
 
 public interface PagamentoService {
 
@@ -55,11 +57,22 @@ public interface PagamentoService {
     void simularRecusa(Long pedidoId);
 
     /**
-     * Simula o estorno de um pagamento aprovado.
-     * Transição: AUTORIZADO → ESTORNADO, Pedido: PAGO → CANCELADO
-     * 
+     * Estorna o pagamento de um pedido. Pix do Mercado Pago: reembolso real
+     * (POST /v1/payments/{id}/refunds), e só marca ESTORNADO se a API aprovar; em processamento,
+     * devolve EM_PROCESSAMENTO e o webhook/consulta conclui depois. Demais pagamentos: simulado.
+     * Transição: AUTORIZADO → ESTORNADO, Pedido → ESTORNADO
+     *
      * @param pedidoId ID do pedido cujo pagamento será estornado
      * @throws NotFoundException se pagamento não existir
+     * @throws WebApplicationException (422/502) se o gateway recusar ou estiver indisponível
      */
-    void simularEstorno(Long pedidoId);
+    ResultadoEstorno simularEstorno(Long pedidoId);
+
+    /**
+     * Aplica ao pagamento a situação LIDA DO GATEWAY (webhook ou reconciliação). Idempotente:
+     * repetir a mesma situação não muda nada.
+     *
+     * @return true se o pagamento ou o pedido mudou
+     */
+    boolean aplicarSituacaoGateway(Long pagamentoId, ConsultaPix consulta);
 }

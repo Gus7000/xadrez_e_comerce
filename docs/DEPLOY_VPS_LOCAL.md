@@ -80,6 +80,8 @@ realm de `deploy/keycloak/realm-xadrez-e-comerce.json`.
 
 | Ação | Comando (em `deploy/`) |
 |---|---|
+| **Ligar tudo com o PC recém-ligado** (Docker Desktop + stack + Funnel) | `./scripts/subir.sh` |
+| **Tirar do ar sem perder dados** (Funnel off + `compose stop`) | `./scripts/parar.sh` |
 | Subir / aplicar mudanças do `.env` | `docker compose up -d` |
 | Status | `docker compose ps` |
 | Logs | `docker compose logs -f backend` (ou `keycloak`, `nginx`, ...) |
@@ -362,3 +364,141 @@ docker compose up -d
 | `PUT /me/perfil` responde 502 | O backend não consegue usar a API admin do Keycloak: confira o `KC_BACKEND_API_SECRET` e rode `docker compose up -d --force-recreate --no-deps keycloak-bootstrap`. |
 | Docker Desktop parou durante um build | earlyoom (seção 1). Reinicie o Docker Desktop e builde um serviço por vez. |
 | Primeiro e-mail após um restart atrasou | Comportamento conhecido (seção 6); o outbox reenvia em até 5 min. |
+
+## 13. Scripts `subir.sh` e `parar.sh`
+
+**`deploy/scripts/subir.sh [timeout_s]`** (padrão 600 s), para o PC recém-ligado:
+
+1. se `docker info` não responde, roda `systemctl --user start docker-desktop` e espera até 120 s;
+2. `docker compose up -d` em `deploy/` (não faz build: as imagens já precisam existir);
+3. espera cada serviço ficar **healthy** (os sem healthcheck, `running`; o `keycloak-bootstrap`,
+   terminado com código 0). Se um ficar `unhealthy` ou terminar com erro, ou se o tempo acabar,
+   para com a mensagem dizendo **qual** serviço e o comando de log;
+4. `sudo tailscale funnel --bg 80` e mostra a URL pública (avisa se o `PUBLIC_URL` do `.env` for
+   outro endereço).
+
+Antes de subir, confere se o `.env` tem as chaves `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET`
+(o compose não sobe sem elas; vazias valem). Não imprime o `.env` nem segredos.
+
+**`deploy/scripts/parar.sh`**: `sudo tailscale funnel reset` e `docker compose stop`. Nunca usa
+`down -v`: os volumes (banco, imagens, filas) ficam intactos.
+
+## 14. Pix (Mercado Pago)
+
+O Pix pode ser **real**, pela API de Payments do Mercado Pago (Checkout Transparente). Cartão e
+boleto continuam simulados. Sem configuração nada muda: `PIX_GATEWAY=simulado` é o padrão (dev,
+testes e esta stack).
+
+### Variáveis (`deploy/.env`)
+
+| Variável | Papel |
+|---|---|
+| `PIX_GATEWAY` | `simulado` (padrão) ou `mercadopago`. Com `mercadopago` e token vazio o backend **não sobe** (mensagem clara no log, sem mostrar valores). |
+| `PIX_VALOR_DEMO` | Opcional. Valor fixo cobrado em todo Pix (ex.: `'1.00'`) em vez do total; a tela avisa "Ambiente de demonstração: este Pix cobra R$ 1,00". |
+| `MP_ACCESS_TOKEN` | Access token (Suas integrações → aplicação → **Credenciais**). Vira o Docker Secret `mp_access_token`. |
+| `MP_WEBHOOK_SECRET` | Assinatura secreta dos webhooks (Suas integrações → aplicação → **Webhooks**). Secret `mp_webhook_secret`. Vazia = todo webhook recusado (401); a reconciliação ainda atualiza. |
+
+As duas chaves `MP_*` **precisam existir** no `.env`, mesmo vazias (`MP_ACCESS_TOKEN=''`): com a
+chave ausente o `docker compose up` falha ("environment variable ... required by secret ... is not
+set"). O `setup-vps.sh` avisa, sem alterar um `.env` existente.
+
+**URL do webhook:** `${PUBLIC_URL}/api/webhooks/mercadopago`, ou seja,
+`https://gambito-store.tail17a9ca.ts.net/api/webhooks/mercadopago`. O backend só envia
+`notification_url` na cobrança quando o `PUBLIC_URL` é `https://` (com o Funnel ligado).
+
+**Como funciona:** a cobrança vence em 30 min (+1 min de folga, porque o Mercado Pago exige pelo
+menos 30 min). O webhook só é aceito com `x-signature` válida (HMAC-SHA256, tolerância de 5 min no
+`ts`) e **não confia no corpo**: consulta `GET /v1/payments/{id}`. Aprovado → pedido PAGO e e-mail;
+recusado/cancelado/vencido → "Tentar outro pagamento" / "Gerar novo Pix". A cada 2 min a
+reconciliação consulta os Pix pendentes (cobre webhook perdido com o Funnel desligado). O
+"Estornar pagamento" do admin faz o reembolso **real** (`POST /v1/payments/{id}/refunds`) e só
+marca ESTORNADO quando a API aprova; recusa vira mensagem legível na tela.
+
+### Colocar as credenciais sem expor
+
+Nada de colar token na linha de comando (fica no histórico). Em `deploy/`:
+
+```bash
+cd ~/xadrez_e_comerce/deploy
+read -rs -p 'MP_ACCESS_TOKEN: ' MP_TOKEN; echo
+read -rs -p 'MP_WEBHOOK_SECRET: ' MP_SECRET; echo
+MP_TOKEN="$MP_TOKEN" MP_SECRET="$MP_SECRET" python3 - <<'PY'
+import os, re
+p = ".env"; s = open(p).read()
+for k, v in (("MP_ACCESS_TOKEN", os.environ["MP_TOKEN"]), ("MP_WEBHOOK_SECRET", os.environ["MP_SECRET"])):
+    linha = f"{k}='{v}'"
+    if re.search(rf"^{k}=", s, re.M):
+        s = re.sub(rf"^{k}=.*$", lambda m: linha, s, flags=re.M)
+    else:
+        s = s.rstrip("\n") + "\n" + linha + "\n"
+open(p, "w").write(s)
+PY
+unset MP_TOKEN MP_SECRET
+grep -c '^MP_' .env        # deve mostrar 2 (não mostra os valores)
+```
+
+Ligar o gateway (e, para a demonstração, cobrar R$ 1,00):
+
+```bash
+sed -i "s/^PIX_GATEWAY=.*/PIX_GATEWAY='mercadopago'/" .env
+grep -q '^PIX_VALOR_DEMO=' .env && sed -i "s/^PIX_VALOR_DEMO=.*/PIX_VALOR_DEMO='1.00'/" .env \
+  || echo "PIX_VALOR_DEMO='1.00'" >> .env
+```
+
+Depois de atualizar o código (`git pull`), reconstrua **um por vez** e suba:
+
+```bash
+docker compose build backend
+docker compose build nginx
+docker compose up -d
+docker compose logs backend | grep -E "Pix:|V1_0_4|Successfully applied"
+```
+
+### Testar com as credenciais de TESTE
+
+1. Credenciais: Suas integrações → aplicação → **Credenciais** → ambiente **Teste**; use o
+   access token de teste no passo acima.
+2. Webhook: Suas integrações → aplicação → **Webhooks → Configurar notificações** → aba/URL de
+   **modo de teste**: `https://gambito-store.tail17a9ca.ts.net/api/webhooks/mercadopago`, evento
+   **Pagamentos**, **Salvar**. A assinatura secreta aparece ali (é ela no `MP_WEBHOOK_SECRET`).
+3. `./scripts/subir.sh` (Funnel ligado) e confira a rota de fora:
+   `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://gambito-store.tail17a9ca.ts.net/api/webhooks/mercadopago`
+   → `401` (rota no ar, sem assinatura).
+4. Faça um pedido com Pix (use um e-mail de cliente **diferente** do da sua conta Mercado Pago).
+   O pedido mostra QR Code, copia-e-cola e a contagem.
+5. Simular notificação: no painel de Webhooks use a opção de **simular** o envio. O id simulado não
+   existe na loja: o backend responde **200** e ignora (prova que a assinatura bateu). Se aparecer
+   `Webhook do Mercado Pago recusado: assinatura INVALIDA` no log, o `MP_WEBHOOK_SECRET` não é o da
+   URL de teste.
+6. Aprovar o Pix de teste: **a documentação consultada não descreve como aprovar um Pix com
+   credenciais de teste** (a página de compra de teste só cobre cartões). O que dá para validar em
+   teste: criação da cobrança, QR, assinatura do webhook e expiração (após 31 min a tela mostra
+   "Pix expirado" → "Gerar novo Pix"). A aprovação ponta a ponta fica para o Pix real de R$ 1,00.
+
+Logs úteis (não contêm token, assinatura nem dados pessoais):
+`docker compose logs -f backend | grep -iE "pix|mercado pago|webhook|reembolso"`.
+
+### Trocar para PRODUÇÃO e fazer um Pix real de R$ 1,00
+
+1. Suas integrações → aplicação → **Credenciais de produção** (pode pedir dados do negócio).
+2. Grave o token de produção com o bloco `read -rs` acima; em **Webhooks**, configure a URL em
+   **modo produção** (mesma URL) e grave a assinatura de produção no `MP_WEBHOOK_SECRET`.
+3. `PIX_GATEWAY='mercadopago'` e `PIX_VALOR_DEMO='1.00'`; `docker compose up -d` (recria o backend).
+4. Faça um pedido, pague o Pix de R$ 1,00 pelo app do banco. Em segundos o webhook chega e a tela
+   muda para **Pagamento aprovado** sozinha; o e-mail de pagamento aprovado sai pelo outbox. Sem
+   webhook (Funnel desligado), a reconciliação aprova em até 2 min depois que o Funnel voltar.
+5. Para cobrar o total de verdade: `PIX_VALOR_DEMO=''` e `docker compose up -d`.
+
+### Testar o estorno real
+
+1. Admin → **Pedidos** → no pedido PAGO com Pix real, **Estornar pagamento**.
+2. Aprovado pelo Mercado Pago → pedido e pagamento ESTORNADO, estoque devolvido. Em contingência
+   (`in_process`) aparece "Reembolso em processamento…" e o webhook conclui depois.
+3. Se a API recusar (saldo insuficiente na conta, prazo, pagamento em estado inválido), o pedido
+   continua PAGO e a mensagem do Mercado Pago (com o código) aparece na tela do admin.
+4. O valor volta para a conta de onde saiu o Pix; confira também em Atividades no Mercado Pago.
+
+**Voltar ao simulado:** `PIX_GATEWAY='simulado'` e `docker compose up -d`. Os pagamentos já
+feitos pelo Mercado Pago continuam consultando/estornando pelo Mercado Pago (o gateway fica
+gravado em cada pagamento), então mantenha o token enquanto houver pedidos desses.
+

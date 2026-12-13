@@ -26,6 +26,8 @@ ler_segredo KEYCLOAK_API_SECRET kc_backend_api_secret
 ler_segredo S3_SECRET_KEY s3_secret_key
 ler_segredo RABBITMQ_PASSWORD rabbitmq_password
 ler_segredo SMTP_PASSWORD smtp_password
+ler_segredo MP_ACCESS_TOKEN mp_access_token
+ler_segredo MP_WEBHOOK_SECRET mp_webhook_secret
 # --enable-native-access: a lib WebP (webp-imageio) usa JNI.
 exec java ${JAVA_OPTS:-} --enable-native-access=ALL-UNNAMED \
   -Djava.util.logging.manager=org.jboss.logmanager.LogManager \

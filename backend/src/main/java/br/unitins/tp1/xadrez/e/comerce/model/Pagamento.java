@@ -30,6 +30,14 @@ public abstract class Pagamento extends DefaultEntity {
 
     private LocalDateTime dataConfirmacao;
 
+    /** Quem processa o pagamento: SIMULADO (padrão) ou MERCADOPAGO (só Pix). Ver V1.0.4. */
+    @Column(name = "gateway", length = 20)
+    private String gateway;
+
+    /** Valor efetivamente cobrado no gateway (pode ser o PIX_VALOR_DEMO em vez do total). */
+    @Column(name = "valor_cobrado", precision = 38, scale = 2)
+    private BigDecimal valorCobrado;
+
     @OneToOne
     @JoinColumn(name = "pedido_id")
     private Pedido pedido;
@@ -56,6 +64,22 @@ public abstract class Pagamento extends DefaultEntity {
 
     public void setValor(BigDecimal valor) {
         this.valor = MoneyUtil.scale(valor);
+    }
+
+    public String getGateway() {
+        return gateway;
+    }
+
+    public void setGateway(String gateway) {
+        this.gateway = gateway;
+    }
+
+    public BigDecimal getValorCobrado() {
+        return valorCobrado;
+    }
+
+    public void setValorCobrado(BigDecimal valorCobrado) {
+        this.valorCobrado = MoneyUtil.scale(valorCobrado);
     }
 
     public LocalDateTime getDataConfirmacao() {

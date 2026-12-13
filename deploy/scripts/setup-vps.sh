@@ -100,6 +100,11 @@ else
     # Google: o clientId vem do export do realm; o secret só se informado (vazio = IdP desligado).
     linha GOOGLE_CLIENT_ID "$(valor GOOGLE_CLIENT_ID "$(google_client_id_do_export)")"
     linha GOOGLE_CLIENT_SECRET "$(valor GOOGLE_CLIENT_SECRET '')"
+    # Pix (Mercado Pago): nunca gerado aqui; vazio = Pix simulado.
+    linha PIX_GATEWAY "$(valor PIX_GATEWAY simulado)"
+    linha PIX_VALOR_DEMO "$(valor PIX_VALOR_DEMO '')"
+    linha MP_ACCESS_TOKEN "$(valor MP_ACCESS_TOKEN '')"
+    linha MP_WEBHOOK_SECRET "$(valor MP_WEBHOOK_SECRET '')"
   } > "$ENV_FILE"
   chmod 600 "$ENV_FILE"
 fi
@@ -124,6 +129,28 @@ done
 PUBLIC_URL="$(ler_env PUBLIC_URL)"
 [[ "$PUBLIC_URL" =~ ^https?://[^/]+$ ]] || erro "PUBLIC_URL deve ser esquema://host[:porta], sem barra no final."
 echo "    ok (PUBLIC_URL=$PUBLIC_URL, HTTP_PORT=$(ler_env HTTP_PORT), APP_SEED_DEMO=$(ler_env APP_SEED_DEMO))"
+
+# Pix (Mercado Pago): só avisa; não gera nem altera o .env. Nunca mostra os valores.
+echo "==> Conferindo o Pix (Mercado Pago)"
+for chave in MP_ACCESS_TOKEN MP_WEBHOOK_SECRET; do
+  if ! grep -q "^$chave=" "$ENV_FILE"; then
+    echo "    AVISO: $chave não existe no .env; o compose não sobe sem ela. Acrescente a linha $chave='' (vazia = Pix simulado)."
+  fi
+done
+PIX_GATEWAY_ENV="$(ler_env PIX_GATEWAY)"
+if [[ "${PIX_GATEWAY_ENV:-simulado}" == "mercadopago" ]]; then
+  [[ -n "$(ler_env MP_ACCESS_TOKEN)" ]] || echo "    AVISO: PIX_GATEWAY=mercadopago com MP_ACCESS_TOKEN vazio: o backend vai recusar subir."
+  [[ -n "$(ler_env MP_WEBHOOK_SECRET)" ]] || echo "    AVISO: MP_WEBHOOK_SECRET vazio: webhooks recusados (401); só a reconciliação a cada 2 min atualiza o Pix."
+  [[ "$PUBLIC_URL" == https://* ]] || echo "    AVISO: PUBLIC_URL não é https: o Pix não envia notification_url (sem webhook)."
+  PIX_VALOR_DEMO_ENV="$(ler_env PIX_VALOR_DEMO)"
+  if [[ -n "$PIX_VALOR_DEMO_ENV" ]]; then
+    echo "    Pix: Mercado Pago (valor de demonstração: $PIX_VALOR_DEMO_ENV)"
+  else
+    echo "    Pix: Mercado Pago (cobra o total do pedido)"
+  fi
+else
+  echo "    Pix: simulado"
+fi
 
 mkdir -p "$DEPLOY_DIR/backups"
 chmod 700 "$DEPLOY_DIR/backups"

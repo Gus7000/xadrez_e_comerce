@@ -5,6 +5,7 @@ import br.unitins.tp1.xadrez.e.comerce.model.Pagamento;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.service.PagamentoService;
 import br.unitins.tp1.xadrez.e.comerce.service.PedidoService;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix.ResultadoEstorno;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -105,13 +106,18 @@ public class PagamentoResource {
     }
 
     /**
-     * Endpoint ADMIN: Simula o estorno de um pagamento.
-     * Transição: AUTORIZADO → ESTORNADO, Pedido: PAGO → CANCELADO
+     * Endpoint ADMIN: estorna o pagamento (Pix do Mercado Pago: reembolso real; demais: simulado).
+     * 204 = estornado; 202 = reembolso em processamento no Mercado Pago (o webhook conclui);
+     * 422/502 = recusa ou indisponibilidade do gateway, em Problem Details.
      */
     @POST
     @Path("/pedidos/{pedidoId}/simular-estornar")
     public Response simularEstorno(@PathParam("pedidoId") Long pedidoId) {
-        service.simularEstorno(pedidoId);
+        if (service.simularEstorno(pedidoId) == ResultadoEstorno.EM_PROCESSAMENTO) {
+            return Response.accepted(java.util.Map.of("detail",
+                    "Reembolso em processamento no Mercado Pago; o pedido será marcado como estornado quando ele concluir."))
+                    .build();
+        }
         return Response.noContent().build();
     }
 

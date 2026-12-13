@@ -70,4 +70,16 @@ export interface PagamentoResponse {
   linhaDigitavel: string | null;
   dataVencimento: string | null;
   dataCadastro: string | null;
+  /** SIMULADO ou MERCADOPAGO (Pix real). */
+  gateway?: 'SIMULADO' | 'MERCADOPAGO';
+  /** Valor efetivamente cobrado (menor que o total no ambiente de demonstração). */
+  valorCobrado?: number | null;
+  /** Código "Pix copia e cola" (Pix real). */
+  pixCopiaCola?: string | null;
+  /** QR Code em base64, sem o prefixo data:. */
+  pixQrBase64?: string | null;
+  /** ISO 8601 com fuso. */
+  pixExpiraEm?: string | null;
+  /** Pix pendente com prazo vencido (calculado no servidor). */
+  pixExpirado?: boolean;
 }
