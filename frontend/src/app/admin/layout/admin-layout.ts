@@ -13,6 +13,7 @@ import { MeService } from '../../services/me.service';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { Logo } from '../../shared/logo/logo';
 import { abrirSessaoERecarregar } from '../shared/estado-vazio';
+import { BotaoAcessibilidade } from '../../shared/acessibilidade/botao-acessibilidade';
 
 interface ItemMenu {
   rota: string;
@@ -24,7 +25,7 @@ interface ItemMenu {
 // Segue as telas *_admin do protótipo Stitch.
 @Component({
   selector: 'app-admin-layout',
-  imports: [Logo, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule, ImagemUrlPipe],
+  imports: [Logo, BotaoAcessibilidade, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatIconModule, MatButtonModule, MatTooltipModule, ImagemUrlPipe],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
 })

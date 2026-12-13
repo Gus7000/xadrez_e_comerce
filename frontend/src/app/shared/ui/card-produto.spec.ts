@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TIMEOUT_AXE, violacoesAxe } from '../../../testing/axe';
+import { TIMEOUT_AXE, violacoesAxeEmCadaContraste } from '../../../testing/axe';
 import { CardProduto, JogoCard } from './card-produto';
 
 // O axe é lento na primeira execução de cada worker (vale só para este arquivo).
@@ -46,6 +46,6 @@ describe('gb-card-produto: avaliações', () => {
     expect(linha.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('4,5 de 5 estrelas');
     expect(linha.textContent).toContain('(12)');
     expect(linha.querySelector('.gb-sr-only')!.textContent).toBe('12 avaliações');
-    expect(await violacoesAxe(root)).toEqual([]);
+    expect(await violacoesAxeEmCadaContraste(root)).toEqual([]);
   });
 });

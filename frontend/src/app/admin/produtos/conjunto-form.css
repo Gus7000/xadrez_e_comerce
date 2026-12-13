@@ -5,17 +5,17 @@
 .componentes-imagens img { width: 76px; height: 76px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; }
 .componente.opcional { border-style: dashed; background: var(--gb-surface-low); }
 .rotulo { display: block; color: var(--gb-brass); margin-bottom: 12px; }
-.resumo { margin: 0 0 8px; color: var(--gb-ink-2); font-size: 13px; }
-.custo { margin: 4px 0 0; font-size: 14px; }
+.resumo { margin: 0 0 8px; color: var(--gb-ink-2); font-size: .8125rem; }
+.custo { margin: 4px 0 0; font-size: .875rem; }
 .lateral { position: sticky; top: 96px; }
-.linhas { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; margin: 0; font-size: 14px; color: var(--gb-ink-2); }
+.linhas { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; margin: 0; font-size: .875rem; color: var(--gb-ink-2); }
 .linhas dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--gb-ink); }
 .total { display: flex; justify-content: space-between; padding: 16px 0; margin: 16px 0; border-top: 1px solid var(--gb-line); border-bottom: 1px solid var(--gb-line); }
 .preco { width: 100%; }
-.margem { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid #b9dfd1; background: #eef8f4; border-radius: 4px; color: #1f5a46; }
-.margem strong { font-family: var(--gb-serif); font-size: 20px; }
-.margem.negativa { border-color: #f1b5ae; background: #fdecea; color: var(--gb-danger); }
-.alerta { color: var(--gb-danger); font-size: 13px; }
+.margem { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--gb-ok-line); background: var(--gb-ok-soft); border-radius: 4px; color: var(--gb-ok-ink); }
+.margem strong { font-family: var(--gb-serif); font-size: 1.25rem; }
+.margem.negativa { border-color: var(--gb-danger-line); background: var(--gb-danger-soft); color: var(--gb-danger); }
+.alerta { color: var(--gb-danger); font-size: .8125rem; }
 @media (max-width: 1100px) {
   .layout { grid-template-columns: 1fr; }
   .lateral { position: static; }

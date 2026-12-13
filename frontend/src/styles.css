@@ -20,6 +20,13 @@
   --gb-warn: #8a5a00;
   --gb-danger: #ba1a1a;
   --gb-info: #2f5d8a;
+  /* Fundos claros de estado (antes fixos nos componentes); o alto contraste os redefine. */
+  --gb-neutral-soft: #ece5e1;
+  --gb-ok-soft: #eef8f4;
+  --gb-ok-line: #b9dfd1;
+  --gb-ok-ink: #1f5a46;
+  --gb-danger-soft: #fdecea;
+  --gb-danger-line: #f1b5ae;
   --gb-serif: 'EB Garamond', Georgia, serif;
   --gb-sans: 'Hanken Grotesk', Roboto, 'Helvetica Neue', sans-serif;
 }
@@ -32,9 +39,9 @@ body { margin: 0; font-family: var(--gb-sans); }
 /* Telas que usam toda a largura (ex.: kanban de pedidos) */
 .gb-page-full { max-width: none; }
 .gb-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.gb-title { font-family: var(--gb-serif); font-weight: 500; font-size: 34px; line-height: 1.15; margin: 0; color: var(--gb-ink); }
-.gb-subtitle { margin: 6px 0 0; color: var(--gb-ink-2); font-size: 15px; }
-.gb-caps { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gb-ink-2); }
+.gb-title { font-family: var(--gb-serif); font-weight: 500; font-size: 2.125rem; line-height: 1.15; margin: 0; color: var(--gb-ink); }
+.gb-subtitle { margin: 6px 0 0; color: var(--gb-ink-2); font-size: .9375rem; }
+.gb-caps { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gb-ink-2); }
 .gb-serif { font-family: var(--gb-serif); }
 .gb-muted { color: var(--gb-muted); }
 .gb-spacer { flex: 1 1 auto; }
@@ -43,7 +50,7 @@ body { margin: 0; font-family: var(--gb-sans); }
 /* ---------- Cartões ---------- */
 .gb-card { background: var(--gb-surface); border: 1px solid var(--gb-line); border-radius: 4px; }
 .gb-card-pad { padding: 24px; }
-.gb-card-title { font-family: var(--gb-serif); font-size: 22px; font-weight: 500; margin: 0 0 16px; }
+.gb-card-title { font-family: var(--gb-serif); font-size: 1.375rem; font-weight: 500; margin: 0 0 16px; }
 .gb-card-accent { border-left: 4px solid var(--gb-brass); }
 
 /* ---------- Barra de filtros ---------- */
@@ -53,7 +60,7 @@ body { margin: 0; font-family: var(--gb-sans); }
 /* ---------- Tabelas ---------- */
 .gb-table-wrap { overflow-x: auto; }
 table.gb-table { width: 100%; background: transparent; }
-table.gb-table th.mat-mdc-header-cell { background: var(--gb-surface-high); color: var(--gb-ink-2); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+table.gb-table th.mat-mdc-header-cell { background: var(--gb-surface-high); color: var(--gb-ink-2); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 table.gb-table td.mat-mdc-cell { color: var(--gb-ink); }
 table.gb-table tr.mat-mdc-row:hover td { background: var(--gb-surface-low); }
 table.gb-table .gb-col-actions { width: 1%; white-space: nowrap; text-align: right; }
@@ -62,8 +69,8 @@ table.gb-table .gb-num { text-align: right; font-variant-numeric: tabular-nums; 
 .gb-table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 20px; border-top: 1px solid var(--gb-line); color: var(--gb-ink-2); }
 
 /* ---------- Chips de status (fundo 15%, texto 100%, sempre com rótulo) ---------- */
-.gb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
-.gb-chip-neutral { background: #ece5e1; color: var(--gb-ink-2); border-color: var(--gb-line); }
+.gb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px; font-size: .6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
+.gb-chip-neutral { background: var(--gb-neutral-soft); color: var(--gb-ink-2); border-color: var(--gb-line); }
 .gb-chip-ok { background: rgba(46, 107, 58, .15); color: var(--gb-ok); }
 .gb-chip-warn { background: rgba(138, 90, 0, .15); color: var(--gb-warn); }
 .gb-chip-danger { background: rgba(186, 26, 26, .12); color: var(--gb-danger); }
@@ -87,7 +94,7 @@ table.gb-table .gb-num { text-align: right; font-variant-numeric: tabular-nums; 
 
 /* ---------- Abas de navegação ---------- */
 .gb-tabs.mat-mdc-tab-nav-bar { --mat-tab-active-indicator-color: var(--gb-brass); --mat-tab-active-label-text-color: var(--gb-ink); --mat-tab-inactive-label-text-color: var(--gb-ink-2); margin-bottom: 24px; border-bottom: 1px solid var(--gb-line); }
-.gb-tabs .mdc-tab__text-label { letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: 13px; }
+.gb-tabs .mdc-tab__text-label { letter-spacing: .06em; text-transform: uppercase; font-weight: 600; font-size: .8125rem; }
 
 @media (max-width: 1100px) {
   .gb-split { grid-template-columns: 1fr; }
@@ -100,3 +107,187 @@ table.gb-table .gb-num { text-align: right; font-variant-numeric: tabular-nums; 
 
 /* Gaveta lateral (MatDialog posicionado à direita) */
 .gb-drawer .mat-mdc-dialog-surface { border-radius: 0; }
+
+/* Texto só para leitor de tela (fora da loja também; a loja tem o mesmo em loja.scss). */
+.gb-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* =====================================================================================
+   ACESSIBILIDADE — opções do painel (shared/acessibilidade, AcessibilidadeService).
+   Cada opção é um atributo data-* no <html>; SEM atributo, nada abaixo vale e o visual é o
+   padrão. O index.html aplica os atributos salvos antes do Angular carregar.
+   ===================================================================================== */
+
+/* ---------- Tamanho do texto (WCAG 1.4.4): sobe a fonte raiz; o que é rem acompanha ---------- */
+html[data-texto="125"] { --gb-texto-escala: 1.25; font-size: 125%; }
+html[data-texto="150"] { --gb-texto-escala: 1.5; font-size: 150%; }
+html[data-texto="200"] { --gb-texto-escala: 2; font-size: 200%; }
+/* Com o texto ampliado, o que tinha largura pensada para 16px precisa ceder (WCAG 1.4.10):
+   palavras longas quebram, botões podem ter duas linhas e as seções largas do catálogo
+   passam ao arranjo empilhado que já usam no celular. */
+html[data-texto] body { overflow-wrap: break-word; }
+html[data-texto] [gbBotao] { white-space: normal !important; text-align: center; }
+html[data-texto="150"] app-catalogo .editorial,
+html[data-texto="200"] app-catalogo .editorial { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-texto="150"] app-aberturas .paineis,
+html[data-texto="200"] app-aberturas .paineis { flex-direction: column !important; min-height: 0 !important; }
+html[data-texto="150"] app-conjunto-detalhe .ficha div,
+html[data-texto="200"] app-conjunto-detalhe .ficha div { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gb-esp-1) !important; }
+html[data-texto] gb-tag { white-space: normal !important; }
+html[data-texto] app-conjunto-detalhe .kit-rolagem { overflow-x: auto; min-width: 0; }
+html[data-texto] app-conjunto-detalhe :is(.info, .secao-ficha) { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+html[data-texto] app-cliente-layout .pular { max-width: calc(100vw - 2rem); box-sizing: border-box; }
+@media (max-width: 767px) {
+  html[data-texto="150"] app-conjunto-detalhe .grade-rel,
+  html[data-texto="200"] app-conjunto-detalhe .grade-rel { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* ---------- Espaçamento do texto (WCAG 1.4.12) ---------- */
+/* Ícones (ligaduras da Material Icons) ficam de fora: espaçamento entre letras desfaz a ligadura. */
+html[data-espacamento] body :where(*:not(mat-icon, .mat-icon, .material-icons, svg, svg *)) {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+html[data-espacamento] p { margin-block-end: 2em !important; }
+
+/* ---------- Fonte legível: Atkinson Hyperlegible (OFL), servida pelo próprio site ----------
+   Os arquivos vêm do pacote @fontsource/atkinson-hyperlegible (copiados em angular.json para
+   /fonts/atkinson-hyperlegible/). O navegador só baixa uma fonte quando algum texto a usa,
+   então nada é carregado enquanto a opção estiver desligada. */
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-700-italic.woff2') format('woff2'); }
+html[data-fonte="legivel"] {
+  --gb-serif: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --gb-sans: 'Atkinson Hyperlegible', Verdana, sans-serif;
+}
+html[data-fonte="legivel"] body :where(*:not(mat-icon, .mat-icon, .material-icons, svg, svg *)) {
+  font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+}
+
+/* ---------- Destacar links e foco ---------- */
+/* Links que parecem botão (gbBotao, botões do Material) ficam como estão. */
+html[data-links] a[href]:not([gbBotao], .mat-mdc-button-base, [role="button"], :has(> app-logo)),
+html[data-contraste] a[href]:not([gbBotao], .mat-mdc-button-base, [role="button"], :has(> app-logo)) {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, 0.08em) !important;
+  text-underline-offset: 0.18em;
+}
+/* --gb-ink é a cor do texto principal: no admin, tinta sobre papel; na loja, o .gb-loja a
+   remapeia para o texto claro sobre o fundo noite (contraste ≥ 14:1 nos dois). */
+html[data-links] :focus-visible {
+  outline: 3px solid var(--gb-ink) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------- Tons de cinza ----------
+   No <html> (raiz), o filter não vira bloco de contenção: header fixo, botão flutuante e
+   overlays continuam presos à janela. */
+html[data-cinza] { filter: grayscale(1); }
+
+/* ---------- Pausar animações (e a intro 3D cai para a logo estática: IntroService) ---------- */
+html[data-movimento] *,
+html[data-movimento] *::before,
+html[data-movimento] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-movimento] .gb-loja { --gb-dur-1: 0.01ms; --gb-dur-2: 0.01ms; --gb-dur-3: 0.01ms; --gb-dur-4: 0.01ms; }
+/* Ligado depois de a página abrir: o que esperava a rolagem para aparecer aparece já. */
+html[data-movimento] .gb-revelar-texto { opacity: 1 !important; transform: none !important; }
+html[data-movimento] .gb-revelar-mascara > * { clip-path: none !important; transform: none !important; }
+html[data-movimento] .gb-parallax > img { animation: none !important; height: 100% !important; transform: none !important; }
+html[data-movimento]::view-transition-group(*),
+html[data-movimento]::view-transition-old(*),
+html[data-movimento]::view-transition-new(*) { animation: none !important; }
+
+/* ---------- Leitor de voz: bloco sendo lido ---------- */
+.gb-leitura-atual {
+  outline: 3px dashed var(--gb-brass) !important;
+  outline-offset: 4px;
+  background-color: color-mix(in srgb, var(--gb-brass) 14%, transparent);
+  border-radius: 2px;
+  scroll-margin-block: 6rem;
+}
+@media (forced-colors: active) { .gb-leitura-atual { outline-color: Highlight !important; } }
+
+/* ---------- Alto contraste (WCAG 1.4.6, 7:1) ----------
+   Só redefinem tokens: os --gb-* do admin no <html> e os --gb-cor-* da loja no .gb-loja e nas
+   seções .gb-tema-papel. Contrastes calculados no relatório da tarefa. Com forced-colors
+   (alto contraste do Windows) o serviço não põe data-contraste: o sistema manda nas cores. */
+html[data-contraste="alto-claro"] {
+  color-scheme: light;
+  --gb-walnut: #1a1208; --gb-walnut-hover: #3a2a1a; --gb-on-walnut: #ffffff; --gb-on-walnut-muted: #e6ded2;
+  --gb-paper: #ffffff; --gb-surface: #ffffff; --gb-surface-low: #f5f5f5; --gb-surface-high: #ebebeb;
+  --gb-line: #4d4d4d; --gb-ink: #000000; --gb-ink-2: #1f1f1f; --gb-muted: #333333;
+  --gb-brass: #5c3d00; --gb-brass-soft: #ebebeb; --gb-onyx: #000000; --gb-neutral-soft: #ebebeb;
+  --gb-ok: #0d4d1c; --gb-warn: #5c3d00; --gb-danger: #8b0000; --gb-info: #0b3a66;
+  --gb-ok-soft: #ffffff; --gb-ok-line: #0d4d1c; --gb-ok-ink: #0d4d1c; --gb-danger-soft: #ffffff; --gb-danger-line: #8b0000;
+  --mat-sys-primary: #5c3d00; --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #ebebeb; --mat-sys-on-primary-container: #000000;
+  --mat-sys-secondary: #1f1f1f; --mat-sys-secondary-container: #ebebeb; --mat-sys-on-secondary-container: #000000;
+  --mat-sys-surface: #ffffff; --mat-sys-surface-bright: #ffffff; --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f5f5f5; --mat-sys-surface-container: #f5f5f5; --mat-sys-surface-container-high: #ebebeb;
+  --mat-sys-surface-container-highest: #ebebeb; --mat-sys-on-surface: #000000; --mat-sys-on-surface-variant: #1f1f1f;
+  --mat-sys-outline: #333333; --mat-sys-outline-variant: #4d4d4d; --mat-sys-error: #8b0000; --mat-sys-on-error: #ffffff;
+}
+html[data-contraste="alto-escuro"] {
+  color-scheme: dark;
+  --gb-walnut: #000000; --gb-walnut-hover: #1f1f1f; --gb-on-walnut: #ffffff; --gb-on-walnut-muted: #d9d9d9;
+  --gb-paper: #000000; --gb-surface: #0f0f0f; --gb-surface-low: #0f0f0f; --gb-surface-high: #1f1f1f;
+  --gb-line: #b3b3b3; --gb-ink: #ffffff; --gb-ink-2: #ebebeb; --gb-muted: #cccccc;
+  --gb-brass: #ffd75e; --gb-brass-soft: #ffd75e; --gb-onyx: #ffd75e; --gb-neutral-soft: #1f1f1f;
+  --gb-ok: #8fe39e; --gb-warn: #ffd75e; --gb-danger: #ffaaa0; --gb-info: #a8d1ff;
+  --gb-ok-soft: #000000; --gb-ok-line: #8fe39e; --gb-ok-ink: #8fe39e; --gb-danger-soft: #000000; --gb-danger-line: #ffaaa0;
+  --mat-sys-primary: #ffd75e; --mat-sys-on-primary: #000000;
+  --mat-sys-primary-container: #1f1f1f; --mat-sys-on-primary-container: #ffffff;
+  --mat-sys-secondary: #ebebeb; --mat-sys-secondary-container: #1f1f1f; --mat-sys-on-secondary-container: #ffffff;
+  --mat-sys-surface: #000000; --mat-sys-surface-bright: #0f0f0f; --mat-sys-surface-container-lowest: #000000;
+  --mat-sys-surface-container-low: #0f0f0f; --mat-sys-surface-container: #0f0f0f; --mat-sys-surface-container-high: #1f1f1f;
+  --mat-sys-surface-container-highest: #1f1f1f; --mat-sys-on-surface: #ffffff; --mat-sys-on-surface-variant: #ebebeb;
+  --mat-sys-outline: #cccccc; --mat-sys-outline-variant: #b3b3b3; --mat-sys-error: #ffaaa0; --mat-sys-on-error: #000000;
+  --mat-sys-inverse-surface: #ffffff; --mat-sys-inverse-on-surface: #000000;
+}
+/* Loja: tokens semânticos (o .gb-loja e as seções "papel" os definem no próprio elemento). */
+html[data-contraste="alto-claro"] .gb-loja,
+html[data-contraste="alto-claro"] .gb-tema-papel {
+  color-scheme: light;
+  --gb-cor-fundo: #ffffff; --gb-cor-fundo-profundo: #ffffff; --gb-cor-superficie: #ffffff; --gb-cor-superficie-2: #ebebeb;
+  --gb-cor-madeira: #ffffff; --gb-cor-texto: #000000; --gb-cor-texto-2: #1f1f1f; --gb-cor-texto-3: #333333;
+  --gb-cor-linha: #4d4d4d; --gb-cor-linha-forte: #333333; --gb-cor-acento: #5c3d00; --gb-cor-acento-2: #000000;
+  --gb-cor-sobre-acento: #ffffff; --gb-cor-erro: #8b0000; --gb-cor-sucesso: #0d4d1c; --gb-cor-aviso: #5c3d00;
+  --gb-cor-info: #0b3a66; --gb-cor-veu: rgb(255 255 255 / 0.9);
+  --gb-filtro-editorial: none;
+}
+html[data-contraste="alto-escuro"] .gb-loja,
+html[data-contraste="alto-escuro"] .gb-tema-papel {
+  color-scheme: dark;
+  --gb-cor-fundo: #000000; --gb-cor-fundo-profundo: #000000; --gb-cor-superficie: #0f0f0f; --gb-cor-superficie-2: #1f1f1f;
+  --gb-cor-madeira: #000000; --gb-cor-texto: #ffffff; --gb-cor-texto-2: #ebebeb; --gb-cor-texto-3: #cccccc;
+  --gb-cor-linha: #b3b3b3; --gb-cor-linha-forte: #cccccc; --gb-cor-acento: #ffd75e; --gb-cor-acento-2: #ffe8a3;
+  --gb-cor-sobre-acento: #000000; --gb-cor-erro: #ffaaa0; --gb-cor-sucesso: #ffd75e; --gb-cor-aviso: #ffd75e;
+  --gb-cor-info: #ffd75e; --gb-cor-veu: rgb(0 0 0 / 0.9);
+}
+/* A tela de acesso (painel claro do admin) fixa os tokens no próprio painel. */
+html[data-contraste="alto-claro"] .painel-admin { --gb-paper: #ffffff; --gb-surface: #ffffff; --gb-surface-low: #f5f5f5; --gb-surface-high: #ebebeb;
+  --gb-line: #4d4d4d; --gb-ink: #000000; --gb-ink-2: #1f1f1f; --gb-muted: #333333; --gb-brass: #5c3d00; --gb-walnut: #1a1208; }
+html[data-contraste="alto-escuro"] .painel-admin { color-scheme: dark; --gb-paper: #000000; --gb-surface: #0f0f0f; --gb-surface-low: #0f0f0f;
+  --gb-surface-high: #1f1f1f; --gb-line: #b3b3b3; --gb-ink: #ffffff; --gb-ink-2: #ebebeb; --gb-muted: #cccccc; --gb-brass: #ffd75e; --gb-walnut: #000000; }
+/* Fundo da página da loja (fixo em #141218 no loja.scss). */
+html[data-contraste="alto-claro"].gb-loja-pagina, html[data-contraste="alto-claro"].gb-loja-pagina body { background: #ffffff; }
+html[data-contraste="alto-escuro"].gb-loja-pagina, html[data-contraste="alto-escuro"].gb-loja-pagina body { background: #000000; }
+/* Chips de status do admin: fundo translúcido fixo; no alto contraste, só contorno + texto. */
+html[data-contraste] .gb-chip { background: var(--gb-surface) !important; border-color: currentColor !important; }
+/* Bordas que separam regiões ficam visíveis. */
+html[data-contraste] .gb-card { border-color: var(--gb-muted); }
+/* Subtítulo da logo ("STORE") esmaecido a 78%: no alto contraste, cor cheia. */
+html[data-contraste] app-logo .sub { opacity: 1; }

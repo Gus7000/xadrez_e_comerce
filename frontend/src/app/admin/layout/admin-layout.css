@@ -17,7 +17,7 @@
 .item {
   display: flex; align-items: center; gap: 14px;
   padding: 12px 28px; color: var(--gb-on-walnut); text-decoration: none;
-  font: inherit; font-size: 15px; background: none; border: 0; border-left: 3px solid transparent;
+  font: inherit; font-size: .9375rem; background: none; border: 0; border-left: 3px solid transparent;
   cursor: pointer; text-align: left; width: 100%; box-sizing: border-box;
 }
 .item mat-icon { color: var(--gb-on-walnut-muted); }
@@ -38,7 +38,7 @@
   height: 72px; padding: 0 40px; box-sizing: border-box;
   background: var(--gb-paper); border-bottom: 1px solid var(--gb-line);
 }
-.breadcrumb { display: flex; align-items: center; gap: 4px; color: var(--gb-ink-2); font-size: 15px; }
+.breadcrumb { display: flex; align-items: center; gap: 4px; color: var(--gb-ink-2); font-size: .9375rem; }
 .breadcrumb .atual { color: var(--gb-ink); font-weight: 600; }
 .sep { font-size: 18px; width: 18px; height: 18px; color: var(--gb-muted); }
 
@@ -46,7 +46,13 @@
 .sessao:hover { background: var(--gb-surface-high); }
 .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--gb-brass-soft); color: var(--gb-walnut); font-weight: 700; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.quem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 13px; }
+.quem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .8125rem; }
+
+/* Botão de acessibilidade: começa depois da sidebar fixa (264px); some com a gaveta aberta no modo compacto. */
+gb-acessibilidade.recolhido { display: none; }
+@media (min-width: 961px) {
+  gb-acessibilidade { --gb-a11y-esquerda: calc(264px + 1rem); }
+}
 
 @media (max-width: 760px) {
   .topbar { padding: 0 12px; }

@@ -57,8 +57,8 @@ import { KEYCLOAK_CONFIG } from '../../core/keycloak.config';
     .origem { display: flex; align-items: center; gap: 6px; color: var(--gb-ink-2); }
     .origem mat-icon { color: var(--gb-brass); }
     .campo { width: 100%; margin-top: 12px; }
-    textarea { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
-    .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; font-size: 14px; }
+    textarea { font-family: ui-monospace, monospace; font-size: .75rem; word-break: break-all; }
+    .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; font-size: .875rem; }
     .aviso { color: var(--gb-danger); display: flex; align-items: center; gap: 6px; }
     .entrar { margin: 8px 0 16px; }
     details { margin-top: 8px; }

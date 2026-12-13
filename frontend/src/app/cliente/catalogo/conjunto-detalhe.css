@@ -20,7 +20,7 @@ h1 { margin: 0; font: 400 var(--gb-fs-h1) / 1.05 var(--gb-fonte-serifa); }
 .acoes { display: grid; grid-template-columns: 1fr auto; gap: var(--gb-esp-3); margin-top: var(--gb-esp-2); }
 gb-aviso a { color: inherit; font-weight: 600; }
 .ficha { margin: var(--gb-esp-4) 0 0; border-top: 1px solid var(--gb-cor-linha); }
-.ficha div { display: grid; grid-template-columns: 110px 1fr; gap: var(--gb-esp-3); padding-block: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
+.ficha div { display: grid; grid-template-columns: 6.875rem 1fr; gap: var(--gb-esp-3); padding-block: var(--gb-esp-4); border-bottom: 1px solid var(--gb-cor-linha); }
 dt, .kit thead th { font: 600 var(--gb-fs-rotulo) / 1.6 var(--gb-fonte-sans); letter-spacing: var(--gb-ls-rotulo); text-transform: uppercase; color: var(--gb-cor-texto-3); }
 dd { margin: 0; }
 @media (max-width: 900px) { .conteudo { grid-template-columns: 1fr; gap: var(--gb-esp-6); } .galeria { position: static; } }
@@ -46,4 +46,5 @@ dd { margin: 0; }
 .grade-rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gb-calha); }
 @media (max-width: 1100px) { .grade-rel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .kit .medida { display: none; } }
+
 

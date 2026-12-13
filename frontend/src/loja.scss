@@ -234,7 +234,7 @@
       background: transparent;
       color: var(--gb-cor-texto);
       font: inherit;
-      font-size: 16px;
+      font-size: 1rem;
     }
     input::placeholder { color: var(--gb-cor-texto-3); }
   }
@@ -369,7 +369,8 @@ html.gb-loja-pagina body {
 // disso. Em % para respeitar a fonte escolhida no navegador. Abaixo de 1440 nada muda.
 @media (min-width: 1441px) {
   html.gb-loja-pagina {
-    font-size: clamp(100%, 0.6786rem + 0.3571vw, 125%);
+    // --gb-texto-escala: opção "Tamanho do texto" do painel de acessibilidade (styles.css); padrão 1.
+    font-size: calc(clamp(100%, 0.6786rem + 0.3571vw, 125%) * var(--gb-texto-escala, 1));
   }
 }
 

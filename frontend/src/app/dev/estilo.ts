@@ -220,7 +220,7 @@ const CORES = [
     .topo { padding-top: var(--gb-esp-8); display: grid; gap: var(--gb-esp-5); }
     .marca { font-size: 32px; color: var(--gb-cor-acento); justify-self: start; }
     .bloco { padding-top: var(--gb-esp-9); display: grid; gap: var(--gb-esp-5); }
-    code { font-size: 13px; color: var(--gb-cor-texto-2); }
+    code { font-size: .8125rem; color: var(--gb-cor-texto-2); }
     .temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gb-calha); }
     .tema { padding: var(--gb-esp-5); border: 1px solid var(--gb-cor-linha); border-radius: var(--gb-raio-2); display: grid; gap: var(--gb-esp-4); }
     .cores { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gb-esp-2); }

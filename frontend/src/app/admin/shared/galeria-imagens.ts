@@ -120,7 +120,7 @@ const TEMPO_MINIMO_PREVIEW_MS = 100;
     .galeria { display: block; margin-top: 24px; }
     .cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
     .gb-card-title { margin-bottom: 2px; }
-    .cabecalho p { margin: 0; font-size: 13px; }
+    .cabecalho p { margin: 0; font-size: .8125rem; }
     .dropzone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; border: 1px dashed var(--gb-line); border-radius: 4px; background: var(--gb-surface-low); text-align: center; transition: background .15s, border-color .15s; }
     .dropzone.arrastando { border-color: var(--gb-brass); background: color-mix(in srgb, var(--gb-brass) 8%, white); }
     .dropzone.bloqueado { opacity: .7; }
@@ -133,10 +133,10 @@ const TEMPO_MINIMO_PREVIEW_MS = 100;
     .miniatura { position: relative; aspect-ratio: 1; background: var(--gb-surface-high); }
     .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .miniatura img.oculta { visibility: hidden; }
-    .preparando { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--gb-ink-2); background: var(--gb-surface-high); font-size: 12px; }
+    .preparando { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--gb-ink-2); background: var(--gb-surface-high); font-size: .75rem; }
     .preparando mat-spinner { --mdc-circular-progress-active-indicator-color: var(--gb-brass); }
-    .principal { position: absolute; left: 6px; top: 6px; padding: 3px 6px; color: var(--gb-brass); background: var(--gb-surface); border: 1px solid var(--gb-brass-soft); font-size: 11px; font-weight: 600; }
-    .tamanho { display: block; padding: 8px 8px 0; font-size: 12px; }
+    .principal { position: absolute; left: 6px; top: 6px; padding: 3px 6px; color: var(--gb-brass); background: var(--gb-surface); border: 1px solid var(--gb-brass-soft); font-size: .6875rem; font-weight: 600; }
+    .tamanho { display: block; padding: 8px 8px 0; font-size: .75rem; }
     .acoes { display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 2px 4px 4px; }
     .acoes .estrela { color: var(--gb-brass); margin: 0 8px; }
     @media (max-width: 600px) { .itens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

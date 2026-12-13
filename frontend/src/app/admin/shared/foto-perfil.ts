@@ -47,7 +47,7 @@ import { RecorteImagemService } from '../../shared/recorte/recorte-imagem.servic
     .avatar { width: 72px; height: 72px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--gb-surface-high); color: var(--gb-muted); }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .acoes .gb-muted { flex-basis: 100%; font-size: 12px; }
+    .acoes .gb-muted { flex-basis: 100%; font-size: .75rem; }
   `,
 })
 export class FotoPerfil {

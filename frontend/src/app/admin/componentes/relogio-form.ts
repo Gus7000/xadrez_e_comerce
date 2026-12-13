@@ -114,8 +114,8 @@ type TipoRelogio = 'DIGITAL' | 'ANALOGICO';
   styles: `
     .formulario { max-width: 880px; }
     .tipo { margin: 8px 0 4px; display: flex; width: fit-content; }
-    .dica { font-size: 12px; margin: 4px 0 0; }
-    .especificos { font-size: 20px; font-weight: 500; margin: 8px 0 16px; padding-top: 16px; border-top: 1px solid var(--gb-line); }
+    .dica { font-size: .75rem; margin: 4px 0 0; }
+    .especificos { font-size: 1.25rem; font-weight: 500; margin: 8px 0 16px; padding-top: 16px; border-top: 1px solid var(--gb-line); }
     .checks { display: flex; gap: 24px; align-items: center; min-height: 56px; }
     .gb-form-grid { margin-top: 16px; }
   `,

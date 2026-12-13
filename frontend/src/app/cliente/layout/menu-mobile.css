@@ -7,7 +7,7 @@
 .menu-secoes li, .menu-conta { animation: subir var(--gb-dur-3) var(--gb-curva-saida) both; animation-delay: calc(120ms + var(--i, 0) * 60ms); }
 .menu-secoes a { display: flex; align-items: baseline; gap: var(--gb-esp-4); padding: var(--gb-esp-3) 0; color: var(--gb-cor-texto);
   text-decoration: none; font: 400 var(--gb-fs-h1) / 1.1 var(--gb-fonte-serifa); }
-.menu-secoes .gb-numero { width: 2.5em; font-size: 14px; color: var(--gb-cor-acento); letter-spacing: .12em; }
+.menu-secoes .gb-numero { width: 2.5em; font-size: .875rem; color: var(--gb-cor-acento); letter-spacing: .12em; }
 .menu-secoes a.ativa { color: var(--gb-cor-acento); }
 .menu-conta { display: grid; gap: var(--gb-esp-1); border-top: 1px solid var(--gb-cor-linha); padding-top: var(--gb-esp-5); }
 .menu-conta a { display: flex; align-items: center; gap: var(--gb-esp-3); min-height: 48px; color: var(--gb-cor-texto-2); text-decoration: none; }

@@ -20,7 +20,7 @@
   position: relative; display: grid; gap: 3px; padding: 18px 0 16px; color: var(--gb-cor-texto-2); text-decoration: none;
   font: 600 var(--gb-fs-rotulo) / 1.2 var(--gb-fonte-sans); letter-spacing: var(--gb-ls-rotulo); text-transform: uppercase;
 }
-.secoes .desc { font: 400 11px / 1.2 var(--gb-fonte-sans); letter-spacing: .02em; text-transform: none; color: var(--gb-cor-texto-3); }
+.secoes .desc { font: 400 .6875rem / 1.2 var(--gb-fonte-sans); letter-spacing: .02em; text-transform: none; color: var(--gb-cor-texto-3); }
 .secoes a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 12px; height: 1px; background: var(--gb-cor-acento);
   transform: scaleX(0); transform-origin: left; transition: transform var(--gb-dur-3) var(--gb-curva-saida); }
 .secoes a.ativa { color: var(--gb-cor-acento); }
@@ -32,9 +32,9 @@
 .conta { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--gb-raio-cheio); }
 .carrinho { position: relative; color: var(--gb-cor-texto); }
 .contador {
-  position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
+  position: absolute; top: 6px; right: 6px; min-width: 1.125rem; height: 1.125rem; padding: 0 4px; box-sizing: border-box;
   display: grid; place-items: center; border-radius: var(--gb-raio-cheio);
-  background: var(--gb-cor-acento); color: var(--gb-cor-sobre-acento); font: 700 11px/1 var(--gb-fonte-sans); letter-spacing: 0;
+  background: var(--gb-cor-acento); color: var(--gb-cor-sobre-acento); font: 700 .6875rem/1 var(--gb-fonte-sans); letter-spacing: 0;
 }
 
 .so-compacto { display: none; }

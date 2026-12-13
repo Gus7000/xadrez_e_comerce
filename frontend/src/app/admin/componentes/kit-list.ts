@@ -59,7 +59,7 @@ import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
       }
     </div>
   `,
-  styles: `.pecas { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; } .pecas span { color: var(--gb-muted); font-size: 12px; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
+  styles: `.pecas { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; } .pecas span { color: var(--gb-muted); font-size: .75rem; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
 })
 export class KitList extends ListaBase<KitPeca> implements OnInit {
   private readonly service = inject(KitPecaService);

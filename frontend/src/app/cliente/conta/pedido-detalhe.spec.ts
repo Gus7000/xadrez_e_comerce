@@ -1,4 +1,4 @@
-import { TIMEOUT_AXE, violacoesAxe } from '../../../testing/axe';
+import { TIMEOUT_AXE, violacoesAxe, violacoesAxeEmCadaContraste } from '../../../testing/axe';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -287,7 +287,7 @@ describe('detalhe do pedido: nova tentativa', () => {
     expect(link.getAttribute('href')).toBe('/catalogo/17#avaliar');
 
     vi.useRealTimers(); // o axe usa timers de verdade
-    expect(await violacoesAxe(root)).toEqual([]);
+    expect(await violacoesAxeEmCadaContraste(root)).toEqual([]);
   });
 
   it('confirmação de "Criar novo pedido" sem violações de acessibilidade (axe)', async () => {

@@ -158,9 +158,9 @@ type ItemForm = FormGroup<{ pecaId: FormControl<number | null>; quantidade: Form
     .rotulo small { color: var(--gb-danger); }
     .peca { flex: 1; min-width: 200px; }
     .qtd { width: 110px; }
-    .aviso-linha { flex-basis: 100%; color: var(--gb-danger); font-size: 13px; margin: 0 0 10px; }
+    .aviso-linha { flex-basis: 100%; color: var(--gb-danger); font-size: .8125rem; margin: 0 0 10px; }
     .aviso-linha a { color: inherit; font-weight: 600; }
-    .erro { color: var(--gb-danger); font-size: 13px; margin: 0 0 8px; }
+    .erro { color: var(--gb-danger); font-size: .8125rem; margin: 0 0 8px; }
   `,
 })
 export class KitForm implements OnInit {

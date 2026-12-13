@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TIMEOUT_AXE, violacoesAxe } from '../../../testing/axe';
+import { TIMEOUT_AXE, violacoesAxe, violacoesAxeEmCadaContraste } from '../../../testing/axe';
 import { ConjuntoDetalhe } from './conjunto-detalhe';
 import { By } from '@angular/platform-browser';
 import { Esqueleto } from '../../shared/ui';
@@ -62,7 +62,7 @@ describe('Detalhe do conjunto: avaliações', () => {
     expect(nota.textContent).toContain('12 avaliações');
     expect(root.querySelector('app-avaliacoes-produto')).toBeNull();
     http.expectNone((r) => r.url.includes('/avaliacoes'));
-    expect(await violacoesAxe(root)).toEqual([]);
+    expect(await violacoesAxeEmCadaContraste(root)).toEqual([]);
   });
 
   it('antes do @defer: título "Avaliações" visível e o esqueleto do resumo no placeholder', async () => {
@@ -94,5 +94,30 @@ describe('Detalhe do conjunto: avaliações', () => {
     expect(root.querySelector('app-avaliacoes-produto')).not.toBeNull();
     http.expectOne(`${API}/cliente/jogo-xadrez/1/avaliacoes/resumo`).flush({ media: 4.5, total: 12, distribuicao: { 1: 0, 2: 0, 3: 1, 4: 4, 5: 7 } });
     http.expectOne((r) => r.url === `${API}/cliente/jogo-xadrez/1/avaliacoes`).flush({ items: [], page: 0, pageSize: 5, totalItems: 12, totalPages: 3 });
+  });
+
+  it('"Ouvir descrição": escondido sem suporte a voz', async () => {
+    const root = await abrir('/catalogo/1');
+    expect([...root.querySelectorAll('button')].some((b) => b.textContent?.includes('Ouvir descrição'))).toBe(false);
+  });
+
+  it('"Ouvir descrição": com voz, fala a frase do conjunto e o mesmo botão para', async () => {
+    const falas: string[] = [];
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [{ lang: 'pt-BR', name: 'Luciana', default: true, localService: true }],
+      speak: (f: { text: string }) => falas.push(f.text), cancel: () => undefined,
+      addEventListener: () => undefined, removeEventListener: () => undefined,
+    });
+    vi.stubGlobal('SpeechSynthesisUtterance', class { onend = null; onerror = null; constructor(public text: string) {} });
+    const root = await abrir('/catalogo/1');
+    const ouvir = () => [...root.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Ouvir descrição|Parar a descrição/.test(b.textContent ?? ''))!;
+    ouvir().click();
+    harness.detectChanges();
+    expect(falas[0]).toBe('Clássico Gambito.');
+    expect(ouvir().textContent).toContain('Parar a descrição');
+    expect(root.querySelector('article.info')!.classList).toContain('gb-leitura-atual');
+    ouvir().click();
+    harness.detectChanges();
+    expect(ouvir().textContent).toContain('Ouvir descrição');
   });
 });

@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatRadioModule } from '@angular/material/radio';
 import { errosDeCampo, mensagemLoja, nomeDoCampo } from '../../core/erro-loja';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
+import { movimentoReduzido } from '../../core/acessibilidade/acessibilidade.service';
 import { PagamentoRequest, PedidoRequest } from '../../models/checkout.model';
 import { EnderecoResponse } from '../../models/endereco.model';
 import { CarrinhoService } from '../../services/carrinho.service';
@@ -160,7 +161,7 @@ export class Checkout {
   irParaDados(): void {
     const bloco = this.host.nativeElement.querySelector<HTMLElement>('#seus-dados');
     if (!bloco) return;
-    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = movimentoReduzido(this.host.nativeElement.ownerDocument);
     bloco.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
     const campos = [...bloco.querySelectorAll<HTMLInputElement>('input')];
     (campos.find((c) => !c.value) ?? campos[0])?.focus({ preventScroll: true });

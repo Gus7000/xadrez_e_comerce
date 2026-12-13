@@ -39,7 +39,7 @@ import { API_URL } from '../../core/api';
   styles: `
     .estado { text-align: center; padding: 48px 24px; color: var(--gb-ink-2); }
     .icone { font-size: 40px; width: 40px; height: 40px; color: var(--gb-brass); }
-    h3 { font-size: 22px; font-weight: 500; margin: 12px 0 4px; color: var(--gb-ink); }
+    h3 { font-size: 1.375rem; font-weight: 500; margin: 12px 0 4px; color: var(--gb-ink); }
     p { margin: 0 0 16px; }
     code { background: var(--gb-surface-high); padding: 1px 6px; border-radius: 2px; }
   `,

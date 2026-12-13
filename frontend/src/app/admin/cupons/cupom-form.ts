@@ -99,7 +99,7 @@ function naoPassado(control: AbstractControl): ValidationErrors | null {
   styles: `
     .gaveta { display: flex; flex-direction: column; height: 100%; background: var(--gb-paper); }
     header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--gb-line); }
-    header h2 { margin: 0; font-size: 28px; font-weight: 500; }
+    header h2 { margin: 0; font-size: 1.75rem; font-weight: 500; }
     .corpo { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
     .codigo { display: flex; gap: 12px; align-items: flex-start; }
     .codigo mat-form-field { flex: 1; }
@@ -110,8 +110,8 @@ function naoPassado(control: AbstractControl): ValidationErrors | null {
     .largo { width: 100%; }
     .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .toggle { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--gb-line); }
-    .toggle div { display: flex; flex-direction: column; font-size: 14px; }
-    .toggle span { font-size: 12px; }
+    .toggle div { display: flex; flex-direction: column; font-size: .875rem; }
+    .toggle span { font-size: .75rem; }
     footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--gb-line); }
   `,
 })

@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "atkinson-hyperlegible-latin-{400,700}-{normal,italic}.woff2",
+                "input": "node_modules/@fontsource/atkinson-hyperlegible/files",
+                "output": "fonts/atkinson-hyperlegible"
               }
             ],
             "styles": [

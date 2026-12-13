@@ -43,7 +43,7 @@ interface Grupo {
     ul { list-style: none; margin: 0 0 16px; padding: 0; }
     li { padding: 8px 0; border-top: 1px solid var(--gb-surface-high); display: flex; gap: 12px; }
     .id { color: var(--gb-muted); width: 20px; }
-    .origem { font-size: 11px; color: var(--gb-muted); }
+    .origem { font-size: .6875rem; color: var(--gb-muted); }
   `,
 })
 export class DominioList implements OnInit {

@@ -83,7 +83,7 @@ import { CupomForm } from './cupom-form';
   styles: `
     .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
     .kpi { padding: 20px 24px; display: flex; flex-direction: column; gap: 8px; }
-    .kpi strong { font-size: 30px; font-weight: 500; }
+    .kpi strong { font-size: 1.875rem; font-weight: 500; }
     .codigo { font-family: ui-monospace, monospace; letter-spacing: .06em; font-weight: 600; }
     .vencido { color: var(--gb-danger); }
     td .gb-chip + .gb-chip { margin-left: 6px; }

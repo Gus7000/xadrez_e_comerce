@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { movimentoReduzido } from '../../core/acessibilidade/acessibilidade.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -165,7 +166,7 @@ export class Catalogo {
     evento?.preventDefault();
     const alvo = this.documento.getElementById('colecao');
     if (!alvo) return;
-    const reduzir = this.documento.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = movimentoReduzido(this.documento);
     alvo.scrollIntoView?.({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
     alvo.focus({ preventScroll: true });
   }

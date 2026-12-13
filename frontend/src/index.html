@@ -5,6 +5,22 @@
     <title>Gambito Store</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Acessibilidade: aplica as preferências salvas antes do Angular (evita piscar o visual padrão).
+         Mesma lógica do AcessibilidadeService (src/app/core/acessibilidade). -->
+    <script>
+      (function (h, m) {
+        try {
+          var o = JSON.parse(localStorage.getItem('gambito.a11y') || 'null');
+          if (!o) {
+            o = {};
+            if (m('(prefers-contrast: more)')) o.contraste = m('(prefers-color-scheme: dark)') ? 'alto-escuro' : 'alto-claro';
+            if (m('(prefers-reduced-motion: reduce)')) o.movimento = 'reduzido';
+          }
+          if (m('(forced-colors: active)')) delete o.contraste;
+          for (var k in o) if (/^[a-z]+$/.test(k) && /^[a-z0-9-]+$/.test(o[k])) h.setAttribute('data-' + k, o[k]);
+        } catch (e) {}
+      })(document.documentElement, function (q) { return matchMedia(q).matches; });
+    </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="alternate icon" type="image/x-icon" href="favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

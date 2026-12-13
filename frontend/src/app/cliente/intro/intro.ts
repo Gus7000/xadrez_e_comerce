@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, effect, inject, signal, untracked } from '@angular/core';
+import { AcessibilidadeService } from '../../core/acessibilidade/acessibilidade.service';
 import { IntroCena } from './intro-cena';
 import { IntroMarca } from './intro-marca';
 import { IntroService, ModoIntro } from './intro.service';
@@ -43,6 +44,11 @@ export class Intro {
 
   constructor() {
     if (this.modo() === 'estatica') this.intro.marcarVista();
+    // "Pausar animações" ligado com a cena rodando: troca na hora pela logo estática.
+    const a11y = inject(AcessibilidadeService);
+    effect(() => {
+      if (a11y.pausarAnimacoes() && untracked(this.modo) === 'cena') untracked(() => this.mostrarEstatica());
+    });
   }
 
   protected pular(): void {

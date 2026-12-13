@@ -7,6 +7,7 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth-interceptor';
 import { PaginatorPt } from './core/paginator-pt';
+import { movimentoReduzido } from './core/acessibilidade/acessibilidade.service';
 import { AuthService } from './services/auth.service';
 
 // Moeda (R$ 1.234,56) e datas no padrão brasileiro em todos os pipes
@@ -39,7 +40,7 @@ export function pularTransicaoForaDaLoja({ transition }: ViewTransitionInfo): vo
   const caminho = (url: string | undefined) => (url ?? '').split(/[?#]/)[0];
   const destino = caminho(navegacao?.finalUrl?.toString());
   const origem = caminho(navegacao?.previousNavigation?.finalUrl?.toString());
-  const reduzir = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduzir = movimentoReduzido();
   if (reduzir || destino === origem || destino.startsWith('/admin') || origem.startsWith('/admin')) {
     transition.skipTransition();
   }
