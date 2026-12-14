@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { API_URL } from '../core/api';
 import { Observable } from 'rxjs';
 import { TipoPeca } from '../models/tipo-peca.model';
 
@@ -8,7 +9,7 @@ import { TipoPeca } from '../models/tipo-peca.model';
 })
 export class TipoPecaService {
 
-  private readonly apiUrl = 'http://localhost:8080/cliente/tipo-peca';
+  private readonly apiUrl = `${API_URL}/cliente/tipo-peca`;
 
   constructor(private http: HttpClient) {}
 

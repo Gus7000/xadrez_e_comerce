@@ -1,0 +1,9 @@
+{#include emails/base.txt}
+PEDIDO ENTREGUE
+
+{pedido.saudacao}
+
+O pedido #{pedido.pedidoId} consta como entregue. Obrigado por escolher a Gambito Store!
+
+Esperamos que o novo conjunto renda boas partidas. Se puder, conte como foi a sua experiência: a sua avaliação ajuda outros enxadristas a escolher.
+{/include}

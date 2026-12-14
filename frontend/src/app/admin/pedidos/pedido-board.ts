@@ -151,14 +151,17 @@ export class PedidoBoard implements OnInit {
         if (!ok) return;
         this.processando.set(true);
         this.service.simularPagamento(p.id, acao).subscribe({
-          next: () => {
+          next: (resposta) => {
             this.processando.set(false);
-            this.snackBar.open('Pedido atualizado.', 'Fechar', { duration: 3000, verticalPosition: 'top' });
+            // 202 do estorno real: reembolso em processamento no Mercado Pago (texto vem da API).
+            const detalhe = (resposta as { detail?: string } | null)?.detail;
+            this.snackBar.open(detalhe ?? 'Pedido atualizado.', 'Fechar', { duration: detalhe ? 8000 : 3000, verticalPosition: 'top' });
             this.carregar();
           },
           error: (e: HttpErrorResponse) => {
             this.processando.set(false);
-            this.snackBar.open(mensagemErro(e, 'Não foi possível atualizar o pagamento.'), 'Fechar', { duration: 4000, verticalPosition: 'top' });
+            // Recusa do gateway (ex.: estorno do Mercado Pago) chega como Problem Details legível.
+            this.snackBar.open(mensagemErro(e, 'Não foi possível atualizar o pagamento.'), 'Fechar', { duration: 8000, verticalPosition: 'top' });
           },
         });
       });

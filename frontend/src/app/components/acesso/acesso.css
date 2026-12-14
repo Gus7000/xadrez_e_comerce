@@ -83,7 +83,7 @@
   display: block;
   margin-bottom: 12px;
   color: var(--gb-brass);
-  font-size: 12px;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
 .aguardando p {
   color: var(--gb-ink-2);
   margin: 16px 0 32px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
   max-width: 440px;
 }
@@ -115,7 +115,7 @@
   padding: 0 18px;
   border: 1px solid var(--gb-brass);
   color: var(--gb-brass);
-  font-size: 14px;
+  font-size: .875rem;
   font-weight: 600;
   letter-spacing: .04em;
   text-decoration: none;
@@ -124,7 +124,7 @@
 
 .opcao-cliente {
   background: var(--gb-brass);
-  color: #3e2e00;
+  color: var(--gb-cor-sobre-acento, #3e2e00);
   border-color: var(--gb-brass);
 }
 
@@ -153,7 +153,7 @@
 }
 
 .opcao-cliente > mat-icon:first-child {
-  color: #3e2e00;
+  color: var(--gb-cor-sobre-acento, #3e2e00);
 }
 
 .seta {
@@ -162,7 +162,7 @@
 
 .rodape-painel {
   color: var(--gb-muted);
-  font-size: 12px;
+  font-size: .75rem;
   letter-spacing: .04em;
 }
 

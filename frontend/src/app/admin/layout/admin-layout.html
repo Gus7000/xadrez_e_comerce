@@ -19,7 +19,9 @@
         <mat-icon>vpn_key</mat-icon>
         <span>Sessão</span>
         @if (auth.sessao(); as s) {
-          <span class="ponto" [class.ok]="!s.expirado && auth.isAdmin()"></span>
+          <span class="ponto" [class.ok]="!s.expirado && auth.isAdmin()" aria-hidden="true"></span>
+          <!-- O ponto só muda de cor (WCAG 1.4.1): o estado também vai por texto (e no chip do topo). -->
+          <span class="gb-sr-only">{{ !s.expirado && auth.isAdmin() ? '(válida)' : '(expirada ou sem permissão de admin)' }}</span>
         }
       </button>
       <button type="button" class="item sair" (click)="sair()">
@@ -75,3 +77,6 @@
     </main>
   </mat-sidenav-content>
 </mat-sidenav-container>
+
+<!-- Fora do container: fixo no canto inferior esquerdo, depois da sidebar (admin-layout.css). -->
+<gb-acessibilidade [class.recolhido]="compacto() && menuAberto()" />

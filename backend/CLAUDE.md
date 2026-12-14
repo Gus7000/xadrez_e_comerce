@@ -3,20 +3,21 @@
 E-commerce de **jogos de xadrez** (UNITINS · Tópicos em Programação II). Dupla: Gustavo e João.
 
 ## Regras de trabalho
-- Branch de trabalho: **`tarefaCrudFront`**. Não fazer merge nem commit na `main`.
+- Branch de trabalho: **`feature/melhorias`**. Não fazer commit nem merge na `main`.
 - Não versionar secrets (client secret do Keycloak, API key do Stitch). Usar variáveis de ambiente.
 - Não alterar a versão do Java no `pom.xml` (alvo: Java 25).
 - Responder e comentar código em **pt-BR**.
 
 ## Stack
-- Backend: Java 25, Quarkus 3.39, Hibernate ORM + Panache, PostgreSQL 16, Flyway, Keycloak 26 (porta 8180, realm `xadrez-e-comerce`, client `backend-api`, roles `ADMIN` e `CLIENTE`).
+- Backend: Java 25, Quarkus 3.39, Hibernate ORM + Panache, PostgreSQL 16, Flyway, Keycloak 25.0.2 (dev em :8180; produção atrás do Nginx em `/auth`; realm `xadrez-e-comerce`, client `backend-api`, roles `ADMIN` e `CLIENTE`).
 - Frontend (`frontend/`): Angular 22 **standalone e zoneless**, Angular Material 3, Node 24.19.0.
+- Deploy de produção (Docker Compose com Nginx, Keycloak, Postgres, Garage e RabbitMQ): ver `docs/DEPLOY_VPS_LOCAL.md` e a pasta `deploy/`.
 
 ## Regra de negócio central
 - O cliente só compra **Conjunto** (`JogoXadrez`) completo: kit de peças + tabuleiro + relógio **opcional**.
 - Kit de peças, peça, tabuleiro e relógio são **componentes**: não são vendidos separadamente.
 - Estoque é informado manualmente pelo admin (`estoqueDisponivel`).
-- Pagamentos são **simulados** (sem gateway real).
+- Pagamentos: cartão e boleto **simulados**; o Pix usa o gateway configurado (`PIX_GATEWAY`: `simulado` por padrão, ou `mercadopago` real — ver `docs/DEPLOY_VPS_LOCAL.md`, seção 14).
 
 ## Arquitetura backend
 - `resource` → `service` (interface + `Impl`) → `repository` (`PanacheRepository`) → `model`.

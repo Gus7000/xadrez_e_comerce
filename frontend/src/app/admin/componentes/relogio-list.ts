@@ -68,7 +68,7 @@ import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
       }
     </div>
   `,
-  styles: `.modelo { font-size: 17px; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
+  styles: `.modelo { font-size: 1.0625rem; } .mini img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--gb-line); border-radius: 3px; background: var(--gb-surface-high); }`,
 })
 export class RelogioList extends ListaBase<Relogio> implements OnInit {
   private readonly service = inject(RelogioService);

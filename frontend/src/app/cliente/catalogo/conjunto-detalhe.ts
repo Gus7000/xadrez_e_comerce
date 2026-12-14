@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
+import { movimentoReduzido } from '../../core/acessibilidade/acessibilidade.service';
 import { ResumoAvaliacoes } from '../../models/avaliacao.model';
 import { GaleriaCliente, JogoCliente } from '../../models/cliente.model';
 import { AuthService } from '../../services/auth.service';
@@ -13,7 +14,9 @@ import { CatalogoService } from '../../services/catalogo.service';
 import { ListaDesejosService } from '../../services/lista-desejos.service';
 import { Logo } from '../../shared/logo/logo';
 import { Aviso, Botao, CardProduto, Esqueleto, Estado, Estrelas, JogoCard, Migalhas, Preco, Tag, TituloSecao, avisoEstoque, esgotado, rotuloRelogio } from '../../shared/ui';
+import { LeitorVozService } from '../../core/acessibilidade/leitor-voz.service';
 import { AvaliacoesProduto } from './avaliacoes/avaliacoes-produto';
+import { descricaoFalada } from './descricao-falada';
 import { agruparKit, relacionados, totalPorCor } from './ficha';
 import { capitalizar } from './filtros';
 import { Lightbox } from './lightbox';
@@ -45,6 +48,9 @@ export class ConjuntoDetalhe {
   protected readonly auth = inject(AuthService);
   private readonly carrinho = inject(CarrinhoService);
   private readonly listaDesejos = inject(ListaDesejosService);
+  protected readonly leitor = inject(LeitorVozService);
+  /** A leitura em andamento é o "Ouvir descrição" deste conjunto. */
+  readonly ouvindo = computed(() => this.leitor.origem() === `descricao-${this.jogo()?.id}`);
 
   readonly desejo = signal(false);
   readonly alterandoDesejo = signal(false);
@@ -137,8 +143,17 @@ export class ConjuntoDetalhe {
   irParaAvaliacoes(evento: Event): void {
     evento.preventDefault();
     const titulo = this.tituloAvaliacoes()?.nativeElement;
-    titulo?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    titulo?.scrollIntoView?.({ behavior: movimentoReduzido(titulo.ownerDocument) ? 'auto' : 'smooth', block: 'start' });
     titulo?.focus({ preventScroll: true });
+  }
+
+  /** "Ouvir descrição": lê nome, preço, peças, tabuleiro, relógio, estoque e nota; de novo, para. */
+  ouvirDescricao(jogo: JogoCliente, bloco: HTMLElement): void {
+    if (this.ouvindo()) {
+      this.leitor.parar();
+      return;
+    }
+    this.leitor.lerTexto(descricaoFalada(jogo), bloco, `descricao-${jogo.id}`);
   }
 
   selecionarAba(aba: Aba): void {

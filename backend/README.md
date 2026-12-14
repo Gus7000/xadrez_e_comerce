@@ -253,21 +253,21 @@ Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/a
 
 ### Migrations (Flyway)
 
-- Ficam em `src/main/resources/db/migration` (`V1.0.1` estados e cidades, `V1.0.2` outbox de e-mail,
-  `V1.0.3` avaliações). Só rodam no perfil de produção (`%prod.quarkus.flyway.migrate-at-start=true`,
-  `baseline-on-migrate` com `baseline-version=0`). No dev o Hibernate recria o esquema
-  (`drop-and-create`) e nos testes o Flyway fica desligado (H2).
-- Em produção o Hibernate **não** cria tabelas (`generation=none`): toda entidade nova precisa de uma
-  migration que bata exatamente com o mapeamento JPA.
-- **Dependência pendente (tarefa de deploy):** ainda não existe migration do esquema inicial. As
-  tabelas-base (`jogo_xadrez`, `usuario`, `estado` etc.) hoje só são criadas pelo Hibernate. A `V1.0.1`
-  insere em `estado`/`cidade` e a `V1.0.3` cria FKs para `jogo_xadrez` e `usuario`; num banco de produção
-  **limpo** elas falham até existir essa migration inicial (que deve vir antes delas).
-- **Dependência pendente (tarefa de deploy):** o `pom.xml` tem `quarkus-flyway`, mas não
-  `org.flywaydb:flyway-database-postgresql`, que o Flyway 10+ exige para PostgreSQL.
-- A `V1.0.3` foi conferida num banco descartável do PostgreSQL 16 local: tabelas-base criadas pelo
-  Hibernate, migrations aplicadas pelo Flyway com a configuração de produção, `hbm2ddl=validate` sem
-  erros e a estrutura (colunas, PK, unique, check, FKs e índice) idêntica à que o Hibernate gera.
+- Ficam em `src/main/resources/db/migration`: `V1.0.0` esquema inicial (tabelas-base, gerado do
+  mapeamento JPA), `V1.0.1` estados e cidades, `V1.0.2` outbox de e-mail, `V1.0.3` avaliações.
+  O catálogo de demonstração fica separado em `db/seed/V1.0.3.1__catalogo_demonstracao.sql` (mesmo
+  conteúdo do `import.sql`), e só insere com `APP_SEED_DEMO=true` no primeiro start de um banco novo.
+- Só rodam no perfil de produção (`%prod.quarkus.flyway.migrate-at-start=true`, locations
+  `db/migration,db/seed`), e o Hibernate em produção só **valida** o esquema (`generation=validate`).
+  No dev o Hibernate recria o esquema (`drop-and-create` + `import.sql`) e o
+  `%dev.quarkus.flyway.baseline-version=1.0.0` faz o Flyway pular a `V1.0.0`; nos testes o Flyway
+  fica desligado (H2).
+- Toda entidade nova precisa de uma migration que bata exatamente com o mapeamento JPA. Ao mudar o
+  `import.sql`, atualize também o seed.
+- O `pom.xml` tem `org.flywaydb:flyway-database-postgresql` (exigido pelo Flyway 10+) e
+  `quarkus-smallrye-health` (`/q/health/ready`, usado no deploy).
+- Conferido num PostgreSQL 18 limpo: as 5 migrations aplicam sem erro e o Hibernate em `validate`
+  aceita o esquema. Deploy: `docs/DEPLOY_VPS_LOCAL.md`.
 
 ### Padrao de erros da API
 

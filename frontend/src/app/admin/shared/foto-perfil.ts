@@ -7,9 +7,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { mensagemErro } from '../../core/http-erro';
 import { ImagemUrlPipe } from '../../core/imagem-url.pipe';
 import { MeService } from '../../services/me.service';
-
-const TIPOS_ACEITOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const LIMITE_BYTES = 20 * 1024 * 1024;
+import { problemaImagem } from '../../shared/recorte/recorte-imagem';
+import { RecorteImagemService } from '../../shared/recorte/recorte-imagem.service';
 
 @Component({
   selector: 'app-foto-perfil',
@@ -48,12 +47,13 @@ const LIMITE_BYTES = 20 * 1024 * 1024;
     .avatar { width: 72px; height: 72px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--gb-surface-high); color: var(--gb-muted); }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .acoes .gb-muted { flex-basis: 100%; font-size: 12px; }
+    .acoes .gb-muted { flex-basis: 100%; font-size: .75rem; }
   `,
 })
 export class FotoPerfil {
   protected readonly me = inject(MeService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly recorte = inject(RecorteImagemService);
   readonly salvando = signal(false);
 
   selecionar(event: Event): void {
@@ -61,14 +61,22 @@ export class FotoPerfil {
     const arquivo = input.files?.[0];
     input.value = '';
     if (!arquivo) return;
-    if (!TIPOS_ACEITOS.has(arquivo.type)) {
+    const problema = problemaImagem(arquivo);
+    if (problema === 'tipo') {
       this.aviso('Formato não aceito. Use JPG, PNG ou WebP.');
       return;
     }
-    if (arquivo.size > LIMITE_BYTES) {
+    if (problema === 'tamanho') {
       this.aviso('Arquivo original muito grande. Selecione uma imagem de até 20 MB.');
       return;
     }
+    // recorte 1:1 antes de enviar; Cancelar não envia nada
+    this.recorte.abrir(arquivo, 'perfil').subscribe((resultado) => {
+      if (resultado) this.enviar(resultado.arquivo);
+    });
+  }
+
+  private enviar(arquivo: File): void {
     this.salvando.set(true);
     this.me.enviarFoto(arquivo).subscribe({
       next: () => {

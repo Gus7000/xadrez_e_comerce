@@ -5,6 +5,7 @@ import { AuthService } from '../services/auth.service';
 import { MeService } from '../services/me.service';
 import { Cabecalho } from './layout/cabecalho';
 import { Rodape } from './layout/rodape';
+import { BotaoAcessibilidade } from '../shared/acessibilidade/botao-acessibilidade';
 
 /**
  * Casca da loja: aplica o padrão (.gb-loja, frontend/DESIGN.md), header, conteúdo e rodapé.
@@ -12,7 +13,7 @@ import { Rodape } from './layout/rodape';
  */
 @Component({
   selector: 'app-cliente-layout',
-  imports: [RouterOutlet, Cabecalho, Rodape],
+  imports: [RouterOutlet, Cabecalho, Rodape, BotaoAcessibilidade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'gb-loja' },
   // Painéis de mat-select abrem no overlay (fora deste elemento): levam o tema da loja junto.
@@ -25,6 +26,7 @@ import { Rodape } from './layout/rodape';
       <router-outlet />
     </main>
     <gb-rodape />
+    <gb-acessibilidade tema="loja" />
   `,
   styles: `
     :host { display: flex; flex-direction: column; min-height: 100%; }

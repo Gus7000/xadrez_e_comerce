@@ -4,7 +4,7 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { Component, LOCALE_ID, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TIMEOUT_AXE, violacoesAxe } from '../../../../testing/axe';
+import { TIMEOUT_AXE, violacoesAxe, violacoesAxeEmCadaContraste } from '../../../../testing/axe';
 import { Avaliacao, MinhaAvaliacao, ResumoAvaliacoes } from '../../../models/avaliacao.model';
 import { AuthService } from '../../../services/auth.service';
 import { AvaliacoesProduto } from './avaliacoes-produto';
@@ -203,7 +203,7 @@ describe('Avaliações do produto', () => {
     await iniciar({ cliente: true, minha: { podeAvaliar: true, avaliacao: null }, lista: [] });
     expect(root.querySelector('form')).not.toBeNull();
     expect(root.querySelector('mat-form-field[appearance="outline"] textarea[matInput]')).not.toBeNull();
-    expect(await violacoesAxe(root)).toEqual([]);
+    expect(await violacoesAxeEmCadaContraste(root)).toEqual([]);
 
     // sem nota: não envia e mostra o erro ligado ao grupo de estrelas
     botao('Publicar avaliação')!.click();

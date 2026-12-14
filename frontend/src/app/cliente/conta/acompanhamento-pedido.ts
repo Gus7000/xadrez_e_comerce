@@ -7,6 +7,8 @@ import { MePedidoService } from '../../services/me-pedido.service';
 
 /** Esperas entre consultas (s): dobram até somar uns 2 minutos (2+4+8+16+32+60 = 122 s). */
 export const ESPERAS_S = [2, 4, 8, 16, 32, 60];
+/** Depois das esperas, enquanto houver um Pix real ainda válido, consulta neste intervalo (s). */
+export const ESPERA_PIX_S = 15;
 
 /**
  * Pagamento ainda em andamento: só nesse caso vale consultar de novo. Recusado é final mesmo com o
@@ -36,6 +38,8 @@ export class AcompanhamentoPedido {
   readonly esgotou = signal(false);
 
   private id: number | null = null;
+  /** Até quando continuar consultando (vencimento do Pix real). */
+  private limite: number | null = null;
   private tentativa = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private requisicao: Subscription | null = null;
@@ -58,6 +62,16 @@ export class AcompanhamentoPedido {
     this.tentativa = 0;
     this.esgotou.set(false);
     this.consultar();
+  }
+
+  /** Pix real: depois das esperas iniciais, segue consultando até o vencimento do Pix. */
+  acompanharAte(expiraEm: string | null | undefined): void {
+    const limite = expiraEm ? Date.parse(expiraEm) : NaN;
+    this.limite = Number.isNaN(limite) ? null : limite;
+    if (this.esgotou() && this.limite !== null && Date.now() < this.limite) {
+      this.esgotou.set(false);
+      this.agendar();
+    }
   }
 
   /** Botão "Atualizar": consulta agora e recomeça as esperas. */
@@ -93,12 +107,13 @@ export class AcompanhamentoPedido {
   private agendar(): void {
     this.pararTimer();
     if (!this.emAndamento()) return;
-    if (this.tentativa >= ESPERAS_S.length) {
+    const prolongar = this.limite !== null && Date.now() < this.limite;
+    if (this.tentativa >= ESPERAS_S.length && !prolongar) {
       this.esgotou.set(true);
       return;
     }
     if (this.documento.hidden) return; // retoma no visibilitychange
-    const espera = ESPERAS_S[this.tentativa++] * 1000;
+    const espera = (this.tentativa < ESPERAS_S.length ? ESPERAS_S[this.tentativa++] : ESPERA_PIX_S) * 1000;
     this.acompanhando.set(true);
     this.timer = setTimeout(() => {
       this.timer = null;

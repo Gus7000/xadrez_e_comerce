@@ -120,7 +120,11 @@
             @if (pg.banco) { <div><dt>Banco</dt><dd>{{ pg.banco }}@if (pg.ultimosDigitos) { · final {{ pg.ultimosDigitos }} }</dd></div> }
             @if (pg.dataVencimento) { <div><dt>Vencimento</dt><dd>{{ pg.dataVencimento | date: 'dd/MM/yyyy' }}</dd></div> }
           </dl>
-          @if (pg.chavePix && emAndamento()) {
+          @if (pixReal() && emAndamento()) {
+            <app-pix-cobranca [pagamento]="pg" [total]="p.valorTotal" [gerando]="gerandoPix()" (gerarNovo)="gerarNovoPix()" />
+            @if (erroGerarPix(); as e) { <gb-aviso tipo="erro">{{ e }}</gb-aviso> }
+          }
+          @if (pg.chavePix && !pixReal() && emAndamento()) {
             <div class="copiar">
               <span class="gb-rotulo">Chave Pix</span>
               <code>{{ pg.chavePix }}</code>
@@ -138,7 +142,7 @@
               </button>
             </div>
           }
-          <p class="gb-pequeno simulado">Pagamento simulado: nenhuma cobrança real é feita.</p>
+          @if (!pixReal()) { <p class="gb-pequeno simulado">Pagamento simulado: nenhuma cobrança real é feita.</p> }
         </section>
       }
 

@@ -37,7 +37,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       font: 600 var(--gb-fs-rotulo) / 1.2 var(--gb-fonte-sans); letter-spacing: var(--gb-ls-rotulo); text-transform: uppercase;
     }
     :host(.gb-titulo-centro) .sobre { justify-content: center; }
-    .numero { font-family: var(--gb-fonte-serifa); font-size: 14px; letter-spacing: .12em; font-weight: 500; }
+    .numero { font-family: var(--gb-fonte-serifa); font-size: .875rem; letter-spacing: .12em; font-weight: 500; }
     .titulo { margin: 0; font: 400 var(--_fs) / var(--_lh) var(--gb-fonte-serifa); letter-spacing: -.005em; color: var(--gb-cor-texto); text-wrap: balance; }
     .titulo ::ng-deep em { font-style: italic; color: var(--gb-cor-acento); }
   `,

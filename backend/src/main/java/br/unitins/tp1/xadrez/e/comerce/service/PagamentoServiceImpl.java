@@ -1,6 +1,8 @@
 package br.unitins.tp1.xadrez.e.comerce.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.Random;
@@ -24,7 +26,14 @@ import br.unitins.tp1.xadrez.e.comerce.mensageria.EventoPedidoEmailTipo;
 import br.unitins.tp1.xadrez.e.comerce.repository.CupomDescontoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PagamentoRepository;
 import br.unitins.tp1.xadrez.e.comerce.repository.PedidoRepository;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix.ConsultaPix;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPix.ResultadoEstorno;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewayPixException;
+import br.unitins.tp1.xadrez.e.comerce.pix.GatewaysPix;
+import br.unitins.tp1.xadrez.e.comerce.pix.StatusPixGateway;
 import io.quarkus.panache.common.Sort;
+import org.jboss.logging.Logger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -54,6 +63,11 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Inject
     PedidoEmailOutboxService pedidoEmailOutboxService;
+
+    @Inject
+    GatewaysPix gateways;
+
+    private static final Logger LOG = Logger.getLogger(PagamentoServiceImpl.class);
 
     @Override
     public List<Pagamento> findAll() {
@@ -227,7 +241,7 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Override
     @Transactional
     public Pagamento processarPagamento(Long pedidoId, PagamentoDTO dto) {
-        // Busca o pedido
+        // Busca o pedido (com lock: evita duas cobranças simultâneas para o mesmo pedido)
         Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
@@ -243,12 +257,17 @@ public class PagamentoServiceImpl implements PagamentoService {
                     Response.Status.BAD_REQUEST);
         }
 
-        // Uma tentativa recusada pode ser substituída; nos demais estados, evita duplicidade.
+        // Uma tentativa recusada (ou um Pix vencido) pode ser substituída; nos demais estados,
+        // evita duplicidade.
         Pagamento existente = repository.findByPedidoId(pedidoId);
         if (existente != null) {
-            if (existente.getStatus() != PagamentoStatus.RECUSADO) {
+            if (!podeSerSubstituido(existente)) {
                 throw new WebApplicationException("Já existe pagamento para este pedido",
                         Response.Status.CONFLICT);
+            }
+            if (existente.getStatus() == PagamentoStatus.AUTORIZADO) {
+                // O Pix "vencido" foi pago no último instante: o pedido já está pago.
+                return existente;
             }
             repository.delete(existente);
             repository.flush();
@@ -260,6 +279,8 @@ public class PagamentoServiceImpl implements PagamentoService {
         // Define valores comuns
         pagamento.setPedido(pedido);
         pagamento.setValor(pedido.getValorTotal());
+        pagamento.setValorCobrado(pedido.getValorTotal());
+        pagamento.setGateway(GatewayPix.SIMULADO);
         pagamento.setStatus(PagamentoStatus.PENDENTE);
         pagamento.setIdentificadorTransacao(UUID.randomUUID().toString());
 
@@ -271,22 +292,42 @@ public class PagamentoServiceImpl implements PagamentoService {
         return pagamento;
     }
 
+    /**
+     * RECUSADO sempre; Pix PENDENTE só depois de vencido. Antes de descartar um Pix vencido do
+     * Mercado Pago, consulta o gateway: se ele foi pago no último instante, confirma o pedido.
+     */
+    private boolean podeSerSubstituido(Pagamento existente) {
+        if (existente.getStatus() == PagamentoStatus.RECUSADO) {
+            return true;
+        }
+        if (!(existente instanceof PagamentoPix pix) || !pix.isPixExpirado(OffsetDateTime.now())) {
+            return false;
+        }
+        if (GatewayPix.MERCADOPAGO.equals(pix.getGateway())) {
+            ConsultaPix consulta;
+            try {
+                consulta = gateways.doPagamento(pix.getGateway()).consultar(pix.getIdentificadorTransacao());
+            } catch (GatewayPixException e) {
+                throw paraHttp(e);
+            }
+            aplicarSituacaoGateway(pix.getId(), consulta);
+            return pix.getStatus() != PagamentoStatus.PENDENTE || consulta.status() == StatusPixGateway.PENDENTE;
+        }
+        return true;
+    }
+
     @Override
     @Transactional
     public void simularConfirmacao(Long pedidoId) {
-        Pagamento pagamento = repository.findByPedidoId(pedidoId);
-        if (pagamento == null) {
-            throw new NotFoundException("Pagamento não encontrado para este pedido");
-        }
-
         Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
         }
-        pagamento = repository.findByPedidoId(pedidoId);
+        Pagamento pagamento = repository.findByPedidoId(pedidoId);
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
+        exigirSimulado(pagamento);
         if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
             throw new WebApplicationException("Somente pagamentos pendentes podem ser confirmados",
                     Response.Status.BAD_REQUEST);
@@ -299,20 +340,23 @@ public class PagamentoServiceImpl implements PagamentoService {
             throw new WebApplicationException("O prazo para pagamento deste pedido expirou.",
                     Response.Status.BAD_REQUEST);
         }
-        
-        // Atualiza pagamento
+        confirmarPagamento(pedido, pagamento);
+    }
+
+    /**
+     * Confirmação comum (simulada ou vinda do gateway): pagamento AUTORIZADO, pedido PAGO,
+     * e-mail PAGAMENTO_APROVADO pelo outbox e uso do cupom. O chamador já validou os estados.
+     */
+    private void confirmarPagamento(Pedido pedido, Pagamento pagamento) {
         pagamento.setStatus(PagamentoStatus.AUTORIZADO);
         pagamento.setDataConfirmacao(LocalDateTime.now());
 
-        // Atualiza pedido
         pedido.setStatus(PedidoStatus.PAGO);
         pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_APROVADO, pedido);
 
         // Atualiza uso do cupom se o pedido tiver um cupom associado
         if (pedido.getCupom() != null) {
             CupomDesconto cupom = pedido.getCupom();
-            
-            // Incrementa o contador de usos realizados
             Integer usosAtual = cupom.getUsosRealizados() != null ? cupom.getUsosRealizados() : 0;
             cupom.setUsosRealizados(usosAtual + 1);
             cupomRepository.persist(cupom);
@@ -322,19 +366,15 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Override
     @Transactional
     public void simularRecusa(Long pedidoId) {
-        Pagamento pagamento = repository.findByPedidoId(pedidoId);
-        if (pagamento == null) {
-            throw new NotFoundException("Pagamento não encontrado para este pedido");
-        }
-
         Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
         if (pedido == null) {
             throw new NotFoundException("Pedido não encontrado");
         }
-        pagamento = repository.findByPedidoId(pedidoId);
+        Pagamento pagamento = repository.findByPedidoId(pedidoId);
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
+        exigirSimulado(pagamento);
         if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
             throw new WebApplicationException("Somente pagamentos pendentes podem ser recusados",
                     Response.Status.BAD_REQUEST);
@@ -344,7 +384,6 @@ public class PagamentoServiceImpl implements PagamentoService {
                     Response.Status.BAD_REQUEST);
         }
 
-        // Apenas altera o status do pagamento
         // Pedido continua AGUARDANDO_PAGAMENTO para permitir nova tentativa.
         pagamento.setStatus(PagamentoStatus.RECUSADO);
         pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_RECUSADO, pedido);
@@ -352,30 +391,143 @@ public class PagamentoServiceImpl implements PagamentoService {
 
     @Override
     @Transactional
-    public void simularEstorno(Long pedidoId) {
+    public ResultadoEstorno simularEstorno(Long pedidoId) {
+        // Lock no pedido durante o reembolso: dois cliques não disparam dois reembolsos.
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
+        if (pedido == null) {
+            throw new NotFoundException("Pedido não encontrado");
+        }
         Pagamento pagamento = repository.findByPedidoId(pedidoId);
         if (pagamento == null) {
             throw new NotFoundException("Pagamento não encontrado para este pedido");
         }
 
-        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
-        if (pedido == null) {
-            throw new NotFoundException("Pedido não encontrado");
-        }
-        pagamento = repository.findByPedidoId(pedidoId);
-        if (pagamento == null) {
-            throw new NotFoundException("Pagamento não encontrado para este pedido");
+        if (GatewayPix.MERCADOPAGO.equals(pagamento.getGateway())
+                && pagamento.getStatus() != PagamentoStatus.ESTORNADO) {
+            if (pagamento.getStatus() != PagamentoStatus.AUTORIZADO) {
+                throw new WebApplicationException("Somente pagamentos aprovados podem ser estornados.",
+                        Response.Status.BAD_REQUEST);
+            }
+            GatewayPix gateway = gateways.doPagamento(pagamento.getGateway());
+            try {
+                ResultadoEstorno resultado = gateway
+                        .estornar(pagamento.getIdentificadorTransacao(), UUID.randomUUID().toString())
+                        .resultado();
+                if (resultado == ResultadoEstorno.EM_PROCESSAMENTO) {
+                    return resultado;
+                }
+            } catch (GatewayPixException e) {
+                // Recusa pode ser "já reembolsado": confere a situação real antes de devolver erro.
+                if (e.isRecusado() && jaEstornadoNoGateway(gateway, pagamento)) {
+                    aplicarEstornoLocal(pedido, pagamento);
+                    return ResultadoEstorno.APROVADO;
+                }
+                throw paraHttp(e);
+            }
         }
 
+        aplicarEstornoLocal(pedido, pagamento);
+        return ResultadoEstorno.APROVADO;
+    }
+
+    private boolean jaEstornadoNoGateway(GatewayPix gateway, Pagamento pagamento) {
+        try {
+            return gateway.consultar(pagamento.getIdentificadorTransacao()).status() == StatusPixGateway.ESTORNADO;
+        } catch (GatewayPixException e) {
+            return false;
+        }
+    }
+
+    private void aplicarEstornoLocal(Pedido pedido, Pagamento pagamento) {
         // Devolve o estoque antes de mudar o status (só se o pedido ainda não foi enviado
         // e não estava cancelado/estornado: estorno repetido não devolve duas vezes).
         estoqueService.devolver(pedido);
-
-        // Altera status do pagamento para estornado
         pagamento.setStatus(PagamentoStatus.ESTORNADO);
-
-        // Altera status do pedido para estornado
         pedido.setStatus(PedidoStatus.ESTORNADO);
+    }
+
+    @Override
+    @Transactional
+    public boolean aplicarSituacaoGateway(Long pagamentoId, ConsultaPix consulta) {
+        // Trava o pedido ANTES de ler o pagamento (mesma ordem dos demais fluxos): assim o
+        // status lido é o mais recente e webhook + reconciliação simultâneos não duplicam nada.
+        Long pedidoId = repository.findPedidoIdDoPagamento(pagamentoId);
+        if (pedidoId == null || consulta == null || consulta.status() == null) {
+            return false;
+        }
+        Pedido pedido = pedidoRepository.findByIdForUpdate(pedidoId);
+        Pagamento pagamento = repository.findById(pagamentoId);
+        if (pedido == null || pagamento == null) {
+            return false;
+        }
+
+        switch (consulta.status()) {
+            case APROVADO -> {
+                if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+                    return false;
+                }
+                if (!confereComCobranca(pagamento, pedido, consulta)) {
+                    LOG.warnf("Pix aprovado %s não confere com o pagamento %d (valor/referência); ignorado",
+                            consulta.idExterno(), pagamento.getId());
+                    return false;
+                }
+                if (pedido.getStatus() != PedidoStatus.AGUARDANDO_PAGAMENTO) {
+                    LOG.warnf("Pix aprovado para o pedido %d em %s: exige estorno manual pelo admin",
+                            pedido.getId(), pedido.getStatus());
+                    pagamento.setStatus(PagamentoStatus.AUTORIZADO);
+                    pagamento.setDataConfirmacao(LocalDateTime.now());
+                    return true;
+                }
+                confirmarPagamento(pedido, pagamento);
+                return true;
+            }
+            case RECUSADO, CANCELADO -> {
+                if (pagamento.getStatus() != PagamentoStatus.PENDENTE) {
+                    return false;
+                }
+                // Mesmo estado do "recusado" simulado: o cliente pode "Tentar outro pagamento".
+                pagamento.setStatus(PagamentoStatus.RECUSADO);
+                if (consulta.status() == StatusPixGateway.RECUSADO
+                        && pedido.getStatus() == PedidoStatus.AGUARDANDO_PAGAMENTO) {
+                    pedidoEmailOutboxService.registrar(EventoPedidoEmailTipo.PAGAMENTO_RECUSADO, pedido);
+                }
+                return true;
+            }
+            case ESTORNADO -> {
+                if (pagamento.getStatus() != PagamentoStatus.AUTORIZADO) {
+                    return false;
+                }
+                aplicarEstornoLocal(pedido, pagamento);
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    /** O gateway devolveu o mesmo pedido e o valor que cobramos? */
+    private static boolean confereComCobranca(Pagamento pagamento, Pedido pedido, ConsultaPix consulta) {
+        boolean referenciaOk = consulta.referenciaExterna() == null
+                || consulta.referenciaExterna().equals(String.valueOf(pedido.getId()));
+        BigDecimal cobrado = pagamento.getValorCobrado() != null ? pagamento.getValorCobrado() : pagamento.getValor();
+        boolean valorOk = consulta.valor() == null || cobrado == null || consulta.valor().compareTo(cobrado) == 0;
+        return referenciaOk && valorOk;
+    }
+
+    /** Pagamentos do Mercado Pago só mudam pelo gateway, nunca pelos botões de simulação. */
+    private static void exigirSimulado(Pagamento pagamento) {
+        if (GatewayPix.MERCADOPAGO.equals(pagamento.getGateway())) {
+            throw new WebApplicationException(
+                    "Pagamento Pix real (Mercado Pago): a confirmação ou recusa vem do próprio gateway.",
+                    Response.Status.CONFLICT);
+        }
+    }
+
+    /** Erro do gateway → Problem Details legível (422 recusa de negócio, 502 indisponível). */
+    private static WebApplicationException paraHttp(GatewayPixException e) {
+        int status = e.isRecusado() ? 422 : (e.getStatusHttp() == 503 ? 503 : 502);
+        return new WebApplicationException(e.getMessage(), status);
     }
 
     /**
@@ -400,9 +552,7 @@ public class PagamentoServiceImpl implements PagamentoService {
      */
     private void preencherDadosPorTipo(Pagamento pagamento, PagamentoDTO dto) {
         if (pagamento instanceof PagamentoPix pix && dto instanceof PagamentoPixDTO) {
-            // PIX: gera chavePix fictícia e QR code
-            pix.setChavePix(gerarChavePixFicticia());
-            // dataVencimento é 30 minutos no futuro (será tratado posteriormente se necessário)
+            gerarCobrancaPix(pix);
         } else if (pagamento instanceof PagamentoBoleto boleto && dto instanceof PagamentoBoletoDTO) {
             // BOLETO: gera linha digitável e código de barras
             boleto.setLinhaDigitavel(gerarLinhaDigitavel());
@@ -428,10 +578,29 @@ public class PagamentoServiceImpl implements PagamentoService {
     }
 
     /**
-     * Gera uma chave PIX fictícia (UUID).
+     * PIX: gateway configurado (simulado = chave fictícia; Mercado Pago = cobrança real com
+     * copia-e-cola, QR e expiração). O valor é sempre calculado aqui no servidor.
      */
-    private String gerarChavePixFicticia() {
-        return UUID.randomUUID().toString();
+    private void gerarCobrancaPix(PagamentoPix pix) {
+        GatewayPix gateway = gateways.atual();
+        if (GatewayPix.SIMULADO.equals(gateway.nome())) {
+            pix.setChavePix(gateway.criarCobranca(pix.getPedido(), pix.getValor(), null).idExterno());
+            return;
+        }
+        BigDecimal valor = gateways.valorACobrar(pix.getPedido().getValorTotal());
+        GatewayPix.CobrancaPix cobranca;
+        try {
+            // Idempotência por tentativa: cada nova tentativa gera um Pix novo.
+            cobranca = gateway.criarCobranca(pix.getPedido(), valor, UUID.randomUUID().toString());
+        } catch (GatewayPixException e) {
+            throw paraHttp(e);
+        }
+        pix.setGateway(gateway.nome());
+        pix.setValorCobrado(valor);
+        pix.setIdentificadorTransacao(cobranca.idExterno());
+        pix.setPixCopiaCola(cobranca.copiaECola());
+        pix.setPixQrBase64(cobranca.qrBase64());
+        pix.setPixExpiraEm(cobranca.expiraEm());
     }
 
     /**

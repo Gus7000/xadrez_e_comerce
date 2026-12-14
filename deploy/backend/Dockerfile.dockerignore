@@ -1,0 +1,4 @@
+# Contexto = backend/: só o necessário para o build Maven.
+*
+!pom.xml
+!src/main/**

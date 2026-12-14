@@ -104,6 +104,11 @@ import { SECOES } from './secoes';
     .legal-links { display: flex; flex-wrap: wrap; gap: var(--gb-esp-5); }
     @media (max-width: 1023px) { .colunas { grid-template-columns: repeat(2, 1fr); } .marca { grid-column: 1 / -1; } }
     @media (max-width: 767px) { .selos { grid-template-columns: 1fr; } }
+    /* Texto ampliado (painel de acessibilidade): palavra longa (e-mail) quebra; no celular, uma coluna. */
+    :host-context(html[data-texto]) .rodape { overflow-wrap: anywhere; }
+    :host-context(html[data-texto]) .colunas { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 1023px) { :host-context(html[data-texto]) .colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 767px) { :host-context(html[data-texto]) .colunas { grid-template-columns: minmax(0, 1fr); } }
   `,
 })
 export class Rodape {

@@ -1,22 +1,22 @@
-.nome { font-size: 18px; }
+.nome { font-size: 1.125rem; }
 .nome-cell { display: flex; align-items: center; gap: 10px; }
 .nome-cell img { width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid var(--gb-line); background: var(--gb-surface-high); }
-.composicao { color: var(--gb-ink-2); font-size: 13px; max-width: 320px; }
+.composicao { color: var(--gb-ink-2); font-size: .8125rem; max-width: 320px; }
 .linha { cursor: pointer; }
 .linha.selecionada td { background: var(--gb-surface-high); }
 .detalhe { position: sticky; top: 96px; overflow: hidden; }
 .capa { height: 150px; background: radial-gradient(circle at 30% 30%, #4a3622, var(--gb-walnut)); display: grid; place-items: center; position: relative; }
 .peca { font-size: 84px; line-height: 1; color: #c9a74d; }
-.capa .gb-chip { position: absolute; top: 12px; right: 12px; background: #fff; }
-.titulo { font-size: 26px; font-weight: 500; margin: 0 0 6px; }
-.descricao { margin: 0 0 16px; font-size: 14px; }
+.capa .gb-chip { position: absolute; top: 12px; right: 12px; background: var(--gb-surface); }
+.titulo { font-size: 1.625rem; font-weight: 500; margin: 0 0 6px; }
+.descricao { margin: 0 0 16px; font-size: .875rem; }
 .largo { width: 100%; }
 .metricas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
 .metricas > div { border: 1px solid var(--gb-line); border-radius: 4px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-.metricas strong { font-size: 18px; font-weight: 500; }
+.metricas strong { font-size: 1.125rem; font-weight: 500; }
 h3.gb-caps { margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--gb-line); }
 .composicao-lista { list-style: none; margin: 0; padding: 0; }
-.composicao-lista li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gb-surface-high); font-size: 14px; }
+.composicao-lista li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gb-surface-high); font-size: .875rem; }
 .composicao-lista li > div { flex: 1; display: flex; flex-direction: column; }
-.composicao-lista li span { color: var(--gb-muted); font-size: 12px; }
+.composicao-lista li span { color: var(--gb-muted); font-size: .75rem; }
 .composicao-lista mat-icon { color: var(--gb-brass); }

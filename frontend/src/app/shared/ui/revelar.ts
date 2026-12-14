@@ -1,4 +1,5 @@
 import { DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, inject, input, numberAttribute } from '@angular/core';
+import { movimentoReduzido } from '../../core/acessibilidade/acessibilidade.service';
 
 /**
  * Revelar ao rolar (DESIGN.md, seção 9.2), uma vez por elemento.
@@ -6,7 +7,7 @@ import { DOCUMENT, DestroyRef, Directive, ElementRef, afterNextRender, inject, i
  *   <figure gbRevelar="mascara">…</figure>  foto: máscara de baixo para cima
  *   [atraso]="$index * 80"                  cascata (ms)
  *
- * Com prefers-reduced-motion, sem IntersectionObserver ou no servidor, o elemento já nasce visível.
+ * Com movimento reduzido (sistema ou "Pausar animações"), sem IntersectionObserver ou no servidor, o elemento já nasce visível.
  * Os estilos ficam em loja.scss (.gb-revelar*), para valer em qualquer componente.
  */
 @Directive({
@@ -19,11 +20,12 @@ export class Revelar {
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const janela = inject(DOCUMENT).defaultView;
+    const documento = inject(DOCUMENT);
+    const janela = documento.defaultView;
     const destroy = inject(DestroyRef);
 
     afterNextRender(() => {
-      const reduzir = janela?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+      const reduzir = movimentoReduzido(documento, true);
       if (reduzir || !janela || !('IntersectionObserver' in janela)) return;
       el.classList.add('gb-revelar', this.gbRevelar() === 'mascara' ? 'gb-revelar-mascara' : 'gb-revelar-texto');
       const observador = new IntersectionObserver(

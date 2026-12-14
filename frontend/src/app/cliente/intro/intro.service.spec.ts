@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CHAVE_INTRO_VISTA, IntroService } from './intro.service';
+import { AcessibilidadeService } from '../../core/acessibilidade/acessibilidade.service';
 
 describe('IntroService', () => {
   let service: IntroService;
@@ -58,6 +59,13 @@ describe('IntroService', () => {
     reduzMovimento(true);
     expect(service.reduzMovimento()).toBe(true);
     expect(service.modoInicial()).toBe('estatica');
+  });
+
+  it('"Pausar animações" do painel de acessibilidade: logo estática, mesmo sem reduced motion no sistema', () => {
+    TestBed.inject(AcessibilidadeService).definir('pausarAnimacoes', true);
+    expect(service.reduzMovimento()).toBe(true);
+    expect(service.modoInicial()).toBe('estatica');
+    TestBed.inject(AcessibilidadeService).restaurar();
   });
 
   it('reduced motion com a intro já vista: não mostra nada', () => {

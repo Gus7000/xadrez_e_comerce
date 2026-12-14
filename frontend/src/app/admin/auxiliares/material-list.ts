@@ -72,7 +72,7 @@ import { ListaBase } from '../shared/lista-base';
   `,
   styles: `
     .cab { padding: 20px 24px; border-bottom: 1px solid var(--gb-line); }
-    .cab h2 { margin: 0; font-size: 22px; font-weight: 500; }
+    .cab h2 { margin: 0; font-size: 1.375rem; font-weight: 500; }
     .largo { width: 100%; }
     .editando td { background: var(--gb-surface-high); }
   `,

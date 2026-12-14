@@ -40,7 +40,7 @@ export type TamanhoBotao = 'm' | 'p';
     :host {
       --_altura: 48px;
       --_pad: 0 24px;
-      --_fs: 13px;
+      --_fs: .8125rem;
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -64,7 +64,7 @@ export type TamanhoBotao = 'm' | 'p';
       transition: background-color var(--gb-dur-2) var(--gb-curva-suave), color var(--gb-dur-2) var(--gb-curva-suave),
         border-color var(--gb-dur-2) var(--gb-curva-suave), transform var(--gb-dur-1) ease;
     }
-    :host(.gb-botao-p) { --_altura: 36px; --_pad: 0 16px; --_fs: 12px; }
+    :host(.gb-botao-p) { --_altura: 36px; --_pad: 0 16px; --_fs: .75rem; }
     :host(.gb-botao-icone) { width: var(--_altura); padding: 0; }
     .gb-botao-conteudo { display: inline-flex; align-items: center; gap: inherit; }
     :host ::ng-deep .mat-icon { width: 20px; height: 20px; font-size: 20px; transition: transform var(--gb-dur-2) var(--gb-curva-suave); }

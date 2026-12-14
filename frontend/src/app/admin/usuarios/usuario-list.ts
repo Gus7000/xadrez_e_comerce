@@ -86,8 +86,8 @@ type UsuarioLinha = Usuario & { id: number };
   styles: `
     .pessoa { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
     .pessoa div { display: flex; flex-direction: column; }
-    .pessoa span.gb-muted { font-size: 12px; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #ece5e1; color: var(--gb-ink-2); font-weight: 700; font-size: 13px; }
+    .pessoa span.gb-muted { font-size: .75rem; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--gb-neutral-soft); color: var(--gb-ink-2); font-weight: 700; font-size: .8125rem; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     code { background: var(--gb-surface-high); padding: 1px 6px; border-radius: 2px; }
     .perigo, .perigo mat-icon { color: var(--gb-danger); }

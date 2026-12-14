@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { API_URL } from '../core/api';
 import { Observable } from 'rxjs';
 import { Material } from '../models/material.model';
 
@@ -8,7 +9,7 @@ import { Material } from '../models/material.model';
 })
 export class MaterialService {
 
-  private readonly apiUrl = 'http://localhost:8080/cliente/material';
+  private readonly apiUrl = `${API_URL}/cliente/material`;
 
   constructor(private http: HttpClient) {}
 

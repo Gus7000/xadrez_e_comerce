@@ -1,0 +1,11 @@
+{#include emails/base.txt}
+NÃO CONSEGUIMOS CONFIRMAR O PAGAMENTO
+
+{pedido.saudacao}
+
+O pagamento do pedido #{pedido.pedidoId}, no valor de {pedido.total}{#if pedido.metodoPagamento} ({pedido.metodoPagamento}){/if}, não foi aprovado desta vez.
+
+Isso acontece por motivos diversos, como uma instabilidade momentânea, um limite temporário ou um dado que precisa ser conferido. Nenhum valor foi confirmado para este pagamento.
+
+Seu pedido continua aguardando pagamento: você pode tentar de novo, com a mesma forma ou com outra, dentro do prazo do pedido.
+{/include}

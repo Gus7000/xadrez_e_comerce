@@ -1,0 +1,36 @@
+{#include emails/base.txt}
+RECEBEMOS SEU PEDIDO #{pedido.pedidoId}
+
+{pedido.saudacao}
+
+Obrigado por comprar na Gambito Store. Seu pedido foi registrado e está aguardando o pagamento. Assim que ele for confirmado, avisaremos por e-mail.
+{#if pedido.itens}
+
+Resumo do pedido
+{#for item in pedido.itens}
+- {item.quantidade} x {item.nome}{#if item.totalLinha}: {item.totalLinha}{/if}
+{/for}
+{/if}
+
+{#if pedido.subtotal}
+Subtotal: {pedido.subtotal}
+{/if}
+{#if pedido.desconto}
+Desconto: − {pedido.desconto}
+{/if}
+{#if pedido.frete}
+Frete: {pedido.frete}
+{/if}
+{#if pedido.taxas}
+Taxas: {pedido.taxas}
+{/if}
+Total: {pedido.total}
+{#if pedido.metodoPagamento}
+Forma de pagamento: {pedido.metodoPagamento}
+{/if}
+{#if pedido.codigoPix}
+
+Pague com Pix (copie e cole no aplicativo do seu banco):
+{pedido.codigoPix}
+{/if}
+{/include}

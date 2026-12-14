@@ -1,5 +1,7 @@
 package br.unitins.tp1.xadrez.e.comerce.mapper;
 
+import java.time.OffsetDateTime;
+
 import br.unitins.tp1.xadrez.e.comerce.DTO.PagamentoResponseDTO;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoBoleto;
 import br.unitins.tp1.xadrez.e.comerce.model.PagamentoCartaoCredito;
@@ -30,10 +32,17 @@ public class PagamentoMapper {
                 pagamento instanceof PagamentoCartaoDebito debito ? debito.getBanco() : null,
                 pagamento instanceof PagamentoBoleto boleto ? boleto.getLinhaDigitavel() : null,
                 pagamento instanceof PagamentoBoleto boleto ? boleto.getDataVencimento() : null,
-                pagamento.getDataCadastro());
+                pagamento.getDataCadastro(),
+                pagamento.getGateway() != null ? pagamento.getGateway() : "SIMULADO",
+                pagamento.getValorCobrado() != null ? pagamento.getValorCobrado() : pagamento.getValor(),
+                pagamento instanceof PagamentoPix pix ? pix.getPixCopiaCola() : null,
+                pagamento instanceof PagamentoPix pix ? pix.getPixQrBase64() : null,
+                pagamento instanceof PagamentoPix pix ? pix.getPixExpiraEm() : null,
+                pagamento instanceof PagamentoPix pix && pix.isPixExpirado(OffsetDateTime.now()));
     }
 
-    private static String resolveTipo(Pagamento pagamento) {
+    /** Tipo do pagamento no mesmo formato do PagamentoDTO (PIX, BOLETO, CARTAO_CREDITO, CARTAO_DEBITO). */
+    public static String resolveTipo(Pagamento pagamento) {
         if (pagamento instanceof PagamentoPix) {
             return "PIX";
         }

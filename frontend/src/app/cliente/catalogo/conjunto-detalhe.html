@@ -43,7 +43,7 @@
         }
       </div>
 
-      <article class="info">
+      <article class="info" #info>
         <p class="gb-rotulo">{{ jogo.tabuleiro.material.nome }} · {{ relogio() }}</p>
         <h1>{{ jogo.nome }}</h1>
         <div class="preco-linha">
@@ -57,6 +57,14 @@
           </a>
         }
         <p class="descricao">{{ jogo.descricao }}</p>
+        @if (leitor.suportado()) {
+          <!-- Leitor de voz do painel de acessibilidade: frase organizada com os dados desta página. -->
+          <div>
+            <button gbBotao variante="texto" tamanho="p" type="button" (click)="ouvirDescricao(jogo, info)">
+              <mat-icon>{{ ouvindo() ? 'stop' : 'volume_up' }}</mat-icon> {{ ouvindo() ? 'Parar a descrição' : 'Ouvir descrição' }}
+            </button>
+          </div>
+        }
 
         <div class="acoes">
           <button gbBotao type="button" [disabled]="esgotado() || noLimite()" (click)="adicionar(jogo)">
@@ -89,26 +97,29 @@
         <section class="secao-ficha" aria-labelledby="titulo-pecas">
           <h2 id="titulo-pecas">Peças · {{ jogo.kitPeca.fabricante.nome }}</h2>
           @if (kit().length) {
-            <table class="kit">
-              <caption class="gb-sr-only">Peças do kit por tipo e cor</caption>
-              <thead><tr><th scope="col">Peça</th><th scope="col">Cores</th><th scope="col" class="num">Qtd.</th><th scope="col" class="medida">Medidas</th></tr></thead>
-              <tbody>
-                @for (g of kit(); track g.tipo) {
-                  <tr>
-                    <th scope="row">{{ g.tipo }}</th>
-                    <td>@for (c of g.cores; track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
-                    <td class="num">{{ g.total }}</td>
-                    <td class="medida">
-                      @if (g.alturaCm) { {{ g.alturaCm }} cm de altura }@if (g.alturaCm && g.diametroCm) { · }@if (g.diametroCm) { Ø {{ g.diametroCm }} cm }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-              <tfoot>
-                <tr><th scope="row">Total</th><td>@for (c of porCor(); track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
-                  <td class="num">{{ totalPecas() }}</td><td class="medida"></td></tr>
-              </tfoot>
-            </table>
+            <!-- Rolagem só aqui se a tabela não couber (texto ampliado em tela estreita). -->
+            <div class="kit-rolagem">
+              <table class="kit">
+                <caption class="gb-sr-only">Peças do kit por tipo e cor</caption>
+                <thead><tr><th scope="col">Peça</th><th scope="col">Cores</th><th scope="col" class="num">Qtd.</th><th scope="col" class="medida">Medidas</th></tr></thead>
+                <tbody>
+                  @for (g of kit(); track g.tipo) {
+                    <tr>
+                      <th scope="row">{{ g.tipo }}</th>
+                      <td>@for (c of g.cores; track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
+                      <td class="num">{{ g.total }}</td>
+                      <td class="medida">
+                        @if (g.alturaCm) { {{ g.alturaCm }} cm de altura }@if (g.alturaCm && g.diametroCm) { · }@if (g.diametroCm) { Ø {{ g.diametroCm }} cm }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Total</th><td>@for (c of porCor(); track c.cor; let ultimo = $last) { {{ c.quantidade }} {{ c.cor | lowercase }}{{ ultimo ? '' : ' · ' }} }</td>
+                    <td class="num">{{ totalPecas() }}</td><td class="medida"></td></tr>
+                </tfoot>
+              </table>
+            </div>
           } @else {
             <p class="estoque">A composição do kit não foi informada.</p>
           }

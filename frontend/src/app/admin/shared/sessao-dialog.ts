@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../services/auth.service';
 import { FotoPerfil } from './foto-perfil';
+import { KEYCLOAK_CONFIG } from '../../core/keycloak.config';
 
 // Sessão do painel: login e logout pelo Keycloak.
 @Component({
@@ -41,7 +42,7 @@ import { FotoPerfil } from './foto-perfil';
           <mat-icon>login</mat-icon> Entrar com Keycloak
         </button>
       } @else if (!auth.viaKeycloak()) {
-        <p class="aviso"><mat-icon inline>cloud_off</mat-icon> Keycloak não respondeu em http://localhost:8180.</p>
+        <p class="aviso"><mat-icon inline>cloud_off</mat-icon> Keycloak não respondeu em {{ keycloakUrl }}.</p>
       }
       @if (auth.sessao()) { <app-foto-perfil /> }
     </mat-dialog-content>
@@ -56,8 +57,8 @@ import { FotoPerfil } from './foto-perfil';
     .origem { display: flex; align-items: center; gap: 6px; color: var(--gb-ink-2); }
     .origem mat-icon { color: var(--gb-brass); }
     .campo { width: 100%; margin-top: 12px; }
-    textarea { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; }
-    .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; font-size: 14px; }
+    textarea { font-family: ui-monospace, monospace; font-size: .75rem; word-break: break-all; }
+    .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; font-size: .875rem; }
     .aviso { color: var(--gb-danger); display: flex; align-items: center; gap: 6px; }
     .entrar { margin: 8px 0 16px; }
     details { margin-top: 8px; }
@@ -68,6 +69,7 @@ export class SessaoDialog {
   protected readonly auth = inject(AuthService);
   private readonly ref = inject(MatDialogRef<SessaoDialog>);
   private readonly router = inject(Router);
+  protected readonly keycloakUrl = KEYCLOAK_CONFIG.url;
 
   entrar(): void {
     this.auth.login(this.router.url);

@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { API_URL } from '../core/api';
 import { Observable } from 'rxjs';
 import { Peca } from '../models/peca';
 import { PecaRequest } from '../models/peca-request.model';
@@ -10,7 +11,7 @@ import { PageResponse } from '../models/page-response.model';
 })
 export class PecaService {
 
-  private readonly apiUrl = 'http://localhost:8080/admin/peca';
+  private readonly apiUrl = `${API_URL}/admin/peca`;
 
   constructor(private http: HttpClient) {}
 

@@ -1,0 +1,7 @@
+{#include emails/base.html}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:normal;color:#322214;">Não conseguimos confirmar o pagamento</h1>
+<p style="margin:0 0 16px 0;">{pedido.saudacao}</p>
+<p style="margin:0 0 16px 0;">O pagamento do pedido <strong>#{pedido.pedidoId}</strong>, no valor de <strong>{pedido.total}</strong>{#if pedido.metodoPagamento} ({pedido.metodoPagamento}){/if}, não foi aprovado desta vez.</p>
+<p style="margin:0 0 16px 0;">Isso acontece por motivos diversos, como uma instabilidade momentânea, um limite temporário ou um dado que precisa ser conferido. Nenhum valor foi confirmado para este pagamento.</p>
+<p style="margin:0 0 16px 0;">Seu pedido continua aguardando pagamento: você pode tentar de novo, com a mesma forma ou com outra, dentro do prazo do pedido.</p>
+{/include}

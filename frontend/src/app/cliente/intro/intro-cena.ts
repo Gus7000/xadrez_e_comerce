@@ -86,7 +86,7 @@ const faixa = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - 
     .letreiro { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 4svh; pointer-events: none; }
 
     .dica { position: absolute; left: 50%; bottom: 9svh; transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;
-      color: var(--gb-on-walnut-muted, #b9ad94); font-size: 11px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; padding-left: .32em;
+      color: var(--gb-on-walnut-muted, #b9ad94); font-size: .6875rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; padding-left: .32em;
       opacity: 0; transition: opacity .6s ease; pointer-events: none; }
     .pronta .dica { opacity: 1; }
     .seta { width: 1px; height: 34px; background: linear-gradient(var(--gb-brass, #e7c365), transparent); animation: pulso 1.8s ease-in-out infinite; }
@@ -98,7 +98,7 @@ const faixa = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - 
     .pronta .carga { opacity: 0; }
 
     .pular { position: absolute; right: 24px; bottom: 24px; z-index: 2; padding: 9px 16px; border: 1px solid rgba(231, 195, 101, .45); border-radius: 999px;
-      background: rgba(0, 0, 0, .45); color: var(--gb-brass, #e7c365); font: 600 11px/1 var(--gb-sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+      background: rgba(0, 0, 0, .45); color: var(--gb-brass, #e7c365); font: 600 .6875rem/1 var(--gb-sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
     .pular:hover { background: rgba(231, 195, 101, .12); }
     .pular:focus-visible { outline: 2px solid var(--gb-brass, #e7c365); outline-offset: 3px; }
     @media (max-width: 640px) { .pular { right: 16px; bottom: 16px; } }

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { TIMEOUT_AXE, violacoesAxe } from '../../../testing/axe';
+import { TIMEOUT_AXE, violacoesAxeEmCadaContraste } from '../../../testing/axe';
 import { AvaliacaoAdmin } from '../../models/avaliacao.model';
 import { AvaliacaoList } from './avaliacao-list';
 
@@ -55,7 +55,7 @@ describe('Admin: moderação de avaliações', () => {
     expect(linhas[0].textContent).toContain('ana@exemplo.com');
     expect(linhas[0].querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('2 de 5 estrelas');
     expect(linhas[1].textContent).toContain('Sem comentário');
-    expect(await violacoesAxe(root)).toEqual([]);
+    expect(await violacoesAxeEmCadaContraste(root)).toEqual([]);
   });
 
   it('filtros por conjunto e nota voltam à primeira página e vão para o servidor', () => {

@@ -11,7 +11,7 @@ import { Aviso } from '../../shared/ui';
 
 /** Os quatro tipos que o PagamentoDTO aceita (discriminador "tipo"). */
 export const METODOS: { tipo: TipoPagamento; rotulo: string; icone: string; ajuda: string }[] = [
-  { tipo: 'PIX', rotulo: 'Pix', icone: 'qr_code_2', ajuda: 'A chave Pix aparece no pedido depois de finalizar.' },
+  { tipo: 'PIX', rotulo: 'Pix', icone: 'qr_code_2', ajuda: 'Ao finalizar, o QR Code e o código Pix copia e cola aparecem na página do pedido, com o prazo para pagar. O pedido muda para pago sozinho.' },
   { tipo: 'BOLETO', rotulo: 'Boleto', icone: 'receipt', ajuda: 'A linha digitável aparece no pedido depois de finalizar.' },
   { tipo: 'CARTAO_CREDITO', rotulo: 'Cartão de crédito', icone: 'credit_card', ajuda: '' },
   { tipo: 'CARTAO_DEBITO', rotulo: 'Cartão de débito', icone: 'payments', ajuda: '' },

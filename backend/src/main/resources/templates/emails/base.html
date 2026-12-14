@@ -1,0 +1,51 @@
+{@br.unitins.tp1.xadrez.e.comerce.mensageria.EmailPedidoVisao pedido}
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{pedido.assunto}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FCF9F8;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#FCF9F8;">{pedido.preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FCF9F8" style="width:100%;background-color:#FCF9F8;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #D2C4BB;border-collapse:collapse;">
+        <tr>
+          <td align="center" bgcolor="#322214" style="background-color:#322214;padding:28px 24px;">
+            <img src="cid:{pedido.logoCid}" width="240" height="57" alt="Gambito Store" style="display:block;width:240px;height:auto;max-width:240px;border:0;outline:none;text-decoration:none;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;color:#FCF9F8;">
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px 32px 8px 32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#322214;">
+{#insert /}
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 32px 32px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+              <tr>
+                <td align="center" bgcolor="#775A19" style="background-color:#775A19;border-radius:4px;padding:14px 28px;">
+                  <a href="{pedido.linkPedido}" target="_blank" style="font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;line-height:20px;color:#FFFFFF;text-decoration:none;display:inline-block;">{pedido.rotuloBotao}</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:16px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#5C4A3D;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{pedido.linkPedido}" target="_blank" style="color:#775A19;text-decoration:underline;word-break:break-all;">{pedido.linkPedido}</a></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 32px;border-top:1px solid #D2C4BB;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#5C4A3D;">
+            <p style="margin:0 0 4px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:24px;color:#322214;">Gambito Store</p>
+            <p style="margin:0;">Este é um e-mail automático, enviado porque você fez um pedido na Gambito Store. Por favor, não responda: as respostas não são lidas. Acompanhe tudo em <a href="{pedido.linkPedido}" target="_blank" style="color:#775A19;text-decoration:underline;">Meus pedidos</a>.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

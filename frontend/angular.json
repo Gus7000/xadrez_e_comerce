@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "atkinson-hyperlegible-latin-{400,700}-{normal,italic}.woff2",
+                "input": "node_modules/@fontsource/atkinson-hyperlegible/files",
+                "output": "fonts/atkinson-hyperlegible"
               }
             ],
             "styles": [
@@ -45,7 +50,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -68,7 +79,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "frontend:build:development"
+          }
         }
       }
     }

@@ -60,4 +60,13 @@ describe('authInterceptor', () => {
     expect(exigeToken('http://localhost:8080/cliente/jogo-xadrez')).toBe(false);
     expect(exigeToken('http://localhost:8080/imagens/1')).toBe(false);
   });
+
+  it('desconta o prefixo /api do build de produção', () => {
+    expect(exigeToken('/api/me', '/api')).toBe(true);
+    expect(exigeToken('/api/admin/usuarios', '/api')).toBe(true);
+    expect(exigeToken('https://loja.exemplo/api/ceps/77000000', '/api')).toBe(true);
+    expect(exigeToken('/api/cliente/jogo-xadrez', '/api')).toBe(false);
+    expect(exigeToken('/api/imagens/1', '/api')).toBe(false);
+    expect(exigeToken('/apiadmin/x', '/api')).toBe(false);
+  });
 });
