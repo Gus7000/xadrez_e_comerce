@@ -1,7 +1,14 @@
 @startuml DiagramaCasoDeUso
 left to right direction
 
+actor Visitante
+actor Cliente
 actor Administrador
+actor "Mercado Pago" as MercadoPago <<sistema>>
+actor Agendador <<tempo>>
+
+Cliente --|> Visitante
+Administrador --|> Visitante
 
 rectangle SistemaAdministrativoXadrez {
 
@@ -15,6 +22,41 @@ rectangle SistemaAdministrativoXadrez {
 
     usecase "Definir Estoque do Jogo Completo" as UC10
     usecase "Vincular Relógio ao Jogo Completo" as UC11
+
+    usecase "Gerenciar Imagens dos Produtos" as UC12
+    usecase "Gerenciar Cupons" as UC13
+    usecase "Gerenciar Usuários\n(promover/remover ADMIN)" as UC14
+    usecase "Acompanhar Pedidos\n(confirmar/recusar simulado,\nenvio e entrega)" as UC15
+    usecase "Estornar Pagamento" as UC16
+    usecase "Moderar Avaliações" as UC17
+    usecase "Limpar Armazenamento de Imagens" as UC18
+}
+
+rectangle LojaGambito {
+
+    usecase "Consultar Catálogo" as UC20
+    usecase "Ver Avaliações do Conjunto" as UC21
+    usecase "Entrar (Keycloak / Google)" as UC22
+    usecase "Informar Código TOTP" as UC23
+    usecase "Ajustar Acessibilidade" as UC24
+    usecase "Ouvir Página (Leitor de Voz)" as UC25
+
+    usecase "Gerenciar Perfil e Foto" as UC30
+    usecase "Recortar Imagem" as UC31
+    usecase "Gerenciar Endereços" as UC32
+    usecase "Gerenciar Lista de Desejos" as UC33
+    usecase "Validar Cupom" as UC34
+    usecase "Fechar Pedido" as UC35
+    usecase "Ver Prévia do Pedido" as UC36
+    usecase "Pagar Pedido" as UC37
+    usecase "Pagar com Pix (Mercado Pago)" as UC38
+    usecase "Pagar com Cartão ou Boleto (simulado)" as UC39
+    usecase "Cancelar Pedido" as UC40
+    usecase "Avaliar Compra" as UC41
+
+    usecase "Receber E-mail do Pedido" as UC50
+    usecase "Expirar Pedido Não Pago" as UC51
+    usecase "Reconciliar Pix Pendentes" as UC52
 }
 
 Administrador --> UC1
@@ -26,10 +68,61 @@ Administrador --> UC6
 Administrador --> UC7
 Administrador --> UC10
 Administrador --> UC11
+Administrador --> UC12
+Administrador --> UC13
+Administrador --> UC14
+Administrador --> UC15
+Administrador --> UC16
+Administrador --> UC17
+Administrador --> UC18
+
+Visitante --> UC20
+Visitante --> UC21
+Visitante --> UC22
+Visitante --> UC24
+Visitante --> UC25
+
+Cliente --> UC30
+Cliente --> UC32
+Cliente --> UC33
+Cliente --> UC34
+Cliente --> UC35
+Cliente --> UC37
+Cliente --> UC40
+Cliente --> UC41
+Cliente --> UC50
+
+MercadoPago --> UC38
+MercadoPago --> UC16
+Agendador --> UC51
+Agendador --> UC52
+Agendador --> UC50
 
 ' Relações
 
 UC5 .> UC10 : <<include>>
 UC11 .> UC5 : <<extend>>
+
+UC23 .> UC22 : <<extend>>\n(só role ADMIN)
+UC12 .> UC31 : <<include>>
+UC30 .> UC31 : <<include>>
+UC35 .> UC36 : <<include>>
+UC34 .> UC35 : <<extend>>
+UC38 .> UC37 : <<extend>>
+UC39 .> UC37 : <<extend>>
+UC16 .> UC40 : <<extend>>\n(pedido já pago)
+UC52 .> UC38 : <<extend>>
+
+note right of UC41
+  Só para quem tem pedido ENTREGUE
+  com o conjunto; uma avaliação por
+  usuário e conjunto.
+end note
+
+note right of UC38
+  Cobrança real pela API de Payments.
+  O webhook (com assinatura) e a
+  reconciliação periódica atualizam o status.
+end note
 
 @enduml

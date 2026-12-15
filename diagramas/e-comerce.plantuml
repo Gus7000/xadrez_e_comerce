@@ -2,13 +2,13 @@
 
 class DefaultEntity {
   - id: Long
-  - dataCadastro: Date
-  - dataAtualizacao: Date
+  - dataCadastro: LocalDateTime
+  - dataAtualizacao: LocalDateTime
 }
 
 class Usuario {
   - email: String
-  - keycloakid: String
+  - keycloakId: String
   - nome: String
   - telefone: String
   - cpf: String
@@ -45,6 +45,7 @@ class Pedido {
   - frete: BigDecimal
   - taxas: BigDecimal
   - valorTotal: BigDecimal
+  + dataLimitePagamento(): LocalDateTime
 }
 
 enum PedidoStatus {
@@ -56,13 +57,17 @@ enum PedidoStatus {
   ESTORNADO
 }
 
-class EnderecoPedido {
+class EnderecoPedido <<embeddable>> {
+  - nomeDestinatario: String
   - rua: String
   - numero: String
   - complemento: String
+  - bairro: String
   - cep: String
   - cidade: String
   - estado: String
+  - uf: String
+  - codigoIbge: String
 }
 
 enum PagamentoStatus {
@@ -76,16 +81,21 @@ abstract class Pagamento {
   - status: PagamentoStatus
   - identificadorTransacao: String
   - valor: BigDecimal
-  - dataConfirmacao: Date
+  - valorCobrado: BigDecimal
+  - gateway: String
+  - dataConfirmacao: LocalDateTime
 }
 
 class PagamentoPix {
   - chavePix: String
+  - pixCopiaCola: String
+  - pixQrBase64: String
+  - pixExpiraEm: OffsetDateTime
 }
 
 class PagamentoCartaoCredito {
   - bandeira: String
-  - parcelas: int
+  - parcelas: Integer
   - nomeTitular: String
   - ultimosDigitos: String
 }
@@ -98,7 +108,7 @@ class PagamentoCartaoDebito {
 
 class PagamentoBoleto {
   - linhaDigitavel: String
-  - dataVencimento: Date
+  - dataVencimento: LocalDate
 }
 
 PagamentoPix --|> Pagamento
@@ -107,21 +117,54 @@ PagamentoCartaoDebito --|> Pagamento
 PagamentoBoleto --|> Pagamento
 
 class PedidoItem {
+  - jogoNome: String
   - quantidade: int
+  - precoUnitario: BigDecimal
 }
 
 class JogoXadrez {
   - nome: String
-  - preco: BigDecimal
+  - preco: double
   - descricao: String
-  <<adminOnly>>
   - estoqueDisponivel: int
+  <<adminOnly>>
   - custoProducao: BigDecimal
+}
+
+class Imagem {
+  - chave: String
+  - contentType: String
+}
+
+class Avaliacao {
+  - nota: int
+  - comentario: String
+}
+
+class PedidoEmailOutbox {
+  - id: Long
+  - pedidoId: Long
+  - tipoEvento: EventoPedidoEmailTipo
+  - payload: String
+  - criadoEm: LocalDateTime
+  - ultimaPublicacaoEm: LocalDateTime
+  - proximaTentativaEm: LocalDateTime
+  - emailEnviadoEm: LocalDateTime
+  - tentativas: int
+  - ultimoErro: String
+}
+
+enum EventoPedidoEmailTipo {
+  PEDIDO_CRIADO
+  PAGAMENTO_APROVADO
+  PAGAMENTO_RECUSADO
+  PEDIDO_ENVIADO
+  PEDIDO_ENTREGUE
 }
 
 class CupomDesconto {
   - codigo: String
-  - dataValidade: Date
+  - dataValidade: LocalDate
   - ativo: boolean
   - usoMaximo: Integer
   - usosRealizados: Integer
@@ -138,31 +181,42 @@ enum TipoCupomDesconto {
 
 ' --- CORREÇÕES DE RELACIONAMENTOS E CARDINALIDADES ---
 
-Usuario "1" *--> "*" Endereco 
-Usuario "1" *--> "1" ListaDesejos 
-Usuario "1" --> "*" Pedido 
+Usuario "1" *--> "*" Endereco
+Usuario "1" *--> "1" ListaDesejos
+Usuario "1" --> "*" Pedido
+Usuario "0..1" --> "0..1" Imagem : foto
 Endereco "*" --> "1" Cidade
 Cidade "*" --> "1" Estado
 
 ' Ajustado para Muitos-para-Muitos:
-ListaDesejos "*" o--> "*" JogoXadrez 
+ListaDesejos "*" o--> "*" JogoXadrez
 
-Pedido "1" *--> "*" PedidoItem 
-PedidoItem "*" --> "1" JogoXadrez 
-Pedido "1" *--> "1" EnderecoPedido 
-Pedido "1" *--> "1" Pagamento 
+Pedido "1" *--> "*" PedidoItem
+PedidoItem "*" --> "1" JogoXadrez
+PedidoItem "*" --> "0..1" Imagem : foto do momento da compra
+Pedido "1" *--> "1" EnderecoPedido
+Pedido "1" *--> "0..1" Pagamento
 
 ' Ajustado: Muitos pedidos podem usar 1 cupom:
-Pedido "*" --> "0..1" CupomDesconto 
+Pedido "*" --> "0..1" CupomDesconto
+
+' Avaliação: um usuário avalia cada conjunto no máximo uma vez
+Usuario "1" --> "*" Avaliacao
+Avaliacao "*" --> "1" JogoXadrez
+
+' Outbox: guarda só o id do pedido (sem chave estrangeira)
+PedidoEmailOutbox "*" ..> "1" Pedido : pedidoId
+PedidoEmailOutbox "*" --> "1" EventoPedidoEmailTipo
 
 ' Ajustado: Muitos pedidos/pagamentos podem ter o mesmo status/método:
-Pedido "*" --> "1" PedidoStatus 
-Pagamento "*" --> "1" PagamentoStatus 
-CupomDesconto "*" --> "1" TipoCupomDesconto 
+Pedido "*" --> "1" PedidoStatus
+Pagamento "*" --> "1" PagamentoStatus
+CupomDesconto "*" --> "1" TipoCupomDesconto
 
 note bottom of DefaultEntity
-  Todas as classes herdam
-  de DefaultEntity
+  As entidades herdam de DefaultEntity,
+  exceto PedidoEmailOutbox (id e datas próprios)
+  e o embutido EnderecoPedido.
 end note
 
 note top of Usuario
@@ -185,6 +239,39 @@ note bottom of CupomDesconto
   O desconto é aplicado no pedido, não no produto.
   O tipo do cupom é definido por um enum.
   O valor fica armazenado no próprio cupom.
+end note
+
+note right of Pagamento
+  Herança SINGLE_TABLE (tabela pagamento).
+  gateway: SIMULADO ou MERCADOPAGO.
+  Cartões e boleto são sempre simulados.
+  No Pix do Mercado Pago, identificadorTransacao é o id
+  do pagamento lá e valorCobrado é o valor enviado
+  (o total ou PIX_VALOR_DEMO).
+end note
+
+note bottom of PagamentoPix
+  Cobrança expira em 30 min (pixExpiraEm).
+  Status atualizado pelo webhook e pela
+  reconciliação periódica; estorno real
+  pelo admin ou ao cancelar pedido pago.
+end note
+
+note bottom of Avaliacao
+  nota de 1 a 5; comentário até 1000 caracteres.
+  Único por (usuario, jogo). Só avalia quem tem
+  pedido ENTREGUE com o conjunto.
+end note
+
+note bottom of PedidoEmailOutbox
+  Gravado na mesma transação do pedido;
+  um job publica no RabbitMQ e o consumidor
+  envia o e-mail HTML pelo SMTP.
+end note
+
+note bottom of Pedido
+  Pedido AGUARDANDO_PAGAMENTO é cancelado
+  72 h após a criação (dataLimitePagamento).
 end note
 
 @enduml

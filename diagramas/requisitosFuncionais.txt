@@ -84,3 +84,59 @@ O sistema deve permitir:
 ✏️ RF09.2 – Editar fabricante.
 🔎 RF09.3 – Consultar fabricante.
 🗑️ RF09.4 – Remover fabricante.
+
+📌 REQUISITOS FUNCIONAIS DA LOJA (E-COMMERCE)
+
+🔷 RF10 – Gerenciar Imagens dos Produtos
+✅ RF10.1 – O administrador deve poder enviar imagens (JPG, PNG ou WebP) para tabuleiros, kits de peças, relógios e jogos completos.
+🧩 RF10.2 – O sistema deve permitir no máximo 5 imagens ativas por produto; a primeira enviada vira a principal.
+✏️ RF10.3 – O administrador deve poder definir a imagem principal e excluir imagens.
+🔄 RF10.4 – O sistema deve converter toda imagem para WebP (até 1200×1200) e servi-la pela API, sem expor o bucket.
+✂️ RF10.5 – Antes do envio, o sistema deve mostrar a pré-visualização e permitir recortar a imagem (produtos e foto de perfil).
+🧹 RF10.6 – O sistema deve apagar do bucket os arquivos sem registro no banco (job diário e ação manual do administrador).
+
+🔷 RF11 – Autenticação e Usuários
+🔐 RF11.1 – O login deve ser feito pelo Keycloak, com usuário/senha ou conta Google.
+🔐 RF11.2 – Usuários com a role ADMIN devem informar um código TOTP a cada login.
+👤 RF11.3 – O cliente deve poder completar o perfil (nome, telefone, CPF) e enviar ou remover a foto de perfil.
+🛡️ RF11.4 – O administrador deve poder listar usuários, promover/remover a role ADMIN e excluir usuários.
+
+🔷 RF12 – Endereços e Lista de Desejos
+🏠 RF12.1 – O cliente deve poder cadastrar, editar e remover endereços, com busca de CEP (ViaCEP).
+❤️ RF12.2 – O cliente deve poder adicionar e remover jogos completos da lista de desejos.
+
+🔷 RF13 – Cupons de Desconto
+✅ RF13.1 – O administrador deve poder cadastrar, editar, consultar e remover cupons dos tipos FIXO, PERCENTUAL e FRETEGRATIS.
+⚠️ RF13.2 – O sistema deve validar validade, situação ativa, limite de usos e uso por usuário do cupom.
+🔎 RF13.3 – O cliente deve poder validar um cupom para o carrinho antes de fechar o pedido.
+
+🔷 RF14 – Checkout e Pedidos
+🧾 RF14.1 – O sistema deve calcular uma prévia do pedido (subtotal, desconto, frete, taxas e total) sem gravar nada.
+✅ RF14.2 – O cliente deve poder fechar o pedido com um endereço próprio; o endereço é copiado para o pedido.
+📦 RF14.3 – O sistema deve reservar o estoque do jogo completo ao criar o pedido e devolvê-lo ao cancelar ou estornar antes do envio.
+⏰ RF14.4 – O sistema deve cancelar automaticamente pedidos não pagos 72 horas após a criação.
+🗑️ RF14.5 – O cliente deve poder cancelar um pedido aguardando pagamento; se o pedido já estiver pago, o cancelamento estorna o pagamento.
+🚚 RF14.6 – O administrador deve poder acompanhar os pedidos e registrar envio e entrega.
+
+🔷 RF15 – Pagamentos
+💳 RF15.1 – O cliente deve poder pagar com Pix, cartão de crédito, cartão de débito ou boleto; cartões e boleto são simulados.
+💠 RF15.2 – O Pix deve ser cobrado pelo Mercado Pago (API de Payments), com QR Code, copia-e-cola e expiração de 30 minutos.
+🔔 RF15.3 – O sistema deve receber o webhook do Mercado Pago, aceitar só notificações com assinatura válida e sempre consultar o status no gateway.
+🔁 RF15.4 – O sistema deve reconciliar periodicamente os Pix pendentes consultando o Mercado Pago.
+↩️ RF15.5 – O administrador deve poder estornar um pagamento aprovado; no Pix do Mercado Pago o reembolso é real.
+🧪 RF15.6 – O administrador deve poder confirmar ou recusar manualmente apenas pagamentos simulados.
+
+🔷 RF16 – Avaliações
+⭐ RF16.1 – O cliente deve poder avaliar (nota de 1 a 5 e comentário opcional de até 1000 caracteres) um jogo completo que recebeu (pedido ENTREGUE).
+⛔ RF16.2 – O sistema deve permitir uma única avaliação por cliente e jogo completo; o cliente pode editá-la ou excluí-la.
+🔎 RF16.3 – O catálogo deve mostrar a média, o total e a distribuição das notas, sem expor e-mail ou CPF do autor.
+🛡️ RF16.4 – O administrador deve poder listar e remover avaliações (moderação).
+
+🔷 RF17 – Notificações por E-mail
+📧 RF17.1 – O sistema deve enviar e-mails HTML ao cliente quando o pedido for criado, o pagamento for aprovado ou recusado e o pedido for enviado ou entregue.
+🔁 RF17.2 – Os e-mails devem ser registrados na mesma transação do pedido (outbox) e publicados pelo RabbitMQ, com novas tentativas em caso de falha.
+
+🔷 RF18 – Acessibilidade
+♿ RF18.1 – A loja e o painel devem oferecer um painel de acessibilidade: tamanho do texto, espaçamento, alto contraste, fonte legível, destaque de links, tons de cinza e pausa de animações.
+💾 RF18.2 – As preferências devem ficar salvas no navegador e ser aplicadas ao abrir a página.
+🔊 RF18.3 – O sistema deve oferecer um leitor de voz que lê o conteúdo da página em voz alta, com pausar e continuar.

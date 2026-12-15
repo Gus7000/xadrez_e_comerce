@@ -2,8 +2,8 @@
 
 class DefaultEntity{
     -id: Long
-    -dataCadastro: Date
-    -dataAtualizacao: Date
+    -dataCadastro: LocalDateTime
+    -dataAtualizacao: LocalDateTime
 }
 note bottom of DefaultEntity
   Todas as classes herdam
@@ -38,7 +38,6 @@ enum TipoPeca {
 class Tabuleiro {
     -tamanho: String
     <<adminOnly>>
-    -estoqueDisponivel: int
     -custoProducao: BigDecimal
 }
 
@@ -46,14 +45,13 @@ abstract class Relogio {
     -modelo: String
     -dimensoes: String
     <<adminOnly>>
-    -estoqueDisponivel: int
     -custoProducao: BigDecimal
 }
 
 class RelogioDigital {
-    -incremento: int
-    -displayDuplo: boolean
-    -temBuzzer: boolean
+    -incremento: Integer
+    -displayDuplo: Boolean
+    -temBuzzer: Boolean
 }
 enum ModoTempo{
     FISCHER
@@ -63,8 +61,8 @@ enum ModoTempo{
 }
 
 class RelogioAnalogico {
-    -temBandeira: boolean
-    -necessitaPilha: boolean
+    -temBandeira: Boolean
+    -necessitaPilha: Boolean
 }
 enum Mecanismo{
     CORDA
@@ -73,18 +71,15 @@ enum Mecanismo{
 
 class JogoXadrez{
     -nome: String
-    -preco: BigDecimal
+    -preco: double
     -descricao: String
-    <<adminOnly>>
     -estoqueDisponivel: int
+    <<adminOnly>>
     -custoProducao: BigDecimal
 }
 
 class KitPeca {
-    -nome: String
-    -preco: BigDecimal
     <<adminOnly>>
-    -estoqueDisponivel: int
     -custoProducao: BigDecimal
 }
 
@@ -97,6 +92,23 @@ class Fabricante {
 
 class ItemKit {
     -quantidade: int
+}
+
+class Imagem {
+    -chave: String
+    -nomeOriginal: String
+    -contentType: String
+    -tamanhoBytes: long
+    -ordem: int
+    -principal: boolean
+    -ativa: boolean
+}
+
+enum DonoImagem {
+    TABULEIRO
+    KIT_PECA
+    RELOGIO
+    JOGO_XADREZ
 }
 
 '---------------- HERANCA ----------------
@@ -127,5 +139,31 @@ RelogioDigital "*" --up> "*" ModoTempo
 RelogioAnalogico "*" --up> "1" Mecanismo
 KitPeca "*" o--> "1" Fabricante
 Tabuleiro "*" o--> "1" Fabricante
+
+'---------------- IMAGENS ----------------
+Tabuleiro "0..1" --> "*" Imagem : imagens
+KitPeca "0..1" --> "*" Imagem : imagens
+Relogio "0..1" --> "*" Imagem : imagens
+JogoXadrez "0..1" --> "*" Imagem : imagensAdicionais
+Imagem ..> DonoImagem
+
+note bottom of Imagem
+  Bytes em WebP no bucket S3 (Garage); aqui só os metadados.
+  Cada imagem pertence a um único dono (tabelas de junção
+  com id_imagem único). Máximo de 5 imagens ativas por dono;
+  a primeira vira a principal. Imagem desativada continua registrada.
+end note
+
+note right of DonoImagem
+  Liga cada tipo de dono à pasta no bucket:
+  tabuleiros/, kits/, relogios/, conjuntos/.
+  Não é coluna: só orienta o serviço de imagens.
+end note
+
+note bottom of JogoXadrez
+  estoqueDisponivel só existe no conjunto;
+  tabuleiro, kit e relógio não têm estoque próprio.
+  Avaliações do conjunto ficam no diagrama e-comerce.
+end note
 
 @enduml

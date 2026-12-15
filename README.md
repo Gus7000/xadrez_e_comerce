@@ -1,13 +1,55 @@
 # ♟️ Gambito Store - E-commerce de Xadrez
 
-Projeto Criado na Aula da Faculdade
+## Índice
 
-Agora o main está sendo usado pro projeto e a branch aula é os codigo feitos em aula para apoio.
+1. [Visão geral](#visão-geral)
+2. [Funcionalidades](#funcionalidades)
+3. [Como rodar em desenvolvimento](#como-rodar-em-desenvolvimento)
+   - [Infraestrutura avulsa (Docker)](#infraestrutura-avulsa-docker)
+   - [Painel administrativo (Angular)](#painel-administrativo-angular)
+   - [MCP do Google Stitch (Claude Code)](#mcp-do-google-stitch-claude-code)
+4. [Produção no PC](#produção-no-pc)
+5. [Testes](#testes)
+6. [API](#api)
+7. [Imagens (S3/Garage)](#imagens-s3garage)
+8. [Referência do Quarkus](#referência-do-quarkus)
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+## Visão geral
 
-Antes de rodar a aplicação, inicie MailHog e Keycloak em Docker e crie um novo realm chamado xadrez-e-comerce e importe o `realm-export.json` no Keycloak.cole o secret da api backend-api nas proprietis do codigo
-## 🚀 Subindo o ambiente
+Projeto criado na aula da faculdade. A `main` é usada para o projeto; a branch `aula` guarda os códigos
+feitos em aula, para apoio.
+
+Loja virtual de conjuntos de xadrez (tabuleiro + kit de peças + relógio opcional), com storefront e painel
+administrativo:
+
+- **Backend:** Java 25 + [Quarkus](https://quarkus.io/) (REST, Hibernate ORM com Panache, Flyway em
+  produção), PostgreSQL, RabbitMQ para os e-mails e S3 no [Garage](https://garagehq.deuxfleurs.fr/) para as imagens.
+  Detalhes do backend em [`backend/README.md`](backend/README.md).
+- **Frontend:** Angular (`frontend/`), loja em `/` e painel em `/admin`.
+- **Autenticação:** Keycloak (realm `xadrez-e-comerce`, OIDC com PKCE). A API não tem endpoints de login;
+  ela só valida o JWT.
+
+## Funcionalidades
+
+- **Catálogo** de conjuntos, peças, kits, tabuleiros e relógios (analógico e digital), com busca e filtros.
+- **Checkout** com prévia dos totais (`POST /me/pedidos/previa`), endereço com busca de CEP (ViaCEP) e
+  expiração automática do pedido não pago em 72 horas.
+- **Cupons de desconto** (`FIXO`, `PERCENTUAL` e `FRETEGRATIS`), validados no carrinho antes de fechar o pedido.
+- **Avaliações com compra verificada:** só avalia quem recebeu o conjunto (pedido `ENTREGUE`); o ADMIN modera.
+  Regras e rotas em [`backend/README.md`](backend/README.md#avaliações-de-produtos).
+- **Pagamentos:** Pix real pelo **Mercado Pago** (API de Payments, webhook com assinatura `x-signature`,
+  reconciliação periódica dos Pix pendentes e estorno real); cartão de crédito, débito e boleto são simulados.
+  Sem credenciais, o Pix também roda simulado (`PIX_GATEWAY=simulado`, o padrão).
+- **E-mails HTML** de pedido criado, pagamento aprovado/recusado, pedido enviado e entregue, pelo padrão
+  outbox + RabbitMQ (ver [E-mails de pedido](#e-mails-de-pedido)).
+- **Acessibilidade:** painel com tamanho de texto, espaçamento, alto contraste, fonte legível, destaque de
+  links, tons de cinza e pausa de animações, mais um leitor de voz (Web Speech API), na loja e no admin.
+- **Imagens:** até 5 fotos por produto e foto de perfil, com pré-visualização e recorte no navegador antes
+  do envio; o backend converte tudo para WebP.
+- **Login pelo Keycloak** com usuário/senha ou Google, tema visual da loja e TOTP obrigatório para quem tem
+  a role `ADMIN`.
+
+## Como rodar em desenvolvimento
 
 Passo a passo para rodar tudo do zero em desenvolvimento. **Nada usa AWS**: o S3 é o
 [Garage](https://garagehq.deuxfleurs.fr/) local, em `localhost:3900`. Não crie conta AWS nem rode `aws configure`.
@@ -25,6 +67,11 @@ Crie também o `backend/.env` (lido pelo Quarkus) com `KEYCLOAK_API_SECRET`, `S3
 `S3_SECRET_KEY`, as credenciais do RabbitMQ copiadas do `.env` da raiz e as configurações de SMTP
 da loja. O modelo, com valores de exemplo, está no final do `.env.example`. Os dois `.env` são
 ignorados pelo Git.
+
+**Variáveis do Pix.** O backend lê `PIX_GATEWAY` (`simulado`, o padrão, ou `mercadopago`), `PIX_VALOR_DEMO`
+(opcional), `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET`. No dev nenhuma é necessária: sem elas o Pix é simulado.
+O modelo comentado está em [`deploy/.env.example`](deploy/.env.example) e o passo a passo das credenciais na
+seção 14 de [`docs/DEPLOY_VPS_LOCAL.md`](docs/DEPLOY_VPS_LOCAL.md).
 
 **2. Garage (object storage S3).**
 
@@ -46,7 +93,8 @@ docker compose --profile completo up -d postgres keycloak rabbitmq
 
 No Keycloak, importe o `backend/realm-export.json` (realm `xadrez-e-comerce`), copie o *Client secret* do
 client `backend-api` (Clients → backend-api → Credentials) para `KEYCLOAK_API_SECRET` no `backend/.env`,
-e crie os usuários/roles e o client `frontend-app` como descrito na seção **Painel administrativo (Angular)**, mais abaixo.
+e crie os usuários/roles e o client `frontend-app` como descrito em
+[Painel administrativo (Angular)](#painel-administrativo-angular).
 O Compose monta o tema de login Gambito. Para um realm já existente, selecione `gambito-login` em
 Realm settings → Themes → Login theme. O tema de e-mail para redefinição de senha também é `gambito-login`;
 selecione-o em Realm settings → Themes → Email theme para realms existentes. O provedor Google está no realm,
@@ -64,10 +112,12 @@ O banco é recriado a cada subida (`drop-and-create`) e o `import.sql` repõe o 
 O `pom.xml` já passa `--enable-native-access=ALL-UNNAMED` para o dev mode e os testes (exigido pela lib
 WebP no Java 25); fora do Maven, `java -jar target/quarkus-app/quarkus-run.jar` já recebe isso pelo manifesto.
 
-**E-mails de pedido.** O backend grava cada evento na Outbox na mesma transação que altera o pedido;
-um job publica os eventos no RabbitMQ e um consumidor envia os e-mails pelo SMTP. São notificados:
-pedido criado, pagamento aprovado ou recusado, pedido enviado e entregue. O pagamento continua
-simulado pelas ações existentes; só as notificações são assíncronas.
+#### E-mails de pedido
+
+O backend grava cada evento na outbox (`pedido_email_outbox`) na mesma transação que altera o pedido;
+um job publica os eventos no RabbitMQ e um consumidor monta o e-mail HTML (templates em
+`backend/src/main/resources/templates/emails/`) e envia pelo SMTP. São notificados: pedido criado,
+pagamento aprovado ou recusado, pedido enviado e entregue.
 
 No modo de desenvolvimento, o mock de e-mail do Quarkus é desativado para usar o SMTP configurado.
 Inicie o MailHog local ou configure um SMTP real no `backend/.env`; os testes continuam usando o mock.
@@ -85,7 +135,7 @@ de desenvolvimento. A garantia de recuperação após reinício depende de usar 
 **5. Frontend.**
 
 ```bash
-cd frontend && npm install && npx ng serve   # http://localhost:4200/admin
+cd frontend && npm install && npx ng serve   # loja em http://localhost:4200, painel em /admin
 ```
 
 **6. Usuários e pedidos de demonstração.** Entre no painel como ADMIN e abra **Usuários** (isso chama
@@ -113,17 +163,12 @@ duplica), respeita o limite de 5 fotos por item e imprime um resumo no fim. **Co
 somem a cada reinício do `quarkus:dev`, rode o script de novo depois de reiniciar o backend.**
 Licenças e autores das fotos: [`docs/CREDITOS-IMAGENS.md`](docs/CREDITOS-IMAGENS.md).
 
-**Testes:** `cd backend && ./mvnw test`. Eles usam H2 e um storage mockado, sem Docker, Garage nem Keycloak.
+### Infraestrutura avulsa (Docker)
 
-## 🛠️ Como Rodar a Infraestrutura (Docker)
+Alternativa ao Compose do passo 3: sobe Keycloak e MailHog com `docker run`.
 
-Para que o e-commerce funcione corretamente, suba os serviços de autenticação (Keycloak), mensageria
-(RabbitMQ) e testes de e-mail (MailHog). O passo a passo principal está na seção "Subindo o ambiente".
-
-Certifique-se de ter o **Docker** instalado e rode os comandos abaixo no seu terminal:
-
-### 1. Servidor de Autenticação (Keycloak)
-Este comando sobe o Keycloak na porta `8180` (para não conflitar com a porta padrão do Quarkus), define o usuário/senha do administrador e ativa os recursos de gerenciamento de perfil que usamos no projeto.
+O Keycloak fica na porta `8180` (para não conflitar com a porta padrão do Quarkus), com o tema
+`gambito-login` montado e o usuário/senha do administrador definidos por variável:
 
 ```bash
 docker run -d \
@@ -150,93 +195,80 @@ docker compose --profile completo up -d rabbitmq
 O tema personalizado é selecionado no `realm-export.json`. Para ativar o Google em um realm importado,
 configure as credenciais do provedor Google no Admin Console do Keycloak e cadastre no Google a URI de
 redirecionamento exibida pelo Keycloak para esse provedor. Não coloque client secrets no repositório.
+Notas sobre o fluxo de OTP e sobre regenerar o secret do `backend-api` depois do import estão em
+[`backend/README.md`](backend/README.md).
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+### Painel administrativo (Angular)
 
-## Running the application in dev mode
+1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
+2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
+   (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
+   em *Role mapping → Assign role → Filter by realm roles*. No primeiro login após receber a role, o
+   administrador configura um autenticador TOTP; nos logins seguintes, informa o código. Usuários sem
+   `ADMIN` continuam entrando sem OTP. Se o usuário já tinha uma sessão ativa no Keycloak ao receber a
+   role, encerre essa sessão para que o próximo login passe pelo novo fluxo.
+3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
+   *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
+   Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,
+   Web origins `http://localhost:4200`.
+4. `cd frontend && npm install && npx ng serve` e abra <http://localhost:4200/admin>: o painel redireciona
+   para o login do Keycloak (Authorization Code + PKCE) e volta logado; o token é renovado sozinho.
+   Se o Keycloak estiver fora do ar, o botão **Sessão** aceita colar um access token como alternativa.
+   A tela mantém usuário/senha e oferece a opção de entrar com Google no tema visual do storefront.
 
-You can run your application in dev mode that enables live coding using:
+Telas: Dashboard, Conjuntos (lista + montagem), Componentes (peças, kits, tabuleiros, relógios),
+Pedidos (kanban com confirmação/recusa simulada, estorno, envio e entrega), Cupons, Avaliações (moderação),
+Usuários e Cadastros auxiliares (fabricantes, materiais, domínios). Pix do Mercado Pago não aceita
+confirmação/recusa manual (responde `409`): a situação vem do próprio gateway.
+Referência visual em `design/stitch/`. Instruções para agentes de IA em `CLAUDE.md` e `.claude/skills/`.
 
-```shell script
-./mvnw quarkus:dev
+### MCP do Google Stitch (Claude Code)
+
+O `.mcp.json` declara o servidor `stitch` lendo a chave da variável `STITCH_API_KEY` (a chave **não** vai para o Git):
+
+```bash
+export STITCH_API_KEY='sua-chave-do-stitch'
+claude            # na raiz do projeto; aprove o servidor "stitch" e confira com /mcp
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+## Produção no PC
 
-## Packaging and running the application
+A loja de produção roda no próprio PC com o `deploy/docker-compose.prod.yml` (projeto `gambito-prod`:
+Nginx, backend, PostgreSQL, Keycloak, RabbitMQ, Garage e MailHog) e é publicada na internet pelo **Tailscale Funnel**.
+Em produção o Flyway aplica as migrations e o Hibernate só valida o esquema.
 
-The application can be packaged using:
+| Tarefa | Comando (em `deploy/`) |
+|---|---|
+| Primeira configuração (gera o `deploy/.env`) | `./scripts/setup-vps.sh` |
+| Ligar tudo com o PC recém-ligado: Docker Desktop, `compose up -d`, espera os serviços ficarem saudáveis e liga o Funnel | `./scripts/subir.sh` |
+| Tirar do ar sem perder dados: desliga o Funnel e faz `docker compose stop` (nunca `down -v`) | `./scripts/parar.sh` |
+| Backup do banco | `./scripts/backup-db.sh` |
 
-```shell script
-./mvnw package
-```
+As variáveis de produção ficam em `deploy/.env` (fora do Git), a partir de
+[`deploy/.env.example`](deploy/.env.example). As do Pix são `PIX_GATEWAY`, `PIX_VALOR_DEMO`,
+`MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET`; o `subir.sh` recusa subir se as chaves `MP_*` não existirem no
+`.env` (vazias valem: Pix simulado). O webhook do Mercado Pago fica em `${PUBLIC_URL}/api/webhooks/mercadopago`
+e exige `PUBLIC_URL` com https.
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+Guia completo (recursos do PC, primeiro login, e-mail, Google, backup, Funnel, Pix com credenciais de teste e
+de produção, estorno real): [`docs/DEPLOY_VPS_LOCAL.md`](docs/DEPLOY_VPS_LOCAL.md).
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+## Testes
 
-If you want to build an _über-jar_, execute the following command:
+- **Backend:** `cd backend && ./mvnw test`. Usam H2 e um storage mockado, sem Docker, Garage nem Keycloak;
+  no perfil `%test` o Pix usa o gateway simulado, o RabbitMQ é trocado por um conector em memória e os jobs
+  agendados (expiração, outbox, reconciliações) ficam desligados.
+- **Frontend:** `cd frontend && npm test` (`ng test`).
 
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
+## API
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Swagger em `http://localhost:8080/q/swagger-ui` no dev. Todos os paths seguem kebab-case, com separação clara
+entre catálogo público (`/cliente`), contexto do cliente autenticado (`/me`) e administração (`/admin`).
 
-## Creating a native executable
+O login não é feito por endpoint REST da aplicação. A autenticação é delegada ao Keycloak, e o aplicativo
+consome o JWT para identificar o usuário logado. Não existem endpoints `/auth/login` ou `/auth/register`.
 
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/xadrez_e_comerce-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- REST ([guide](https://quarkus.io/guides/rest)): A Jakarta REST implementation utilizing build time processing and Vert.x. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it.
-- SmallRye OpenAPI ([guide](https://quarkus.io/guides/openapi-swaggerui)): Document your REST APIs with OpenAPI - comes with Swagger UI
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplify your persistence code for Hibernate ORM via the active record or the repository pattern
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
-
-## Atualizacoes do projeto
-
-### Mapa atual dos resources
-
-Todos os paths seguem kebab-case, com separação clara entre catálogo público, contexto do cliente autenticado (`/me`) e administração (`/admin`).
-
-O login não é feito por endpoint REST da aplicação. A autenticação é delegada ao Keycloak, e o aplicativo consome o JWT para identificar o usuário logado.
-
-#### Admin
+### Admin
 
 Usar role `ADMIN`.
 
@@ -247,71 +279,82 @@ Usar role `ADMIN`.
 - `/admin/tabuleiro`
 - `/admin/jogo-xadrez`
 - `/admin/relogio`
-- `/admin/usuarios`
+- `/admin/usuarios` (lista e sincroniza com o Keycloak; `POST /{identificador}/promover` e `/remover` dão ou tiram a role `ADMIN`)
 - `/admin/cupom`
 - `/admin/pedidos`
-- `/admin/pagamentos/{id}`
-- `/admin/utilizadores/{utilizadorId}/enderecos`
+- `/admin/pagamentos` e `/admin/pagamentos/{id}`
+- `/admin/pagamentos/pedidos/{pedidoId}/simular-confirmar`, `simular-recusar`, `simular-envio` e `simular-entrega`
+  (confirmar e recusar só valem para pagamentos simulados)
+- `/admin/pagamentos/pedidos/{pedidoId}/simular-estornar`: apesar do nome, num Pix do Mercado Pago faz o
+  reembolso real (`204` estornado, `202` reembolso em processamento; o webhook conclui)
+- `/admin/enderecos`
 - `/admin/lista-desejos`
+- `/admin/avaliacoes` (moderação, ver [Avaliações](backend/README.md#avaliações-de-produtos))
 - `/admin/armazenamento/reconciliar` (limpeza do bucket)
+- `/admin/{recurso}/{id}/imagens` (ver [Imagens](#imagens-s3garage))
 
-#### Cliente autenticado
+### Cliente autenticado
 
 Usar role `CLIENTE`.
 
-- `/me`
-- `/me/historico`
+- `/me` e `/me/foto` (`PUT` envia, `DELETE` remove a foto de perfil)
+- `/me/perfil`
 - `/me/pedidos`
+- `/me/pedidos/previa` (`POST`: totais e pendências do checkout, sem gravar nada)
 - `/me/pedidos/{id}`
-- `/me/pedidos/{id}/cancelar`
-- `/me/pedidos/{idPedido}/pagamento`
-- `/me/pagamentos`
-- `/me/enderecos`
-- `/me/enderecos/{id}`
- - `/me/lista-desejos`
- - `/me/lista-desejos/{jogoId}`
- - `/me/perfil`
+- `/me/pedidos/{id}/cancelar` (aguardando pagamento: cancela; pago: estorna o pagamento)
+- `/me/pedidos/{idPedido}/pagamento` (`GET` consulta, `POST` paga com `PIX`, `BOLETO`, `CARTAO_CREDITO` ou `CARTAO_DEBITO`)
+- `/me/pedidos/{idPedido}/pagamento/pagamentos` (lista os pagamentos do usuário; o `{idPedido}` não filtra)
+- `/me/cupons/validar` (`POST`: valida o cupom para o carrinho, sem gravar nada)
+- `/me/enderecos` e `/me/enderecos/{id}`
+- `/me/lista-desejos` e `/me/lista-desejos/{jogoId}`
+- `/me/avaliacoes` (ver [Avaliações](backend/README.md#avaliações-de-produtos))
+- `/ceps/{cep}` (consulta ViaCEP; roles `CLIENTE` ou `ADMIN`)
 
-#### Catálogo público
+### Catálogo público
 
- - `/cliente/fabricante`
- - `/cliente/kit-peca`
- - `/cliente/jogo-xadrez`
- - `/cliente/tabuleiro`
- - `/cliente/relogio`
- - `/cliente/peca`
- - `/cliente/material`
+- `/cliente/fabricante`
+- `/cliente/kit-peca`
+- `/cliente/jogo-xadrez`
+- `/cliente/jogo-xadrez/{id}/avaliacoes` e `/cliente/jogo-xadrez/{id}/avaliacoes/resumo`
+- `/cliente/tabuleiro`
+- `/cliente/relogio`
+- `/cliente/peca`
+- `/cliente/material`
+- `/cliente/estado` e `/cliente/estado/{id}`
+- `/cliente/cidade/{id}`, `/cliente/cidade/codigo-ibge/{codigoIbge}` e `/cliente/cidade/estado/{estadoId}`
+- `/imagens/{id}` (ver [Imagens](#imagens-s3garage))
 
-#### Autenticação
-
-Autenticação externa via Keycloak. Não existem endpoints `/auth/login` ou `/auth/register` dentro da API.
-
-
-
-### Endpoints de consulta de enums
+### Enums
 
 - `/cliente/cor`
 - `/cliente/tipo-peca`
 - `/cliente/mecanismo`
 - `/cliente/modo-tempo`
 
-### Informacoes de ambiente
+### Webhook
 
-- Banco em desenvolvimento: PostgreSQL configurado em `src/main/resources/application.properties`
-- Banco em testes: H2 em memoria configurado em `src/test/resources/application.properties`
+- `POST /webhooks/mercadopago`: público, mas só aceita notificações com `x-signature` válida
+  (`MP_WEBHOOK_SECRET`, tolerância de 5 minutos); caso contrário responde `401`. Trata só o tópico `payment`
+  e sempre consulta o status no Mercado Pago em vez de confiar no corpo. Em produção fica em
+  `${PUBLIC_URL}/api/webhooks/mercadopago` (o Nginx tira o `/api`). Além do webhook, um job consulta os Pix
+  pendentes a cada 2 minutos (`app.pix.reconciliacao.interval`).
 
-### Padrao de erros da API
+### Ambiente, migrations e erros
 
-- O projeto usa Problem Details for HTTP APIs com `application/problem+json`
-- Validacao de Bean Validation retorna status `422`
-- Recurso nao encontrado retorna status `404`
-- Detalhes completos em `RFC7807.md`
+- Banco em desenvolvimento: PostgreSQL configurado em `backend/src/main/resources/application.properties`.
+- Banco em testes: H2 em memória configurado em `backend/src/test/resources/application.properties`.
+- Migrations (Flyway, só em produção): ver [`backend/README.md`](backend/README.md#migrations-flyway).
+- Erros seguem Problem Details (`application/problem+json`): Bean Validation `422`, não encontrado `404`,
+  regra de permissão de negócio `403`. Detalhes em [`backend/RFC7807.md`](backend/RFC7807.md).
+- Pedidos em `AGUARDANDO_PAGAMENTO` são cancelados após 72 horas (job a cada 15 minutos).
 
-### Imagens (S3/Garage)
+## Imagens (S3/Garage)
 
 Os bytes ficam no bucket `gambito-imagens` (Garage local) e os metadados na tabela `imagem`. Toda imagem
 enviada é validada pelo conteúdo (JPG, PNG ou WebP), tem a orientação EXIF aplicada, é reduzida até
-1200×1200 e convertida para **WebP**. O bucket nunca é exposto: o conteúdo é servido pela API.
+1200×1200 e convertida para **WebP**. O bucket nunca é exposto: o conteúdo é servido pela API. No front,
+o admin e o cliente pré-visualizam e recortam a imagem antes de enviar.
 
 Rotas do admin (role `ADMIN`), onde `{recurso}` é `tabuleiro`, `kit-peca`, `relogio` ou `jogo-xadrez`:
 
@@ -359,31 +402,19 @@ Todas devolvem/logam `{ verificados, ignorados, apagados }` (objetos listados, s
     --endpoint-url http://localhost:3900 s3 sync s3://gambito-imagens /backup/gambito-imagens )
 ```
 
-## 🛡️ Painel administrativo (Angular)
+## Referência do Quarkus
 
-1. Suba Keycloak, PostgreSQL e o backend (`./mvnw clean quarkus:dev`).
-2. O `realm-export.json` **não traz usuários**. Crie um usuário no realm `xadrez-e-comerce`
-   (Users → Add user, defina a senha em Credentials com *Temporary* desligado) e atribua a role **ADMIN**
-   em *Role mapping → Assign role → Filter by realm roles*. No primeiro login após receber a role, o
-   administrador configura um autenticador TOTP; nos logins seguintes, informa o código. Usuários sem
-   `ADMIN` continuam entrando sem OTP. Se o usuário já tinha uma sessão ativa no Keycloak ao receber a
-   role, encerre essa sessão para que o próximo login passe pelo novo fluxo.
-3. Crie o client **público** do Angular (uma vez): Clients → Create client → Client ID `frontend-app`,
-   *Client authentication* **Off**, só **Standard flow** marcado, PKCE **S256**,
-   Valid redirect URIs `http://localhost:4200/*`, Valid post logout redirect URIs `http://localhost:4200/*`,
-   Web origins `http://localhost:4200`.
-4. `cd frontend && npm install && npx ng serve` e abra <http://localhost:4200/admin>: o painel redireciona
-   para o login do Keycloak (Authorization Code + PKCE) e volta logado; o token é renovado sozinho.
-   Se o Keycloak estiver fora do ar, o botão **Sessão** aceita colar um access token como alternativa.
-   A tela mantém usuário/senha e oferece a opção de entrar com Google no tema visual do storefront.
+O backend usa Quarkus (<https://quarkus.io/>). Comandos padrão, rodados em `backend/`:
 
-Telas: Dashboard, Conjuntos (lista + montagem), Componentes (peças, kits, tabuleiros, relógios),
-Pedidos (kanban + pagamento simulado), Cupons, Usuários e Cadastros auxiliares (fabricantes, materiais, enums).
-Referência visual em `design/stitch/`. Instruções para agentes de IA em `CLAUDE.md` e `.claude/skills/`.
+- Dev mode com live coding: `./mvnw quarkus:dev` (Dev UI em <http://localhost:8080/q/dev/>).
+- Empacotar: `./mvnw package` gera `target/quarkus-app/quarkus-run.jar` (as dependências ficam em
+  `target/quarkus-app/lib/`); rode com `java -jar target/quarkus-app/quarkus-run.jar`.
+- Über-jar: `./mvnw package -Dquarkus.package.jar.type=uber-jar` e `java -jar target/*-runner.jar`.
+- Executável nativo: `./mvnw package -Dnative` (ou `-Dnative -Dquarkus.native.container-build=true` sem
+  GraalVM), depois `./target/xadrez_e_comerce-1.0.0-SNAPSHOT-runner`. Ver <https://quarkus.io/guides/maven-tooling>.
 
-### MCP do Google Stitch (Claude Code)
-O `.mcp.json` declara o servidor `stitch` lendo a chave da variável `STITCH_API_KEY` (a chave **não** vai para o Git):
-```bash
-export STITCH_API_KEY='sua-chave-do-stitch'
-claude            # na raiz do projeto; aprove o servidor "stitch" e confira com /mcp
-```
+Guias das extensões principais: [REST](https://quarkus.io/guides/rest),
+[SmallRye OpenAPI](https://quarkus.io/guides/openapi-swaggerui),
+[REST Jackson](https://quarkus.io/guides/rest#json-serialisation),
+[Hibernate ORM com Panache](https://quarkus.io/guides/hibernate-orm-panache),
+[datasource PostgreSQL](https://quarkus.io/guides/datasource).
